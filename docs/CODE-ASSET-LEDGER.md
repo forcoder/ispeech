@@ -3,7 +3,7 @@
 > 维护人：重构清理大师（Multica agent `a0946453-a67c-483e-8d79-45b56b0dd09d`）
 > 用途：给代码库熵减提供可控抓手。每次巡检和每次清理都必须更新本表。
 > 更新节奏：随巡检 / 清理 MR 同步更新；不另建第二份台账。
-> 本版基准：`origin/main` @ `d9690f9`（2026-11-24，merge `#36` 之后）。上一版基准为 `76dd9f5`（merge `#37`），再上一版为 `0168e59`（2026-11-19）。
+> 本版基准：`origin/main` @ `fd1d686`（2026-11-26，PR `#47` VOCA-651 之后）。上一版基准为 `d9690f9`（2026-11-24），再上一版为 `76dd9f5`（merge `#37`），再上一版为 `0168e59`（2026-11-19）。
 
 ## 状态与证据等级约定
 
@@ -42,6 +42,51 @@
 | `ui/theme/`（Color/Theme/Type） | UI | `IspeechTheme` | material3 | 2026-10-17 72bb547 | 不可得 | active | — |
 | `di/AppContainer` | 后端 | `IspeechApp` 全局装配 | 全 data 层 | 2026-11-14 3edfc83 | 不可得 | active | VOCA-voice-offline-1114 |
 | `tools/`（dev/deploy/gen/import/pinyin/quick/verify 脚本） | SRE/测试 | 独立脚本，不进入 APK | — | 2026-11-24 d9690f9 | 不可得 | active | VOCA-400 / VOCA-127 / VOCA-293 |
+
+## 资源与数据资产（2026-11-30 VOCA-806 增量）
+
+> 口径：本节为上表「代码模块」之外的**资源 / 数据侧**资产。全部项**运行时观测不可得**，故最高只到「疑似」；本仓「可回收恒为 0」硬规则（见上）依然适用，本轮**未删任何资源**。
+
+| 资产 | Owner | 对外入口 | 上下游依赖 | 最后被修改 | 最后被调用 | 状态 | 关联 issue |
+|---|---|---|---|---|---|---|---|
+| `res/drawable/ic_candidates_switch.xml`、`ic_keyboard_layout.xml`、`ic_lang_switch.xml`、`ic_page_next.xml`、`ic_page_prev.xml`、`ic_voice.xml` | 未指派 | 无（`R.drawable.*` 与 `@drawable/*` 双形式全仓 0 命中；`ic_page_prev/next` 仅被他处注释文字提及） | — | 2026-11-26 | 不可得 | **疑似腐化**（未使用资源） | VOCA-806 巡检 R-01 |
+| `res/values/strings.xml` 24 条未引用 key | 未指派 | 无 | — | 2026-11-26 | 不可得 | **疑似腐化** | VOCA-806 巡检 R-02 |
+| `res/values/colors.xml` 8 条未引用 color | 未指派 | 无（`ic_launcher_background` 仅被 mipmap 的 `@drawable` 引用，与同名 color 无关） | Compose 侧另有 `ui/theme/Color.kt` 同义定义 | 2026-11-26 | 不可得 | **疑似腐化** | VOCA-806 巡检 R-04 |
+| `res/values-en/strings.xml` 缺 7 条（`quick_add_cloud_rule` / `quick_add_cloud_shortcut` / `quick_cloud_login_required` / `quick_cloud_added_success` / `quick_cloud_added_failed` / `quick_add_local_rule` / `btn_add_cloud_shortcut`） | 前端 / i18n | — | — | 2026-11-26 | 不可得 | **兼容债**（非腐化，需补译） | VOCA-806 巡检 R-03 |
+| `input/keyboard/KeyDef.kt:154` `statusLabel` 字段 | 前端 | 无（全仓无 `statusLabel = true`，仅定义 + 构造透传） | `KeyDef.fn(...)` 构造参数 | 2026-11-26 | 不可得 | **疑似腐化** | VOCA-806 巡检 A-07 |
+| `assets/minsu_dict.txt`、`assets/features/minsu-phrase.feature`、`java/.../data/cell_dicts/{index.txt,minsu-1.txt}` | **需人裁决** | 无（不在 `cell_dicts_manifest.txt`；`BundledCellDicts` 只按清单读 assets；Kotlin 源码目录内的 txt 无任何 classpath 读取） | — | 2026-11-26 | 不可得 | **待回收（需人裁决）** | VOCA-806 巡检 D-01 |
+| `dist/`（264 MB，含 `_archive/` 3 个不在 `SHA256SUMS` 覆盖内的历史包） | SRE | 分发产物 | — | 2026-11-26 | 不可得 | **需人裁决**（保留策略 / LFS） | VOCA-806 巡检 D-02 |
+| 依赖 `compose-preview`、`debugImplementation compose-tooling` | 前端 | 无（全仓 `@Preview` = 0，`androidx.compose.ui.tooling.preview` import = 0） | — | 2026-11-26 | 不可得 | **待证**（删属构建变更，需 `assembleDebug` 验） | VOCA-806 巡检 D-03 |
+
+### 结构腐化明细（2026-11-30 实测，`origin/main` @ `fd1d686` 干净树）
+
+| 项 | 位置 | 实测 | 门限 | 关联 |
+|---|---|---|---|---|
+| 超长函数 | `input/IspeechImeService.kt:645` `onKeyDown` | 94 行 | > 80 | 巡检 A-03 |
+| 超长函数 | `input/IspeechImeService.kt:2103` `startAiReply` | 133 行 | > 80 | 巡检 A-04 |
+| 超长函数 | `data/SyncRepository.kt:93` `pushLocalRules` | 145 行 | > 80 | 巡检 A-05 |
+| 超长文件 | `input/IspeechImeService.kt` / `input/SoftKeyboardView.kt` / `settings/QuickPhrasesScreen.kt` / `input/QuickPhrasePanel.kt` / `settings/quick/QuickPhrasesViewModel.kt` / `data/PhraseUsageStore.kt` | 2489 / 1090 / 960 / 793 / 707 / 540 行 | > 500 | 巡检 A-06 |
+| 重复块 | `input/VoskSpeechEngine.kt` ↔ `input/FunAsrSpeechEngine.kt` | difflib 0.51 | — | 巡检 A-08 |
+
+> 口径说明：超长文件与超长函数属**结构腐化待抽取**，不是「无调用」，状态仍为 `active`（沿用上表 SoftKeyboardView 行的既有判法）。`engine/` 与 `data/` 的规模变化来自 main 已合入的 VOCA 需求，非本轮引入。
+
+## 装配口径缺口
+
+| 项 | 声明侧证据 | 代码侧现状 | 处置 |
+|---|---|---|---|
+| FunASR 离线语音链 | `AsrSettings.kt` 默认 `AsrEngine.FUNASR`；`AsrSettingsScreen` / `SettingsPanel` 有 FUNASR 选项文案 | 接线**完整**：`IspeechImeService.kt:338` 构造 `FunAsrSpeechEngine`，`toggleVoiceInput` / `onVoicePressDown` 按 `asr.engine == FUNASR` 分派 | 结论：**未见缺口**。若日后出现「枚举无 FUNASR」类静态结论，按装配口径缺口报架构师，不得列为可删 |
+
+历史事故锚点（2026-11-17）：`FunASR` 曾被静态扫描判为「未接线」，实为在用语音方案。本台账把「代码未接线」与「业务未使用」作两个独立维度——前者是待查缺陷，不是清理对象。
+
+## 本轮删除记录
+
+| 路径 | 类型 | 四级证据 | commit |
+|---|---|---|---|
+| `tools/verify/__pycache__/check_crosscut.cpython-315.pyc` | 生成物（Python 字节码缓存） | 静态：全仓 0 引用；产物：解释器自动生成；调用链：无；运行时：**不可得**，但属生成物而非业务能力，且 `origin/main` 已把 `__pycache__/`、`*.pyc` 写入 `.gitignore`（main 上亦无此文件）→ **已在 main 侧失效**，本分支不重复处理 | — |
+| `dist/emulator-20261119-155158.log` | 生成物（模拟器运行日志） | 静态：仅 `docs/dev-worktree-deploy.md:167` 描述「出问题看它」，无程序读取；`origin/main` 亦无此文件且 `.gitignore` 已有 `dist/emulator-*.log` | — |
+| `dist/ispeech-release-1.5-20261119-1557.apk` | 误入库大包（132.75 MB） | 体积超 GitHub 100 MB 硬限，已实测阻断 `git push`（`GH001 pre-receive declined`）；`origin/main` 无此文件，`.gitignore` 已有 `dist/ispeech-release-*-2*.apk` 覆盖同形态文件 | 本分支移除跟踪，文件保留在本地磁盘 |
+
+> 重要更正：上一版（`0b1f950`）在过期基线 `0b9610d` 上另建了第二份台账，与 `origin/main` 已有的本表形成 add/add 冲突。本版已改为**在 main 版基础上增量并入**，只追加资源/数据资产与结构腐化两段及本节，原表所有行未删未改。
 
 ## 重点条目
 
@@ -83,7 +128,8 @@
   - XML 汇总（`app/build/test-results/testDebugUnitTest/*.xml`，26 个 testsuite 求和）：**`tests=209 failures=1 errors=0 skipped=0`**。
   - 失败出处原文：`<testsuite name="com.ispeech.agent.AgentDispatcherTest" tests="1" skipped="0" failures="1" errors="0">` → `<testcase name="initializationError">` → `<failure message="java.lang.RuntimeException: Delegate runner androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner for AndroidJUnit4 could not be found.">`。
   - 与 `@Test` 数的差可对账：该树 **214 个 `@Test` / 26 个测试类**；`AgentDispatcherTest` 的 6 个 `@Test` 因 runner 缺失只产出 1 个 `initializationError`，故 214 − 6 + 1 = **209**。
-  - 历史锚点（保留不改，供回溯）：`76dd9f5` = **`205 tests / 1 failed`**（210 − 6 + 1，25 个套件）；`0168e59` = `126 tests / 1 failed`（131 个 `@Test`）。三次实测的差值全部来自新增测试类（`76dd9f5`→`d9690f9` 增 `RemoteRulesChangesTest` 4 个 `@Test`），非回归。
+  - 历史锚点（保留不改，供回溯）：`76dd9f5` = **`205 tests / 1 failed`**（210 − 6 + 1，25 个套件）；`0168e59` = `126 tests / 1 failed`（131 个 `@Test`）。`76dd9f5`→`d9690f9` 的差值来自新增 `RemoteRulesChangesTest` 4 个 `@Test`，非回归。
+  - **最新锚点 `fd1d686`（2026-11-30 VOCA-806 实跑）= `218 tests / 1 failed`**：`223 个 @Test / 27 个测试类`，223 − 6 + 1 = 218；26 → 27 个 testsuite，`d9690f9`→`fd1d686` 的 +9 个用例来自 VOCA-651 等已合入需求，同样非回归。唯一失败项仍是 `AgentDispatcherTest > initializationError`。
   ```
   # 复跑命令（只设 shell 的 TMPDIR 不够：createTempFile 被拒会批量假失败并虚增用例数，
   # 必须把 JVM 的 java.io.tmpdir 指到可写目录）
@@ -124,3 +170,12 @@
   - FunASR 由「主干未见装配入口」更正为「已装配为默认引擎」，状态 active。
   - 新增硬规则二：「边标疑似边删」禁止，本仓可回收恒为 0。
 - 2026-11-17（VOCA-441 v1–v4）：初版建立并于多轮质检中修正（Fact 修正、状态词表、AgentDispatcher 定性、基线红测登记）。
+- 2026-11-30（VOCA-806 熵减巡检，基准 `origin/main` @ `fd1d686`）：
+  - **重做而非替换**：本轮首版误在过期基线 `0b9610d`（落后 main 9 个提交）上另建第二份台账，经质检与 SRE 打回；本版改为读 `origin/main:docs/CODE-ASSET-LEDGER.md` 为底稿，**只追加**「资源与数据资产」「装配口径缺口」「本轮删除记录」三段，原表 22 行与已知缺陷段一字未改。
+  - **基线重锚** `d9690f9` → `fd1d686`：main 已进 VOCA-651（PR #47）。本轮所有「最后被修改」按 2026-11-26 重取；`input/`、`data/`、`settings/` 仍指向最近一次实质提交，未虚标。
+  - **新增资源侧清单**：6 个未引用 drawable、24 条未引用 string、8 条未引用 color、`values-en` 缺 7 条、`KeyDef.statusLabel` 死字段、民宿四文件、`dist/` 保留策略、`compose-preview` 依赖 —— 全部只到「疑似 / 待证」，**一项未删**。
+  - **结构腐化实测刷新**：`pushLocalRules` 由旧台账未记 → `SyncRepository.kt:93` **145 行**（main 上比首版扫描的 97 行更长，已按 main 重测）；`startAiReply` 行号 2085 → **2103**；超长文件 6 个（首版误记 7 个，`AsrModelInstallTest.kt` 属测试不计入 main 口径）。
+  - **删「生成物回收」为本分支独立记录**：`pyc` 与 `emulator-*.log` 在 `origin/main` 上已不存在，`.gitignore` 亦已覆盖，故本轮不再重复删除；本分支实际只移除误入库的 132.75 MB APK 跟踪（实测阻断 push）。
+  - **数字更正**（回应质检第 3 条）：测试文件数 15 → **27**（main 口径）；测试行数 2,303 → **3,983**；`AgentDispatcherTest` 27 条断言 → **25 处 `assertEquals` / 6 个 `@Test` / 63 行**。
+  - **分支形态修正（SRE 打回项）**：首版分支基于本地快照 `0b9610d`，非 `origin/main` 祖先，交付会连带回退 main 上 54 个文件、5909 行；且历史含 132.75 MB APK，实测 `git push` 被 `GH001 pre-receive declined` 拒收。本版以 `origin/main`（`fd1d686`）为唯一父重建提交，分支 = main + 1 个文档提交（0 落后 / 1 领先），已推送 `agent/agent/voca-806`。
+  - **门禁实测（本分支 `fd1d686` + 台账提交）**：`./gradlew :app:testDebugUnitTest` = `218 tests / 1 failed`（唯一失败 `AgentDispatcherTest > initializationError`，与基线同构，非回归）；`tools/verify` 13 个脚本全绿（`failed=0`，`check_static` 6 / `check_crosscut` 192 / `check_input_logic` 40 / `check_quick_trigger` 82 / `check_t9` 87 等）。
