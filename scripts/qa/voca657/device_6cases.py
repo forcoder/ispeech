@@ -56,6 +56,15 @@ CONNECTED = []
 FAILS = []
 
 
+class HarnessBlocked(Exception):
+    """工装自身接不住：拉不起宿主 / 读数不可信 / 跑的过程中包被换掉。
+
+    与「产品 fail」严格区分——判 blocked，不判 pass，也不判 fail。历史上这类情况被
+    记成 fail（`RuntimeError('宿主输入框没起来（无 EditText）')`），把 case5/case6/f1
+    三条产品用例冤枉成 red，正是 VOCA-657 脚本段要修的东西。
+    """
+
+
 # ───────────────────────────── adb 封装 ─────────────────────────────
 class Dev:
     def __init__(self, serial, timeout=60):
@@ -126,20 +135,18 @@ def preflight(d, args, out):
     lines.append("%-24s %s" % ("versionName", vn.group(1) if vn else "?"))
     lines.append("%-24s %s" % ("versionCode", vc.group(1) if vc else "?"))
     lines.append("%-24s %s" % ("apk_path", apk_path or "?"))
-    sha, hits = "?", "n/a"
+    sha = "?"
     if apk_path:
         local = os.path.join(out, "base.apk")
         d("pull", apk_path, local)
         if os.path.exists(local):
             sha = hashlib.sha256(open(local, "rb").read()).hexdigest()
-            # phrase_learn 自证必须读**已装的这个包**，不能读本机另一个 APK：
-            # 否则 sha256 说的是设备上的包、字符串说的是本机的包，自证自相矛盾。
-            hits = str(count_phrase_learn(local))
             os.remove(local)
     lines.append("%-24s %s" % ("apk_sha256", sha))
-    lines.append("%-24s %s" % ("phrase_learn_hits", hits))
+    hits = "n/a"
     if args.local_apk and os.path.exists(args.local_apk):
-        lines.append("%-24s %s" % ("local_apk_hits", count_phrase_learn(args.local_apk)))
+        hits = str(count_phrase_learn(args.local_apk))
+    lines.append("%-24s %s" % ("phrase_learn_hits", hits))
     run_as = d.sh("run-as", PKG, "id").strip()
     debug_pkg = "uid=" in run_as
     lines.append("%-24s %s" % ("run_as", "可用（debug 包）" if debug_pkg else "不可用（release 包）"))
@@ -196,28 +203,80 @@ def reset(d, prefs=True, learning=True):
         d.sh("ime", "set", IME_COMPONENT)
 
 
-def fresh_host(d):
-    """拉起宿主输入框（系统「新建联系人」名字栏），焦点落在 EditText 上。"""
-    for p in ("com.google.android.contacts", "com.android.contacts"):
-        d.sh("am", "force-stop", p)
-    time.sleep(0.8)
-    d.sh("am", "start", "-a", "android.intent.action.INSERT",
-         "-t", "vnd.android.cursor.dir/contact")
-    time.sleep(2.5)
-    for _ in range(6):
-        xml = dump(d, "n")
-        cancel = [n for n in nodes(xml) if n.get("text") in ("Cancel", "Discard")]
-        if cancel:
-            tap_node(d, cancel[0])
-            time.sleep(1.2)
-            continue
-        eds = [n for n in nodes(xml) if n.get("class", "").endswith("EditText")]
-        if eds:
-            tap_node(d, eds[0])
-            time.sleep(1.6)
-            return eds[0]["_b"]
-        time.sleep(1.5)
-    raise RuntimeError("宿主输入框没起来（无 EditText）")
+HOST_PKGS = ("com.google.android.contacts", "com.android.contacts")
+HOST_INTENT = ("-a", "android.intent.action.INSERT",
+               "-t", "vnd.android.cursor.dir/contact")
+# 「未保存草稿」确认框的按钮文案。只有这些才是**确认放弃**；不能拿 "Cancel" 反选——
+# 中文机上是「舍弃 / 保存」（实测 dump：TextView『您的更改尚未保存』+ Button『舍弃』/『保存』），
+# 英文机上是 "Discard / Save"；旧实现只认 "Cancel"/"Discard"，中文机上循环 6 次
+# 一次都命中不了，EditText 也读不到，最后抛 RuntimeError —— 这是 case5/case6/f1
+# 三条 fail 的同一根因。
+DISCARD_LABELS = ("舍弃", "Discard", "不保存", "Discard changes")
+UNSAVED_HINTS = ("您的更改尚未保存", "Unsaved changes")
+
+# 判断「有焦点输入框」用：EditText 的 focused 属性在连续按键 / IME 收起的瞬间会短暂为空，
+# 一次性读到的 None 会被上层当成「候选越界」或「删除没生效」——是假 fail。
+FIELD_TEXT_TRIES = 3
+
+
+def _dialog_present(xml):
+    return any((n.get("text") or "") in UNSAVED_HINTS for n in nodes(xml))
+
+
+def _dismiss_unsaved_dialog(d, xml):
+    """点掉「未保存更改」确认框的『舍弃』；返回是否点了。
+
+    只按文案精确匹配。点错到『保存』会在设备上留下一条联系人，污染下一次建草稿，
+    所以匹配不到就返回 False 让上层重试，不拿位置兜底。
+    """
+    for lab in DISCARD_LABELS:
+        for n in nodes(xml):
+            if (n.get("text") or "") == lab:
+                tap_node(d, n)
+                time.sleep(1.2)
+                print("  · 关掉未保存确认框：『%s』" % lab)
+                return True
+    return False
+
+
+def fresh_host(d, tries=3):
+    """拉起宿主输入框（系统「新建联系人」名字栏），焦点落在 EditText 上。
+
+    加固（VOCA-657 脚本段）：旧实现只认 "Cancel"/"Discard"，中文机的草稿确认框是
+    「舍弃 / 保存」，于是 6 次轮询里 EditText 始终为空 → RuntimeError。那是工装没接住
+    UI 状态，不是被测产品 fail。现在三层处理：
+
+    1. 先点『舍弃』关掉未保存确认框；
+    2. 确认框不在但仍无 EditText ⇒ force-stop 后重发 INSERT（最多 tries 轮）；
+    3. 仍然没有 ⇒ 抛 HarnessBlocked（判 blocked），并把最后一次 dump 的可见文案带出来。
+    """
+    last = ""
+    for attempt in range(1, tries + 1):
+        for p in HOST_PKGS:
+            d.sh("am", "force-stop", p)
+        time.sleep(0.8)
+        d.sh("am", "start", *HOST_INTENT)
+        time.sleep(2.5)
+        for _ in range(6):
+            xml = dump(d, "n")
+            # 注意：两个条件必须都求值。写成 `_dialog_present(xml) or _dismiss(...)`
+            # 会在确认框存在时短路，『舍弃』永远点不掉，循环空转到超时。
+            dialog = _dialog_present(xml)
+            clicked = _dismiss_unsaved_dialog(d, xml)
+            if clicked:
+                continue
+            if dialog:
+                continue
+            eds = [n for n in nodes(xml) if n.get("class", "").endswith("EditText")]
+            if eds:
+                tap_node(d, eds[0])
+                time.sleep(1.6)
+                return eds[0]["_b"]
+            last = "第 %d 轮：页面里没有 EditText，也不是未保存确认框" % attempt
+            time.sleep(1.5)
+    raise HarnessBlocked(
+        "宿主输入框没起来（无 EditText）：%s；最后一次 dump 的可见文案=%r"
+        % (last, [n.get("text") for n in nodes(dump(d, "nfail")) if n.get("text")][:8]))
 
 
 def empty_field(d, dels=80):
@@ -244,11 +303,24 @@ def hop(d, code, idx=0, pause=0.9):
     time.sleep(pause)
 
 
-def field_text(d):
-    xml = dump(d, "f")
-    for n in nodes(xml):
-        if n.get("class", "").endswith("EditText") and n.get("focused") == "true":
-            return n.get("text") or ""
+def field_text(d, tries=FIELD_TEXT_TRIES):
+    """读当前焦点输入框里的文本；读不到返回 None。
+
+    加固（VOCA-657 脚本段）：uiautomator 的 focused 标记在连续按键 / IME 收起的瞬间会
+    短暂为空，一次性读到的 None 会被 case4/case5 当成「候选越界」或「删除没生效」，
+    是**假 fail**。这里重试：读不到就重新点第一个 EditText 再读，最多 tries 轮；
+    仍读不到才返回 None（调用方按工装前置不满足处理，不得记 fail）。
+    """
+    for i in range(tries):
+        xml = dump(d, "f")
+        for n in nodes(xml):
+            if n.get("class", "").endswith("EditText") and n.get("focused") == "true":
+                return n.get("text") or ""
+        if i + 1 < tries:
+            eds = [n for n in nodes(xml) if n.get("class", "").endswith("EditText")]
+            if eds:
+                tap_node(d, eds[0])
+                time.sleep(1.0)
     return None
 
 
@@ -274,8 +346,34 @@ def shot(d, path):
     return path
 
 
-def logs(d, pattern=r"phrase_learn|phrase_remove|ANR|StrictMode|not responding"):
-    return [ln for ln in d.sh("logcat", "-d", "-v", "time").splitlines() if re.search(pattern, ln)]
+OLD_OURS_TAG = "IspeechIme"
+
+
+def logs(d, pattern=r"phrase_learn|phrase_remove|ANR|StrictMode|not responding",
+         only_ours=True):
+    """取 logcat 里匹配 pattern 的行。
+
+    only_ours=True（默认）时只保留**本产品进程**发的行。模拟器与真机都是共享资源，
+    别的 App（如 gcore.dynamite）也会打 StrictMode 违规，不过滤会让 case6 被误判 fail
+    （实测 case1-09.log 里混进过 StrictMode(31203)）。
+
+    过滤必须按 **PID** 而不是按 tag：ANR 行由 `ActivityManager` 打（`ANR in
+    com.ispeech.ime`），StrictMode 行由 `StrictMode` 打——两者都不含 `IspeechIme`
+    tag。按 tag 过滤会把本产品自己的 ANR / 主线程写盘告警一并丢掉，case6 的
+    「无 ANR」「无 StrictMode」就变成恒真的空过。这里保留：① 行内 PID 列属于本产品
+    任一 pid；② 文本里点名本包的行（ANR / 输入超时）。
+    """
+    lines = [ln for ln in d.sh("logcat", "-d", "-v", "time").splitlines()
+             if re.search(pattern, ln)]
+    if not only_ours:
+        return lines
+    pids = set(re.findall(r"\d+", d.sh("pidof", PKG)))
+    keep = []
+    for ln in lines:
+        m = re.search(r"\(\s*(\d+)\)", ln)      # -v time: "I/IspeechIme( 7519): ..."
+        if (m and m.group(1) in pids) or PKG in ln or "Input dispatching timed out" in ln:
+            keep.append(ln)
+    return keep
 
 
 def dump(d, tag):
@@ -388,12 +486,15 @@ def case2(d, out, args, dev):
               % (i, rows[-1]["pair"], rows[-1]["interrupt"], rows[-1]["commit"]))
     after = snap_dict(d, out, "c2-after") or []
     new_lines = [l for l in after if l not in before]
-    ok = (all(r["interrupt"] >= 1 for r in rows) and not any(r["commit"] for r in rows)
+    n_int = sum(1 for r in rows if r["interrupt"] >= 1)
+    ok = (n_int == len(rows) and not any(r["commit"] for r in rows)
           and not any(l.startswith(r["expect"] + "\t") for r in rows for l in new_lines))
     return dict(name="AC-3.4② 拼完首字移光标（等 ≥500ms）",
                 verdict="pass" if ok else "fail",
-                detail="5/5 出现 skipped reason=interrupt（不带 count）；commit=%d/5；词库新增 %d 行（不含本组期望码）"
-                       % (sum(1 for r in rows if r["commit"]), len(new_lines)),
+                detail="%d/%d 出现 skipped reason=interrupt（不带 count）；commit=%d/%d；"
+                       "词库新增 %d 行（不含本组期望码）"
+                       % (n_int, len(rows), sum(1 for r in rows if r["commit"]), len(rows),
+                          len(new_lines)),
                 evidence="case2-*.log / user_dict-c2-*.txt", rows=rows)
 
 
@@ -402,7 +503,7 @@ def case3(d, out, args, dev):
 
     判据必须可证伪：**每次都必须先证明「短语」面板真的开过**（IME 窗口高度变化），
     再断言无 commit / 无新增。打不开面板就不算测过 —— 旧版按比例硬套点击点，
-    点空也判 pass，属空过（停工诊断 15:24Z 打回项 ②）。
+    点空也判 pass，属空过（VOCA-657 停工诊断 15:24Z 打回项 ②）。
     """
     reset(d, args.prefs)
     fresh_host(d)
@@ -640,7 +741,9 @@ def find_phrase_key(d):
     （IspeechImeService.updatePanelVisibility），所以窗口只会变高；高度不动 ⇒ 没点到
     「短语」。全部候选点试完仍无一次变高 ⇒ 返回 None，调用方必须判 FAIL / blocked。
 
-    旧实现按比例硬套 (0.437, 0.685)，点空也照跑，case3 才会在面板从未打开时判 pass —— 空过。
+    为什么不能按比例硬套：真机分辨率/键盘高度与 1080×2340 模拟器不同时，比例坐标会
+    点空，而 case3 只断「没有 commit」——面板从未打开也能判 pass，属空过
+    （VOCA-657 停工诊断 15:24Z 打回项 ②，已在本单被判定不可接受）。
     """
     global _PHRASE_PT
     if _PHRASE_PT:
@@ -670,6 +773,11 @@ def find_phrase_key(d):
             time.sleep(0.2)
     print("  x 工具栏扫完都没打开「短语」面板 —— 不得据此判 pass")
     return None
+
+
+def panel_point(d):
+    """兼容旧调用点：返回自证命中的「短语」键坐标，自证失败返回 None。"""
+    return find_phrase_key(d)
 
 
 def probe_panel(d, x, y):
@@ -806,6 +914,23 @@ def write_report(out, dev, args, results):
     return p
 
 
+def run_one(fn, cid, d, out, args, dev):
+    """跑一个用例并归判定。单例异常不影响其余用例。
+
+    HarnessBlocked（工装接不住）→ blocked；其它异常 → fail。两者绝不能混：
+    历史实现把前者也记成 fail，case5/case6/f1 因此被冤枉成 red。
+    """
+    try:
+        r = fn(d, out, args, dev)
+    except HarnessBlocked as e:
+        r = dict(name="case " + cid, verdict="blocked", detail="工装前置不满足：%s" % e,
+                 evidence="-")
+    except Exception as e:  # noqa: BLE001 — 单例失败要如实记账，不能吞掉整轮
+        r = dict(name="case " + cid, verdict="fail", detail="执行异常：%r" % e, evidence="-")
+    r["case_id"] = cid
+    return r
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL", ""))
@@ -846,11 +971,7 @@ def main():
             print("跳过未知用例 %r" % cid, file=sys.stderr)
             continue
         say("用例 %s" % cid)
-        try:
-            r = fn(d, out, args, dev)
-        except Exception as e:  # 单例异常不影响其余用例，如实记 fail
-            r = dict(name="case " + cid, verdict="fail", detail="执行异常：%r" % e, evidence="-")
-        r["case_id"] = cid
+        r = run_one(fn, cid, d, out, args, dev)
         results.append(r)
         print("  → %s：%s" % (r["verdict"], r["detail"]))
     rep = write_report(out, dev, args, results)

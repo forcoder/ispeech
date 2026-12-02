@@ -39,6 +39,40 @@
 2. `case3` 每轮都复核 `panel_opened`，**任一轮打不开面板即判 fail**，不再存在「没测也算过」；
 3. 实测命中点 `(453, 1582)` = `(0.420w, dy=160)`，IME 高度 `918→1811`。
 
+## 脚本段加固与两条脚本线合并（2026-12-02）
+
+`01a23469` 那次 run 的复核结论：本表 case5/case6/f1 在 `388642e` 上是以
+`RuntimeError('宿主输入框没起来（无 EditText）')` 收场的，那是**工装没接住 UI 状态**，
+不是产品 fail。四处加固与回归样本（`tests/voca657/`，16 例）已并入本分支：
+
+| # | 缺陷 | 修法 |
+|---|---|---|
+| 1 | `fresh_host()` 只认 `Cancel`/`Discard`；中文机的草稿确认框是「您的更改尚未保存 / 舍弃 / 保存」，6 次轮询一次都点不掉，EditText 永远读不到 | 按文案精确点「舍弃」，仍拉不起则重发 INSERT，最终抛 `HarnessBlocked`（判 blocked，不再判 fail） |
+| 2 | 单例异常一律记 `fail`，把工装问题算成产品 red | `HarnessBlocked` → `blocked`，其它异常才是 `fail` |
+| 3 | `logs()` 不过滤进程，别的 App 的 `StrictMode` 会污染 case6「无主线程写盘」判定 | 按 **PID**（+ 包名）保留本产品行；**不能按 tag 白名单**——ANR 由 `ActivityManager` 打、写盘告警由 `StrictMode` 打，都不含 `IspeechIme` tag，按 tag 过滤会把本产品自己的 ANR 丢掉，case6 恒真空过 |
+| 4 | `field_text()` 单次读取，focused 标记抖动就返回 `None`，被 case4/5 当成「候选越界 / 删除没生效」 | 读不到就重新点输入框重试，仍读不到返回 `None` 由上层判 blocked |
+
+case2 的 detail 曾写死「5/5 出现 skipped」，读数 0/5 时也照印；现按实测计数。
+
+脚本曾并行存在两条线，各修不同部分，任一条单独拿去跑真机都会出假读数：
+
+| 项 | `test/voca-657-script-v2` | 本分支 `5ad0c7e` | 合并结果 |
+|---|---|---|---|
+| 中文草稿框 / `HarnessBlocked` / `field_text` 重试 | 有 | 无 | **保留** |
+| `find_phrase_key()` 面板自证 + case3 逐轮 `panel_opened` | **退回比例取点** | 有 | **恢复**（停工诊断 15:24Z 打回项 ②） |
+| case2 detail 实测计数 | 有 | 无（写死 5/5） | **保留** |
+
+## 真机跑法
+
+真机回线后去掉 `--emulator`，其余不变：
+
+```bash
+python3 scripts/qa/voca657/device_6cases.py \
+  --serial FMR0224913042917 --expect-model ALN-AL00
+```
+
+每份证据自证机型：序列号 + `ro.kernel.qemu` 为空 + 包 sha256 + 截图状态栏时间与 logcat 行时间对齐。
+
 ## 已知缺陷与风险
 
 1. **真机 0/6 是唯一实质结论**。本文所有 pass 均在模拟器层，不能作为发布窗口的真机准入凭据。
