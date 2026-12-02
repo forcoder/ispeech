@@ -20,6 +20,28 @@
   8. 语音输入（VOICE / ASR）全链路：KeyDef -> 工具栏 -> 服务状态机 -> VoiceInputController
      -> Manifest 权限 / queries -> AsrSettings -> 设置页 / 输入法内快捷面板 / 麦克风授权提示
      （VOCA-166：未授权跳转只由用户点候选条「去授权」触发，语音键路径不再自动跳页）
+  8b. 语音「识别中」超时收敛（VOCA-231）：时限集中定义 -> 三段兜底 -> 超时必复位 + 可读文案
+     -> 三种引擎（系统 / FunASR / Vosk）都接线 + 服务侧单一收尾出口
+  8.2b「识别服务枚举」专项（VOCA-310）：枚举必须用服务方声明的
+     `android.speech.RecognitionService`（不是调用方的 RECOGNIZE_SPEECH）、必须保留桩过滤
+     （挡掉声明 BIND_VOICE_INTERACTION 的语音助手桩；真识别服务实测 permission=null，
+     BIND_RECOGNITION_SERVICE 在系统里不存在、只能作记录不能作判据）、判定计数必须进 AsrTrace，
+     拦下会话的 reason 必须走 RecognitionServices.REASON_*，且 ev=blocked 的两个打点出口
+     （服务侧 traceVoiceBlocked / 控制器侧 traceBlocked）逐个钉住，少钉一个也 FAIL。
+     拦下出口按**发射器**的调用点采集，不按 `AsrTrace.EV_BLOCKED` 这个 token 采集（打回项 4）：
+     引用常量、把事件名写成裸串、把点号折下一行、ev 绕本地 `val`，这四种走
+     `AsrTrace.w(` / `AsrTrace.i(` / `AsrTrace.line(` 的写法多一个没断言的出口都 FAIL；
+     出口集合只统计**三词契约**（no_recognition_available / no_usable_service /
+     service_bind_failed）的发射点，`already_listening` / `model_not_ready` / `no_mic_permission`
+     属另一轴，不计入本集合。
+     绕过封装直接 `Log.x(AsrTrace.TAG, …)` 也单独拦一条（条件项 C1），`AsrTrace.kt` 内部
+     不带限定名的 `Log.w(TAG, line(…))` 是发射器本体，不在采集里。
+     经 `import … as` 别名发射、把 TAG 存进变量、把 TAG 写成字面串 `"AsrTrace"` 三种写法实测走得出
+     采集，**不在采集范围**（`tools/verify/check_voca310_gate.py` 的 N1 / N2 / N3），它们照样打出一行
+     `ev=blocked`，破的是覆盖面被写成全称，不是「拦下必有归类」这条契约。
+     上面这几句措辞与变异结果是否一致、条数是否漂了，由 `python3 tools/verify/check_voca310_gate.py`
+     逐只复跑核对，不靠人肉对照；**覆盖的写法**：事件名裸串 / 绕本地 / 点号折下一行 / 绕过封装，
+     **不在采集范围**：别名发射 / TAG 存变量 / TAG 写成字面串。
  9. 用户词库（模式维度 / 自造词 / 拼音态）：UserDictMode 声明 -> 文件格式兼容 -> 引擎按模式
      过滤 -> 服务长按记词 + 学习分流 -> 拼音态查询含用户词库 -> 短语不污染编码空间
 10. 分类词库（细胞词库）：存储 / 索引解析 / 稳定 id / 分类头 / 引擎接线 / 设置页安装启停
@@ -92,6 +114,15 @@ INPUT_MODE_TEST = ROOT / "app" / "src" / "test" / "java" / "com" / "ispeech" / "
 ASSOCIATION_COMMIT = JAVA / "engine" / "AssociationCommit.kt"
 
 VOICE_CONTROLLER = JAVA / "input" / "VoiceInputController.kt"
+ASR_TIMING = JAVA / "input" / "AsrTiming.kt"
+ASR_TRACE = JAVA / "input" / "AsrTrace.kt"
+VOSK_ENGINE = JAVA / "input" / "VoskSpeechEngine.kt"
+FUNASR_ENGINE = JAVA / "input" / "FunAsrSpeechEngine.kt"
+ASR_TIMING_TEST = ROOT / "app" / "src" / "test" / "java" / "com" / "ispeech" / "input" / "AsrTimingTest.kt"
+RECOGNITION_SERVICES_TEST = ROOT / "app" / "src" / "test" / "java" / "com" / "ispeech" / "input" / "RecognitionServicesTest.kt"
+# 识别服务**自己**声明的 action（服务方），与调用方发起识别用的
+# `android.speech.action.RECOGNIZE_SPEECH` 不是一回事 —— 拿后者枚举服务，命中永远是 0 条（VOCA-310）。
+RECOGNITION_SERVICE_ACTION = "android.speech.RecognitionService"
 SETTINGS_PANEL = JAVA / "input" / "SettingsPanel.kt"
 ASR_SETTINGS = JAVA / "settings" / "store" / "AsrSettings.kt"
 ASR_SCREEN = JAVA / "settings" / "asr" / "AsrSettingsScreen.kt"
@@ -244,6 +275,16 @@ def function_region(text: str, header_regex: str) -> str:
     stop = re.search(r"\n    (?://|private fun |fun )", text[m.end():])
     end = m.end() + stop.start() if stop else len(text)
     return text[m.start():end]
+
+
+def enclosing_fun(text: str, idx: int) -> str:
+    """返回 text[idx] 落在哪个 `fun` 体内（顶层 / 匹配不到返回 ""）。
+
+    用来把一次埋点调用归到它的**出口函数**上：这样「新增了没人断言的出口」和「把某个出口删了」
+    都能被同一条断言抓到，不依赖调用点顺序或行号。
+    """
+    names = re.findall(r"\n[ \t]*(?:(?:private|internal|protected|suspend|override|open)\s+)*fun\s+(\w+)\s*[(<]", text[:idx])
+    return names[-1] if names else ""
 
 
 def when_subject_blocks(text: str):
@@ -940,13 +981,296 @@ def check_voice_chain() -> None:
         f"{rel(VOICE_CONTROLLER)} 缺少关键实现：{missing}",
     )
 
+    # 8.2b 识别服务枚举：action 用对 + 桩过滤留住 + 判定结果有埋点（VOCA-310）
+    #      这类错误的代价不对称：不崩、不报错，只是每次静默返回 0 条，语音键于是永远进不到
+    #      「识别中」。所以正反两个方向都查——枚举处不许出现调用方 action，
+    #      发起识别处也不许被「顺手改」成服务方 action。
+    #      过滤判据按**实测**取（2026-12-02 API 34 镜像 + 华为 ALN-AL00 对照）：真识别服务
+    #      （AiAi / GoogleTTS）均 `permission=null`，系统 92 个 BIND_* 里没有
+    #      `BIND_RECOGNITION_SERVICE`（该字符串在系统里根本不存在），所以判据只能是
+    #      「挡掉挂在 BIND_VOICE_INTERACTION 上的语音助手桩」，不能是「权限等于某个真服务权限」——
+    #      后者恒假，1(a) 永远到不了（代码审查官 2026-12-02 裁决）。
+    #      「点了语音键却没进识别中」不许存在查不到日志的路径：出口有两个（服务侧统一入口
+    #      traceVoiceBlocked / 控制器侧 startListening 的绑定失败），两处各有一条断言，
+    #      外加一条「main 里 ev=blocked 的出口集合就是这两个」的结构性断言——多一个没钉住的出口也 FAIL。
+    #      出口集合按**发射器**（AsrTrace.w/i/line 的调用点）采集，不按 `AsrTrace.EV_BLOCKED` 这个
+    #      token 采集——ev 形参是无类型 String，新出口写裸串 "blocked" 与引用常量在编译期、字节码、
+    #      logcat 上一模一样，按 token 采集会从断言底下走过去（VOCA-310 打回项 4）。
+    query_region = strip_comments(function_region(controller, r"private fun queryServices\("))
+    probe_region = strip_comments(function_region(controller, r"private fun probeUsableServices\("))
+    intent_region = strip_comments(function_region(controller, r"private fun buildIntent\("))
+    usable_region = strip_comments(function_region(controller, r"private fun usableService\("))
+    stub_judge = strip_comments(function_region(controller, r"internal fun isUsableRecognitionService\("))
+    blocked_region = strip_comments(function_region(controller, r"fun blockedReason\("))
+    reason_consts = strip_comments(controller)
+    svc = strip_comments(service)
+    toggle_region = strip_comments(function_region(svc, r"private fun toggleVoiceInput\("))
+    blocked_trace = strip_comments(function_region(svc, r"private fun traceVoiceBlocked\("))
+    bind_region = strip_comments(function_region(controller, r"private fun startListening\("))
+    recognition_test = read(RECOGNITION_SERVICES_TEST)
+    # ev=blocked 的打点出口，按 (文件, 所在函数) 归属；下面几条断言一一对着它。
+    # 采的是**发射器**（AsrTrace.w / AsrTrace.i / AsrTrace.line 的调用点）：ev 传的是常量还是裸串，
+    # 行为完全相同，所以两种写法都要算进出口集合（VOCA-310 打回项 4）。
+    # 点号与实参之间允许换行（`AsrTrace` ↵ `.w(…)` 是同一条语句），`AsrTrace.line()` 也算发射
+    # （它和 w/i 的形参同序，第二个实参就是事件名）。事件名取值从 AsrTrace.kt 现读，门禁不另抄一份。
+    # 采集只到**带限定名**的调用点：`import … as` 别名、TAG 存进变量、TAG 写成字面串三种走得出
+    # （check_voca310_gate.py 的 N1/N2/N3 实测），别把下面两条正则当成全称覆盖。
+    m_ev_blocked = re.search(r'const val EV_BLOCKED\s*=\s*"([^"]+)"', strip_comments(read(ASR_TRACE)))
+    ev_blocked_value = m_ev_blocked.group(1) if m_ev_blocked else ""
+
+    def top_level_arg(body: str, i: int):
+        """从下标 i 读到下一个顶层逗号 / 右括号，返回 (实参文本, 该逗号的下标)。
+
+        按括号与引号配平，是为了让 `if (x) AsrTrace.EV_EMPTY else AsrTrace.EV_RESULT` 这种
+        ev 写法（PR #12 里就有）不被切成半截 —— 只按 [^,] 截会误报成违规。
+        """
+        depth, quote, chars = 0, None, []
+        while i < len(body):
+            c = body[i]
+            if quote is not None:
+                if c == quote:
+                    quote = None
+            elif c in '"\'':
+                quote = c
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}":
+                if depth == 0 and c == ")":
+                    break
+                depth -= 1
+            elif c == "," and depth == 0:
+                break
+            chars.append(c)
+            i += 1
+        return "".join(chars).strip(), i
+
+    # 三个 reason 的契约取值（从源码现读，门禁不另抄一份字面量）
+    contract_reasons = set(re.findall(r'REASON_[A-Z_]+\s*=\s*"([^"]+)"', strip_comments(controller)))
+
+    blocked_sites = set()
+    ev_sites = []
+    raw_tag_sites = []
+    for kt in sorted(JAVA.rglob("*.kt")):
+        kt_body = strip_comments(read(kt))
+        for m in re.finditer(r"AsrTrace\s*\.\s*(?:w|i|line)\s*\(", kt_body):
+            _, comma = top_level_arg(kt_body, m.end())  # 第一实参 = sessionId
+            ev, _ = top_level_arg(kt_body, comma + 1)   # 第二实参 = 事件名
+            site = (kt.name, enclosing_fun(kt_body, m.start()), ev)
+            ev_sites.append(site)
+            literals = re.findall(r'"([^"]*)"', ev)
+            if re.search(r"AsrTrace\.EV_BLOCKED\b", ev) or ev_blocked_value in literals:
+                # 只把**三词契约**的出口算进集合：`already_listening` / `model_not_ready` /
+                # `no_mic_permission` 属另一轴（PR #12 另有 9 处），它们不是「识别服务不可用」的归类。
+                call = kt_body[m.start():m.start() + 400]
+                # 出口两种写法：调用点直接引用 REASON_* 常量，或把 reason 作为形参转发到统一入口
+                # （服务侧 traceVoiceBlocked 的 `"reason" to reason`）。其余 reason 属另一轴。
+                if (
+                    re.search(r'RecognitionServices\.REASON_[A-Z_]+', call)
+                    or any(f'"{r}"' in call for r in contract_reasons)
+                    or '"reason" to reason' in call
+                ):
+                    blocked_sites.add(site[:2])
+        # 绕过封装、自己拿 AsrTrace.TAG 发日志：事件名不再经过任何形参，
+        # 上面的 ev 常量断言与出口集合都读不到它。AsrTrace.kt 内部的
+        # `Log.w(TAG, line(…))` 不带限定名，是发射器本体，不在采集范围。
+        for m in re.finditer(r"Log\s*\.\s*\w+\s*\(\s*AsrTrace\s*\.\s*TAG\s*,", kt_body):
+            raw_tag_sites.append((kt.name, enclosing_fun(kt_body, m.start())))
+    off_ev = sorted(
+        s for s in ev_sites
+        if re.search(r'"[^"]*"', s[2]) or not re.search(r"AsrTrace\.EV_\w+", s[2])
+    )
+    check(
+        bool(ev_sites) and not off_ev,
+        "AsrTrace 打点的 ev 实参只由 AsrTrace.EV_* 常量给出（不写字面量、不绕本地常量）",
+        f"app/src/main 下这些打点调用点的第二个实参不是 AsrTrace.EV_* 常量引用：{off_ev} —— "
+        f"ev 形参是无类型 String，写成裸串 \"blocked\"（或绕一道本地常量）与引用常量编出来的字节码、"
+        f"打进 logcat 的一模一样，上面的出口集合与 docs 里的 grep 口径都抓不到这种新出口"
+        f"（VOCA-310 打回项 4）",
+    )
+    check(
+        not raw_tag_sites,
+        "事件名一律经 AsrTrace 封装发射（main 里没有直接 Log.x(AsrTrace.TAG, …) 的调用点）",
+        f"app/src/main 下这些调用点绕过 AsrTrace.w / i / line 直接拿 AsrTrace.TAG 发日志：{raw_tag_sites} —— "
+        f"这种写法的事件名不经过形参，ev 常量断言与下面的出口集合都读不到它，"
+        f"拦下会话可以再加一个没断言的出口（VOCA-310 条件项 C1）",
+    )
+
+    m_action = re.search(r'const val SERVICE_INTERFACE\s*=\s*"([^"]+)"', strip_comments(controller))
+    action_value = m_action.group(1) if m_action else ""
+    check(
+        action_value == RECOGNITION_SERVICE_ACTION,
+        f"识别服务 action 常量取值正确（SERVICE_INTERFACE={action_value or '<缺失>'}）",
+        f"{rel(VOICE_CONTROLLER)} 的 SERVICE_INTERFACE 取值是 {action_value!r}，应为 "
+        f"{RECOGNITION_SERVICE_ACTION!r}（VOCA-310：写成调用方的 RECOGNIZE_SPEECH 就查不到任何服务）",
+    )
+
+    m_queries = re.search(r"<queries>.*?</queries>", manifest, re.S)
+    declared = set(re.findall(r'<action\s+android:name="([^"]+)"', m_queries.group(0))) if m_queries else set()
+    check(
+        bool(action_value) and action_value in declared,
+        "枚举用的 action 与 Manifest <queries> 声明同一个值（targetSdk 34 包可见性）",
+        f"SERVICE_INTERFACE={action_value!r} 不在 {rel(MANIFEST)} 的 <queries> action 名单 {sorted(declared)} 里："
+        f"包可见性没放行，查询照样拿不到服务",
+    )
+    check(
+        "queryIntentServices" in query_region and "RecognitionServices.SERVICE_INTERFACE" in query_region,
+        "枚举识别服务走服务方 action（RecognitionServices.SERVICE_INTERFACE）",
+        f"{rel(VOICE_CONTROLLER)} 的 queryIntentServices 没用 RecognitionServices.SERVICE_INTERFACE "
+        f"（VOCA-310 回归：命中集合恒为 0，前置判定把有服务的机器也判成「无可用服务」）",
+    )
+    check(
+        bool(query_region) and "ACTION_RECOGNIZE_SPEECH" not in query_region,
+        "枚举处没有再出现调用方 action",
+        f"{rel(VOICE_CONTROLLER)} queryServices() 里仍拿 RecognizerIntent.ACTION_RECOGNIZE_SPEECH 枚举服务"
+        f"（VOCA-310 原缺陷）",
+    )
+    check(
+        "RecognizerIntent.ACTION_RECOGNIZE_SPEECH" in intent_region,
+        "发起识别仍用调用方 action（buildIntent 没被顺手改掉）",
+        f"{rel(VOICE_CONTROLLER)} buildIntent() 不再用 RecognizerIntent.ACTION_RECOGNIZE_SPEECH："
+        f"两个 action 又被混为一谈",
+    )
+    check(
+        bool(usable_region) and "isUsableRecognitionService(" in usable_region,
+        "可用判据 = 挡掉声明 BIND_VOICE_INTERACTION 的语音助手桩（实测真服务均 permission=null）",
+        f"{rel(VOICE_CONTROLLER)} usableService() 不再调用 isUsableRecognitionService："
+        f"丢掉桩过滤，华为 FakeRecognitionService 会以「说完不出字」复发",
+    )
+    check(
+        bool(stub_judge) and "STUB_RECOGNITION_PERMISSION" in stub_judge,
+        "桩判据本体在纯函数里（isUsableRecognitionService），JVM 单测可直接钉住",
+        f"{rel(VOICE_CONTROLLER)} 找不到 isUsableRecognitionService()：桩过滤判据被内联回调用点，"
+        f"单测与门禁都抓不住「判据被删」",
+    )
+    check(
+        "isUsableRecognitionService(" in strip_comments(controller)
+        and re.search(r"permission\s*!=\s*STUB_RECOGNITION_PERMISSION", strip_comments(controller)),
+        "桩过滤判据「不等于 STUB_RECOGNITION_PERMISSION 即放行」（纯函数，单测覆盖）",
+        f"{rel(VOICE_CONTROLLER)} 的 isUsableRecognitionService 不再按 STUB_RECOGNITION_PERMISSION 放行："
+        f"判据方向反了会把正常机器整机拦死（1(a) 永远到不了）",
+    )
+    check(
+        "BIND_PERMISSION" in strip_comments(controller)
+        and "permission == RecognitionServices.BIND_PERMISSION" not in strip_comments(controller)
+        and not re.search(r"permission\s*==\s*(?:RecognitionServices\.)?BIND_PERMISSION",
+                          strip_comments(controller)),
+        "BIND_RECOGNITION_SERVICE 只作记录、不作判据（系统里没有这个权限，等它等于把自己判死）",
+        f"{rel(VOICE_CONTROLLER)} 又有地方拿 BIND_PERMISSION 当过滤判据："
+        f"2026-12-02 实测系统 `pm list permissions` 里没有该权限，真服务 permission=null，"
+        f"按它过滤会恒判「无可用服务」（VOCA-310 代码审查官裁决）",
+    )
+    check(
+        all(t in probe_region for t in ("AsrTrace.EV_BIND", '"services" to', '"usable" to', '"dropped" to',
+                                        '"requested" to', '"first_usable" to')),
+        "探测结果进 AsrTrace：五字段（services / usable / dropped / requested / first_usable）一行可见",
+        f"{rel(VOICE_CONTROLLER)} probeUsableServices() 缺 ev=bind 五字段埋点（VOCA-310 验收口径 1(b)）",
+    )
+    check(
+        "controller.probeBlockedReason(asr" in toggle_region,
+        "语音键的前置判定走纯函数 probeBlockedReason（判定与埋点不脱节）",
+        f"{rel(SERVICE)} toggleVoiceInput() 不再问 controller.probeBlockedReason(asr)："
+        f"判定又散回调用点，单测与门禁都管不到（VOCA-310 打回项 2）",
+    )
+    check(
+        "traceVoiceBlocked(RecognitionServices.REASON_NO_RECOGNITION_AVAILABLE)" in toggle_region,
+        "拦下分支之一：控制器为空的会话走 traceVoiceBlocked 归类",
+        f"{rel(SERVICE)} toggleVoiceInput() 的 controller == null 分支不再调用"
+        f" traceVoiceBlocked(REASON_NO_RECOGNITION_AVAILABLE)：输入法销毁后的那一按又是静默出口"
+        f"（VOCA-310 打回项 2）",
+    )
+    check(
+        "traceVoiceBlocked(blocked)" in toggle_region,
+        "拦下分支之二：探测判定拦下的会话走 traceVoiceBlocked（no_usable_service 的实际出口）",
+        f"{rel(SERVICE)} toggleVoiceInput() 里 probeBlockedReason 返回非空后不再调用"
+        f" traceVoiceBlocked(blocked)：桩服务机型「点了语音键却没进识别中」只剩文案、"
+        f"logcat 里没有 ev=blocked（VOCA-310 打回项 2 的探测分支）",
+    )
+    check(
+        "AsrTrace.EV_BLOCKED" in blocked_trace and '"reason" to reason' in blocked_trace,
+        "服务侧统一入口 traceVoiceBlocked 把 reason 打进 AsrTrace",
+        f"{rel(SERVICE)} traceVoiceBlocked() 不再打 AsrTrace ev=blocked + reason："
+        f"拦下会话的三种原因（no_recognition_available / no_usable_service / service_bind_failed）在日志里消失",
+    )
+    check(
+        "traceBlocked(RecognitionServices.REASON_SERVICE_BIND_FAILED" in bind_region,
+        "拦下分支之三：绑定失败在 startListening 里归到 service_bind_failed（经控制器统一出口）",
+        f"{rel(VOICE_CONTROLLER)} startListening() 不再把绑定失败归到"
+        f" RecognitionServices.REASON_SERVICE_BIND_FAILED：探测放行、识别器却建不起来那条路"
+        f"又回到只有文案没有归类（VOCA-310 验收口径 1(b)）",
+    )
+    blocked_exit = strip_comments(function_region(controller, r"private fun traceBlocked\("))
+    check(
+        "AsrTrace.EV_BLOCKED" in blocked_exit and '"reason" to reason' in blocked_exit,
+        "控制器侧统一出口 traceBlocked 把 reason 打进 AsrTrace（两个 reason 共用一处发射点）",
+        f"{rel(VOICE_CONTROLLER)} traceBlocked() 不再打 AsrTrace ev=blocked + reason："
+        f"no_recognition_available / service_bind_failed 在日志里消失",
+    )
+    check(
+        blocked_sites == {("IspeechImeService.kt", "traceVoiceBlocked"),
+                          ("VoiceInputController.kt", "traceBlocked")},
+        "ev=blocked 的打点出口有两个、逐个被上面钉住（采集范围内没有第三处未断言的出口：仅指写成 "
+        "`AsrTrace.w/i/line(` 或 `Log.x(AsrTrace.TAG, …)` 这两种带限定名的调用点）",
+        f"app/src/main 下 AsrTrace 打点里 ev=blocked 的实际出口（按发射器调用点采集：`AsrTrace.w/i/line`，"
+        f"点号换行与写裸串都算；绕过封装的 `Log.x(AsrTrace.TAG, …)` 由上面一条单独拦）是 "
+        f"{sorted(blocked_sites)}，应为 "
+        f"[('IspeechImeService.kt', 'traceVoiceBlocked'), ('VoiceInputController.kt', 'traceBlocked')]："
+        f"少一个说明拦下会话又出现查不到日志的路径，多一个说明新增了没配断言、也没进 docs 表格的出口"
+        f"（VOCA-310 打回项 2）。采集范围只到带限定名的调用点为止：`import … as` 别名发射、TAG 存进变量、"
+        f"TAG 写成字面串 `\"AsrTrace\"` 三种写法走得出这一条（见 check_voca310_gate.py 的 N1/N2/N3）",
+    )
+    check(
+        not re.search(
+            r'"(no_usable_service|no_recognition_available|service_bind_failed)"',
+            toggle_region + bind_region,
+        )
+        and not re.search(
+            r'"reason"\s+to\s*"(no_usable_service|no_recognition_available|service_bind_failed)"',
+            toggle_region + bind_region,
+        ),
+        "服务侧与控制器侧都不写裸 reason 字面量（词汇单一来源 = RecognitionServices.REASON_*）",
+        f"{rel(SERVICE)} toggleVoiceInput() 或 {rel(VOICE_CONTROLLER)} startListening() 里把 reason"
+        f" 写成了内联字面量：绕过 RecognitionServices.REASON_* 会让改名时漏改一处，取证命令按不到（VOCA-310）",
+    )
+    check(
+        all(
+            m in reason_consts
+            for m in (
+                'REASON_NO_RECOGNITION_AVAILABLE = "no_recognition_available"',
+                'REASON_NO_USABLE_SERVICE = "no_usable_service"',
+                'REASON_SERVICE_BIND_FAILED = "service_bind_failed"',
+            )
+        ),
+        "三个 reason 字面量稳定（docs/voice-input.md 的取证命令按它们 grep）",
+        f"{rel(VOICE_CONTROLLER)} 的 REASON_* 常量取值变了：docs 里的 grep 关键字与历史日志都对不上",
+    )
+    check(
+        "!recognitionAvailable -> REASON_NO_RECOGNITION_AVAILABLE" in blocked_region
+        and "usableServices == 0 -> REASON_NO_USABLE_SERVICE" in blocked_region,
+        "「服务可绑定 / 不可绑定」两态分别归到两个 reason（纯函数，单测覆盖）",
+        f"{rel(VOICE_CONTROLLER)} RecognitionServices.blockedReason() 不再按 available / usable 两态分流："
+        f"桩服务机型与无服务机型又在日志里混成一类",
+    )
+    check(
+        RECOGNITION_SERVICES_TEST.exists()
+        and "REASON_NO_RECOGNITION_AVAILABLE" in recognition_test
+        and "REASON_NO_USABLE_SERVICE" in recognition_test,
+        "单测覆盖前置判定两态（放行 / 拦下），不只守 action 取值",
+        f"{rel(RECOGNITION_SERVICES_TEST)} 缺 blockedReason 两态断言：判定改回去没人拦",
+    )
+    # 口径 2 的第三向：拦下分支漏打点必须 FAIL（PR #12 / #38 合并后新增的 regressions 面）
+    check(
+        "isUsableRecognitionService(" in recognition_test and "STUB_RECOGNITION_PERMISSION" in recognition_test,
+        "单测守住桩过滤判据（真服务 permission=null 必须放行、BIND_VOICE_INTERACTION 必须挡）",
+        f"{rel(RECOGNITION_SERVICES_TEST)} 缺桩过滤判据的负向用例：判据删掉或方向写反没人拦",
+    )
+
     # 8.3 服务接线：创建 / 销毁 / 语音态上屏与取消
     service_tokens = (
         "VoiceInputController(applicationContext)",
         "voiceController?.destroy()",
         "voiceActive",
         "private fun commitVoice()",
-        "private fun cancelVoice()",
+        "private fun cancelVoice(",
         'codeOverride = "语音"',
     )
     missing = [t for t in service_tokens if t not in service]
@@ -1196,6 +1520,123 @@ def check_voice_chain() -> None:
         f"语音 / ASR 文案中英键名一致（{len(zh_pairs)} 项）",
         f"中英键名不一致：仅中文 {sorted(zh_pairs - en_pairs)}，仅英文 {sorted(en_pairs - zh_pairs)}",
     )
+
+
+# ═════════════════════════════════════════════════════════════
+# 8b. 语音「识别中」超时收敛（VOCA-231）
+# ═════════════════════════════════════════════════════════════
+
+
+def check_voice_timeouts() -> None:  # noqa: C901 - 一节内做完全部断言，便于整段回滚
+    """卡住的判据：每个阶段都有时限、时限只有一处定义、到点必须复位且给出可读文案。"""
+    timing = read(ASR_TIMING)
+    controller = read(VOICE_CONTROLLER)
+    service = read(SERVICE)
+
+    # 8b.1 集中定义：不允许再出现第二个写超时的地方（共享规程 §7 禁散落魔法值）
+    consts = {"FIRST_CALLBACK_TIMEOUT_MS", "FINISH_TIMEOUT_MS", "SESSION_TIMEOUT_MS",
+              "UI_SESSION_TIMEOUT_MS", "NO_AUDIO_TIMEOUT_MS"}
+    missing = [c for c in sorted(consts) if not re.search(rf"\bconst val {c}\b", timing)]
+    check(not missing, f"AsrTiming 集中声明 {len(consts)} 条时限常量", f"AsrTiming 缺常量：{missing}")
+
+    # 时限只许在 AsrTiming 定义：范围是 ASR 链路这几个文件（网络客户端自己的连接超时不在此列）
+    chain = [VOICE_CONTROLLER, VOSK_ENGINE, FUNASR_ENGINE, SERVICE, ASR_TRACE]
+    strays = []
+    for path in chain:
+        body = strip_comments(read(path))
+        hits = re.findall(r"\b[A-Z][A-Z0-9_]*TIMEOUT[A-Z0-9_]*\s*=\s*[0-9]", body)
+        if hits:
+            strays.append(f"{rel(path)} {sorted(set(hits))}")
+    check(not strays, "ASR 链路时限只在 AsrTiming 定义（无第二处魔法值）",
+          f"另有文件写死了超时数值，请并入 AsrTiming：{strays}")
+
+    check("UI_SESSION_TIMEOUT_MS = SESSION_TIMEOUT_MS + FINISH_TIMEOUT_MS" in timing,
+          "UI 侧兜底 = 会话上限 + 收尾窗口（引擎自动收尾先走完，UI 才掐）",
+          f"{rel(ASR_TIMING)} 的 UI_SESSION_TIMEOUT_MS 不再是 SESSION+FINISH")
+
+    # 8b.2 三个「识别中」来源都必须挂表，且到点必须复位 + 给文案
+    sys_watchdogs = all(t in controller for t in (
+        "postDelayed(startWatchdog, AsrTiming.FIRST_CALLBACK_TIMEOUT_MS)",
+        "postDelayed(sessionWatchdog, AsrTiming.SESSION_TIMEOUT_MS)",
+        "postDelayed(finishWatchdog, AsrTiming.FINISH_TIMEOUT_MS)",
+        "private fun resetOnTimeout(stage: String)",
+        "AsrTiming.messageFor(stage)",
+    ))
+    check(sys_watchdogs, "系统识别链路三段都有兜底时限，且超时统一走 resetOnTimeout（复位 + 文案）",
+          f"{rel(VOICE_CONTROLLER)} 系统识别超时接线缺项")
+    check('"watchdog" to "none"' not in controller + read(VOSK_ENGINE) + read(FUNASR_ENGINE),
+          "没有任何一条 start 埋点再报告 watchdog=none（= 该阶段无时限）",
+          "仍存在 watchdog=none 的开始收音打点")
+
+    for name in ("VoskSpeechEngine", "FunAsrSpeechEngine"):
+        body = read(JAVA / "input" / f"{name}.kt")
+        offline_ok = all(t in body for t in (
+            "postDelayed(startWatchdog, AsrTiming.FIRST_CALLBACK_TIMEOUT_MS)",
+            "postDelayed(finishWatchdog, AsrTiming.FINISH_TIMEOUT_MS)",
+            "AsrTiming.NO_AUDIO_TIMEOUT_MS",
+            "private fun resetOnTimeout(stage: String)",
+        ))
+        check(offline_ok, f"{name} 离线引擎有开始 / 收尾 / 无音频三类兜底",
+              f"{rel(JAVA / 'input' / (name + '.kt'))} 离线引擎超时接线缺项")
+        # 工作线程可能永远不返回（卡在 read()），复位不能只等它自己收尾
+        leaks = [fn for fn in ("cancel", "destroy")
+                 if "isListening = false" not in function_region(body, rf"fun {fn}\(\)")]
+        check(not leaks, f"{name} 的 cancel / destroy 就地复位 isListening（卡死也能再按响）",
+              f"{name} 复位仍依赖工作线程收尾：{leaks}")
+
+    # 8b.3 服务侧最后一道：每次开始都挂、每条收尾都走**同一个出口**
+    # 判据按「结构 + 行为面」两头守：只数 disarm 出现几次，守不住「漏了停识别器」这种出口
+    # （旧实现点候选条上屏走 commit()，只清 voiceActive，66 秒后兜底表照样打进已上屏的会话）。
+    arm_calls = len(re.findall(r"\barmVoiceSessionGuard\(\)", service))
+    check(arm_calls >= 2, "两条开始路径（系统 / 离线）都挂了 UI 侧会话兜底",
+          f"{rel(SERVICE)} armVoiceSessionGuard 只出现 {arm_calls} 次，未覆盖两种引擎")
+
+    exit_body = function_region(service, r"private fun endVoiceSession\(")
+    check(bool(exit_body), "语音会话有单一出口 endVoiceSession（收尾状态只在一处定义）",
+          f"{rel(SERVICE)} 缺 private fun endVoiceSession(...)")
+    for step, why in (
+        ("voiceController?.stop()", "出口停系统识别器（不停则 isListening 恒真，兜底表照样触发）"),
+        ("voskVoice?.cancel()", "出口停离线引擎"),
+        ("voiceActive = false", "出口清 UI 语音标志"),
+        ("disarmVoiceSessionGuard()", "出口摘兜底表"),
+        ("traceVoiceUiReset(reason", "出口打 ev=ui_reset（谁结束的会话必须能从日志判读）"),
+    ):
+        check(step in exit_body, why, f"{rel(SERVICE)} endVoiceSession 缺 {step}")
+
+    # 单一出口的「单一」：语音状态不许在别处散落改写（去注释，免得注释里提到状态就误判）
+    code = strip_comments(service)
+    code_exit = strip_comments(exit_body)
+    strays = re.findall(r"(?<!var )voiceActive = false\b", code.replace(code_exit, ""))
+    check(not strays, "voiceActive 只在出口处复位（没有第二条没收尾的出口）",
+          f"{rel(SERVICE)} 另有 {len(strays)} 处直接写 voiceActive = false，请改走 endVoiceSession")
+    check(not re.findall(r"\bcancelVoice\(\)", code),
+          "每条取消路径都带 reason（ev=ui_reset 能区分 超时 / 退格 / ESC / 再按一次语音键）",
+          f"{rel(SERVICE)} 存在不带 reason 的 cancelVoice() 调用")
+
+    # 回归钉：候选条点选上屏（commit）必须结束语音会话——这条漏掉就是架构复审 §一 的行为回归
+    commit_body = function_region(service, r"private fun commit\(")
+    check("endVoiceSession(" in commit_body,
+          "点候选条上屏这条必经路会结束语音会话（已上屏的会话不再被兜底表清空）",
+          f"{rel(SERVICE)} commit() 未调用 endVoiceSession")
+    for fn in ("cancelVoice", "commitVoice", "commitVoiceText"):
+        body = function_region(service, rf"private fun {fn}\(")
+        check("endVoiceSession(" in body, f"{fn} 收尾走单一出口",
+              f"{rel(SERVICE)} {fn}() 未调用 endVoiceSession")
+
+    # 8b.4 文案：超时三类必须中英齐全，且不许复用「语音识别失败」这种无处置信息的兜底
+    zh = _named_strings(STRINGS)
+    en = _named_strings(STRINGS_EN)
+    need = {"voice_timeout_service", "voice_timeout_result", "voice_timeout_session"}
+    check(need <= zh and need <= en, "超时可读文案中英各齐 3 类（服务无响应 / 收尾超时 / 会话过长）",
+          f"中英 strings.xml 缺超时文案：{sorted(need - zh)} / {sorted(need - en)}")
+
+    # 8b.5 契约有单测守着（时限层级、文案不落到兜底）
+    check(ASR_TIMING_TEST.exists() and "class AsrTimingTest" in read(ASR_TIMING_TEST),
+          "AsrTimingTest 守着时限层级与超时文案（改坏会红）",
+          f"缺 {rel(ASR_TIMING_TEST)}")
+    check("AsrTrace" in read(ASR_TRACE) and "EV_TIMEOUT" in read(ASR_TRACE),
+          "超时事件有统一埋点常量（ev=timeout + stage=），真机可一条命令判读",
+          f"{rel(ASR_TRACE)} 缺 EV_TIMEOUT 事件")
 
 
 # ═════════════════════════════════════════════════════════════
@@ -2179,6 +2620,8 @@ def main() -> int:
     check_consistency()
     print("-- 8. 语音输入（VOICE / ASR）全链路 --")
     check_voice_chain()
+    print("-- 8b. 语音「识别中」超时收敛（VOCA-231）--")
+    check_voice_timeouts()
     print("-- 9. 用户词库（模式 / 自造词 / 拼音态）--")
     check_user_dict_chain()
     print("-- 10. 分类词库（细胞词库）--")
