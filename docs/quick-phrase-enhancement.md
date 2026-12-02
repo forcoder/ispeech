@@ -809,12 +809,12 @@ python3 tools/verify/check_crosscut.py            # 13 节：三环齐全 + 先�
 
 **没有恢复的部分**：`904a98d` 的 `render()` 里恒 `setSelection(length)` 把光标钉在末尾——那正是条目 1 要修的缺陷，
 本单恢复渲染面时不带它。`◀ ▶` 键位、服务侧 `(keyword, cursor)` 状态机、四条写入路径已由
-**VOCA-631**（条目 1 本体）补齐，见 §12.8。
+**VOCA-631**（条目 1 本体）补齐，见 §12.9。
 
 验证分两层：
 
 - JVM：`SearchCaretTest`（VOCA-627 时 11 例，覆盖 AC-1.1~1.4 / 1.9 与空词边界；
-  VOCA-631 补码点口径后为 **18 例**，见 §12.8）；
+  VOCA-631 补码点口径后为 **18 例**，见 §12.9）；
 - 设备侧：`app/src/androidTest/java/com/ispeech/input/QuickPhrasePanelSearchBoxTest.kt`（VOCA-627 时 11 例，
   VOCA-631 补 `◀ ▶` / 40dp / emoji caret 后为 **15 例**）——
   真实 View 的 `isFocusable / isCursorVisible / isClickable / isLongClickable / movementMethod`、
@@ -828,9 +828,9 @@ python3 tools/verify/check_crosscut.py            # 13 节：三环齐全 + 先�
 （打开面板 → 点搜索框 → 打字 → 长按）实测两次结果不同，无法作为可复核证据。
 断言同一进程内的 View 属性才是这个单可靠的设备侧证据。
 
-### 12.8 条目 1 本体：`(keyword, cursor)` 双状态 + `◀ ▶` + 四条写入路径（VOCA-631）
+### 12.9 条目 1 本体：`(keyword, cursor)` 双状态 + `◀ ▶` + 四条写入路径（VOCA-631）
 
-§12.7 只恢复了渲染面。本节是**条目 1 本体**：把光标位置变成服务侧可写、可移动的真实状态，
+§12.8 只恢复了渲染面。本节是**条目 1 本体**：把光标位置变成服务侧可写、可移动的真实状态，
 并让所有输入汇入一个入口。
 
 **代码落点**
@@ -873,12 +873,12 @@ python3 tools/verify/check_crosscut.py            # 13 节：三环齐全 + 先�
     到边界被禁用当拍即停、「边界停住后再输入不得自行倒走」——VOCA-631 质检打回项 1 的回归）；
 - 设备侧：`QuickPhrasePanelSearchBoxTest`（**16 例**，D2-1~D2-6 的 View 级断言 + `◀ ▶` / 40dp /
   emoji caret + 长按到边界抬手后不再移动的**真实窗口**回归）；
-- 门禁：`tools/verify/check_static.py` / `check_crosscut.py` / `check_input_logic.py` 等（见 §12.9）。
+- 门禁：`tools/verify/check_static.py` / `check_crosscut.py` / `check_input_logic.py` 等（见 §12.10）。
 
 **已知限制**：本机 `adb devices` 只有 `emulator-5554`，`FMR0224913042917` 未在线，
 所以上列真机项本轮**未验**，归属测试工程师条目 1 真机轮。
 
-### 12.9 条目 1 的静态门禁（`check_static.check_quick_search_cursor_controls`）
+### 12.10 条目 1 的静态门禁（`check_static.check_quick_search_cursor_controls`）
 
 静态门禁只拦「能可靠判定」的事，且**每一条都做过变异反向验证**（改坏 → 必须 FAIL）。
 VOCA-631 质检实测出三条逃逸，已修：
