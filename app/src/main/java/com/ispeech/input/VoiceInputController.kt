@@ -56,33 +56,78 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
      * 服务（`com.huawei.vassistant…FakeRecognitionService`）：绑得上、却永远不返回结果，
      * 表现就是「说完不出字」。桩服务的可辨识特征是它挂在语音助手接口上、由
      * `BIND_VOICE_INTERACTION` 保护，据此与真识别服务区分（判据见 [isUsableRecognitionService]）。
-     *
-     * 这条判定是语音键的前置门禁（[IspeechImeService] 拦住「点了没反应」的机器并给出指引），
-     * 判错的方向必须是「放行 + 由 [AsrTiming] 的时限兜住」，而不是「一律拦死」。
      */
     fun hasUsableService(): Boolean = queryServices().any { usableService(it) }
 
     /**
+     * 点语音键的前置判定：能进「识别中」返回 `null`，否则返回机器可判的 `reason`，
+     * 由调用方据此打 `AsrTrace ev=blocked`（VOCA-310 打回项 2：拦下会话不许没有日志）。
+     * 拦下的两种原因怎么分见 [RecognitionServices.blockedReason]。
+     *
+     * @param sessionId 埋点会话 id：拦下的按键沿用上一段会话，`ev=bind` / `ev=blocked`
+     *   因此能打在卡住的那条会话上，一眼看出是上次没复位而不是这次没开始
+     */
+    fun probeBlockedReason(asr: AsrSettings, sessionId: String? = null): String? =
+        RecognitionServices.blockedReason(isAvailable, probeUsableServices(asr, sessionId))
+
+    /**
      * 设备上的识别服务（查询失败返回空列表）。
      *
-     * 真正的识别服务注册在 [RecognitionService.SERVICE_INTERFACE] 上；
-     * `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` 是**启动识别界面的 Activity** 用的 action，
-     * 拿它查服务在实测机上是恒空的（API 34 google_apis：接口 action 命中 2 个服务，
-     * 旧 action 命中 0 个），所以以接口 action 为准、旧 action 只作个别 ROM 的兜底。
+     * 真正的识别服务注册在服务方声明的 action 上（[RecognitionServices.SERVICE_INTERFACE]）；
+     * `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` 是**调用方**发起识别用的 action，没有服务拿它
+     * 声明 service filter，拿它查命中恒为 0（API 34 google_apis 实测：接口 action 命中 2 个服务，
+     * 旧 action 命中 0 个）。这正是 VOCA-310 的原缺陷，两处 action 不许再混用。
      */
-    private fun queryServices(): List<ResolveInfo> {
-        val pm = context.packageManager
-        val byInterface = runCatching {
-            pm.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
-        }.getOrNull().orEmpty()
-        if (byInterface.isNotEmpty()) return byInterface
-        return runCatching {
-            pm.queryIntentServices(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0)
-        }.getOrNull().orEmpty()
-    }
+    private fun queryServices(): List<ResolveInfo> = runCatching {
+        context.packageManager.queryIntentServices(
+            Intent(RecognitionServices.SERVICE_INTERFACE),
+            0,
+        )
+    }.getOrNull().orEmpty()
 
+    /**
+     * 判定用的「真服务」判据：只挡明确挂在语音助手权限上的桩服务，其余一律放行。
+     * 判据本体是纯函数 [isUsableRecognitionService]（JVM 单测覆盖）。
+     */
     private fun usableService(service: ResolveInfo): Boolean =
         isUsableRecognitionService(service.serviceInfo?.permission)
+
+    /**
+     * 探测设备上的识别服务，并打一行 `AsrTrace ev=bind`（VOCA-310 验收口径 1(b) 的五个字段）。
+     *
+     * 埋点必须在拦下会话**之前**打：只留 `ev=blocked reason=no_usable_service` 分不出「真没服务」
+     * 和「查错了 action」，那正是本单最初的排查困境。
+     */
+    private fun probeUsableServices(asr: AsrSettings, sessionId: String?): Int {
+        val services = queryServices()
+        val usable = services.filter { usableService(it) }
+        AsrTrace.i(
+            sessionId,
+            AsrTrace.EV_BIND,
+            "engine" to asr.engine.name,
+            "services" to services.size,
+            "usable" to usable.size,
+            "dropped" to services.size - usable.size,
+            "requested" to requestedComponent(asr),
+            "first_usable" to usable.firstOrNull()?.let(::componentOf),
+            "ms" to elapsedMs(),
+        )
+        return usable.size
+    }
+
+    /** `包名/类名`：日志里唯一能直接对上 `cmd package query-services` 的写法。 */
+    private fun componentOf(service: ResolveInfo): String? =
+        service.serviceInfo?.let { "${it.packageName}/${it.name}" }
+
+    /** 本次请求的组件：CUSTOM 用配置值，SYSTEM 交给框架选默认服务。 */
+    private fun requestedComponent(asr: AsrSettings): String =
+        if (asr.engine == AsrEngine.CUSTOM) {
+            ComponentName.unflattenFromString(asr.serviceComponent)
+                ?.let { "${it.packageName}/${it.className}" }
+                ?: "invalid_component"
+        } else {
+            SYSTEM_DEFAULT
+        }
 
     private var onPartial: ((String) -> Unit)? = null
     private var onFinal: ((String) -> Unit)? = null
@@ -154,13 +199,10 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
         traceVadBegan = false
         traceVadEnded = false
         if (!isAvailable) {
-            AsrTrace.w(
-                traceSession,
-                AsrTrace.EV_BLOCKED,
-                "stage" to "available",
-                "engine" to asr.engine.name,
-                "ms" to elapsedMs(),
-            )
+            // 兜底：调用方本应先问 probeBlockedReason，走到这里说明判定被绕过或被并发改坏了。
+            // 归类走统一出口 traceBlocked（与 startListening 的绑定失败同一处），
+            // 这样 EV_BLOCKED 的发射点不会随分支增加而漂（VOCA-310 口径 2 的出口集合）。
+            traceBlocked(RecognitionServices.REASON_NO_RECOGNITION_AVAILABLE, asr)
             post { onError(context.getString(R.string.voice_unavailable)) }
             return
         }
@@ -170,37 +212,14 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
         this.callingPackage = callingPackage
         this.lastAsr = asr
         this.retriedBusy = false
-        logBind(asr)
+        // 探测与埋点走同一遍枚举：`ev=bind` 的计数与判定用的就是同一份候选（避免两次查询漂移）
+        probeUsableServices(asr, traceSession)
         // 会话硬上限：抬不起手（按住不放）或抬起事件被系统吃掉时，收尾（[finish]）永远不会被调用，
         // 于是也就没有任何超时挂得上 —— VOCA-231 那次「识别中」75 秒不复位就是这么来的。
         // 只在这里挂一次：「识别器忙」重建走 [startListening]，不重置这条，它量的是整次会话的长度。
         mainHandler.removeCallbacks(sessionWatchdog)
         mainHandler.postDelayed(sessionWatchdog, AsrTiming.SESSION_TIMEOUT_MS)
         startListening(asr)
-    }
-
-    /**
-     * 识别服务探测埋点：把「设备上有哪些识别服务、几个可用、几个是语音助手挂出来的桩」打出来 ——
-     * 华为 ALN-AL00 的 `FakeRecognitionService` 就是「绑得上、永不回结果」的典型，
-     * 只靠 [isAvailable] 完全看不出来。`usable=0` 与 `stubs>0` 同时出现，才说明这台机器
-     * 需要换引擎而不是催用户重试。
-     */
-    private fun logBind(asr: AsrSettings) {
-        val services = queryServices()
-        AsrTrace.i(
-            traceSession,
-            AsrTrace.EV_BIND,
-            "engine" to asr.engine.name,
-            "requested" to if (asr.engine == AsrEngine.CUSTOM) asr.serviceComponent.ifBlank { "system_default" } else "system_default",
-            // 实际生效者：CUSTOM 是配置里那个组件，其余走系统 secure 设置。
-            // 旧字段 `first` 打的是「查询列表第一项」，桩接管时会把人带错方向（VOCA-231 质检打回 2）。
-            "effective" to effectiveService(asr),
-            "services" to services.size,
-            "usable" to services.count { usableService(it) },
-            "stubs" to services.count { !usableService(it) },
-            "first_queried" to services.firstOrNull()?.let { "${it.serviceInfo.packageName}/${it.serviceInfo.name}" },
-            "ms" to elapsedMs(),
-        )
     }
 
     /**
@@ -221,10 +240,39 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
         return resolveEffectiveService(asr.engine, asr.serviceComponent, secure)
     }
 
+    /**
+     * 「点了语音键却没进识别中」的控制器侧统一归类出口：`AsrTrace ev=blocked` + reason。
+     *
+     * 收在一处，是为了让 EV_BLOCKED 的发射点不随分支增加而漂：本类里无论是系统侧说没有可绑服务，
+     * 还是服务在、识别器却建不起来，都从这里出去（VOCA-310 验收口径 1(b) 的出口集合）。
+     */
+    private fun traceBlocked(reason: String, asr: AsrSettings) {
+        AsrTrace.w(
+            traceSession,
+            AsrTrace.EV_BLOCKED,
+            "reason" to reason,
+            "engine" to asr.engine.name,
+            "requested" to requestedComponent(asr),
+            "effective" to effectiveService(asr),
+            "ms" to elapsedMs(),
+        )
+    }
+
     /** 建（重建）识别器并开始收音；[start] 与「识别器忙」重试共用同一条路径。 */
     private fun startListening(asr: AsrSettings) {
         recognizer?.destroy()
         val rec = createRecognizer(asr)
+        if (rec == null) {
+            // 服务在（探测到了可用服务）但识别器建不起来 = 绑定失败。归类清楚，
+            // 不静默、也不让整个输入法崩在这一按上（VOCA-310 验收口径 1(b) 的第三个 reason）。
+            traceBlocked(RecognitionServices.REASON_SERVICE_BIND_FAILED, asr)
+            isListening = false
+            recognizer = null
+            clearWatchdogs()
+            // 回调在 post 里读：期间用户若已取消（[stop] 清空回调），这里就不该再弹提示
+            post { onError?.invoke(context.getString(R.string.voice_service_unavailable)) }
+            return
+        }
         rec.setRecognitionListener(this)
         recognizer = rec
         isListening = true
@@ -238,6 +286,9 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
             "offline" to asr.preferOffline,
             "model" to asr.model,
             "calling" to callingPackage,
+            // 实际生效者：CUSTOM 是配置里那个组件，其余走系统 secure 设置。
+            // 旧字段 `first` 打的是「查询列表第一项」，桩接管时会把人带错方向（VOCA-231 质检打回 2）。
+            "effective" to effectiveService(asr),
             "busy_retry" to retriedBusy,
             "watchdog" to "start+session+finish",
             "first_limit_ms" to AsrTiming.FIRST_CALLBACK_TIMEOUT_MS,
@@ -251,8 +302,14 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
         rec.startListening(buildIntent(asr))
     }
 
-    /** 按配置创建识别器：CUSTOM 引擎解析组件成功时用指定服务，否则回退系统默认。 */
-    private fun createRecognizer(asr: AsrSettings): SpeechRecognizer {
+    /**
+     * 按配置创建识别器：CUSTOM 引擎解析组件成功时用指定服务，否则回退系统默认。
+     *
+     * 两条路都失败时返回 `null`（**不抛**）——[SpeechRecognizer.createSpeechRecognizer] 在无默认
+     * 识别服务 / 无权限时会抛 `RuntimeException`，让它冒出去就是输入法崩在「点语音键」上，
+     * 且日志里没有任何痕迹。调用方据此给出「服务存在但绑定失败」的明确归类。
+     */
+    private fun createRecognizer(asr: AsrSettings): SpeechRecognizer? {
         if (asr.engine == AsrEngine.CUSTOM) {
             val component = ComponentName.unflattenFromString(asr.serviceComponent)
             if (component != null) {
@@ -271,17 +328,21 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
                     "ms" to elapsedMs(),
                 )
             } else {
+                // 组件串解不开不是「无可用服务」：是对面配置写错了。留一条 retry 记录，
+                // 随后的「建不起来」统一由 startListening 归到 service_bind_failed，
+                // 拦下会话的 ev=blocked 出口因此仍只有两个（VOCA-310 口径 2）。
                 AsrTrace.w(
                     traceSession,
-                    AsrTrace.EV_BLOCKED,
+                    AsrTrace.EV_RETRY,
                     "stage" to "custom_component",
                     "reason" to "unparsable",
                     "component" to asr.serviceComponent,
+                    "fallback" to "system_default",
                     "ms" to elapsedMs(),
                 )
             }
         }
-        return SpeechRecognizer.createSpeechRecognizer(context)
+        return runCatching { SpeechRecognizer.createSpeechRecognizer(context) }.getOrNull()
     }
 
     /** 组装识别 intent：语言、部分结果、离线优先均来自配置。 */
@@ -627,6 +688,62 @@ class VoiceInputController(private val context: Context) : RecognitionListener {
  */
 internal const val STUB_RECOGNITION_PERMISSION = "android.permission.BIND_VOICE_INTERACTION"
 
+/** SYSTEM 引擎没有指定组件时的落点（日志字段 `requested=` / `effective=` 的取值）。 */
+internal const val SYSTEM_DEFAULT = "system_default"
+
+/**
+ * 「点了语音键却没进『识别中』」的判定与词汇表（VOCA-310）。
+ *
+ * 查询用的 action、桩过滤判据、三个 reason 字面量都收在这里：它们是取证契约的一部分
+ * （`docs/voice-input.md` 的命令按 reason 字面量 grep），改名等于把线上日志读断，
+ * 所以取值由单测与 `tools/verify/check_crosscut.py` 8.2b 双向钉住。
+ */
+internal object RecognitionServices {
+
+    /**
+     * 识别服务**自己**在 manifest 里声明的 action
+     * （即 `android.speech.RecognitionService.SERVICE_INTERFACE`，与 `AndroidManifest` 的
+     * `<queries>` 声明同一个值）。
+     *
+     * 它和调用方发起识别用的 `RecognizerIntent.ACTION_RECOGNIZE_SPEECH`
+     * （`android.speech.action.RECOGNIZE_SPEECH`）不是一回事：枚举服务只能用前者，
+     * 发起识别用后者。VOCA-310 的原缺陷就是把两者混用，命中集合恒为空。
+     */
+    const val SERVICE_INTERFACE = "android.speech.RecognitionService"
+
+    /**
+     * 真识别服务应当持有的保护权限（`android.Manifest.permission.BIND_RECOGNITION_SERVICE`）。
+     *
+     * **只作记录，不作判据**：2026-12-02 在 API 34 镜像实测 `query-services` 命中的两条真服务
+     * （`AiAiSpeechRecognitionService` / `GoogleTTSRecognitionService`）都是 `permission=null`，
+     * `pm list permissions` 里也没有这个权限 —— 用它当判据等于把所有正常机器判成「无可用服务」。
+     */
+    const val BIND_PERMISSION = "android.permission.BIND_RECOGNITION_SERVICE"
+
+    /**
+     * 「点了语音键却没进『识别中』」的机器可判原因，进 `AsrTrace ev=blocked reason=`。
+     *
+     * 字面量是取证契约的一部分（`docs/voice-input.md` 的命令按它 grep），改名等于把线上日志读断，
+     * 所以取值由 `tools/verify/check_crosscut.py` 8.2b 与单测双向钉住。
+     */
+    const val REASON_NO_RECOGNITION_AVAILABLE = "no_recognition_available"
+    const val REASON_NO_USABLE_SERVICE = "no_usable_service"
+    const val REASON_SERVICE_BIND_FAILED = "service_bind_failed"
+
+    /**
+     * 前置判定：系统侧有没有可绑定的识别服务 + 枚举到的可用服务数量 → 拦下会话的原因
+     * （`null` = 放行）。
+     *
+     * 抽成纯函数是因为这一按到底该不该拦、该记哪个 reason 是纯判定，而真机查询只能在设备上跑；
+     * 「服务可绑定 / 不可绑定」两态于是能在 JVM 单测里守住（VOCA-310）。
+     */
+    fun blockedReason(recognitionAvailable: Boolean, usableServices: Int): String? = when {
+        !recognitionAvailable -> REASON_NO_RECOGNITION_AVAILABLE
+        usableServices == 0 -> REASON_NO_USABLE_SERVICE
+        else -> null
+    }
+}
+
 /**
  * 系统默认识别服务的选择项：`Settings.Secure` 里的键名（探针日志读它取「实际生效者」）。
  *
@@ -636,7 +753,7 @@ internal const val STUB_RECOGNITION_PERMISSION = "android.permission.BIND_VOICE_
 internal const val SECURE_VOICE_RECOGNITION_SERVICE = "voice_recognition_service"
 
 /**
- * 这次会话**实际会绑到**哪个识别服务 —— [VoiceInputController.logBind] 里 `effective=` 的判据，
+ * 这次会话**实际会绑到**哪个识别服务 —— `ev=start` 里 `effective=` 的判据，
  * 抽成纯函数便于单测（打错字段会把人带去改错地方，见 VOCA-231 质检打回 2）。
  *
  * - `CUSTOM` 且配了组件：就是那个组件（`createRecognizer` 走 ComponentName 重载）；
@@ -651,7 +768,7 @@ internal fun resolveEffectiveService(engine: AsrEngine, serviceComponent: String
     if (engine == AsrEngine.CUSTOM && serviceComponent.isNotBlank()) {
         return flattenServiceComponent(serviceComponent)
     }
-    return if (secureValue.isNullOrBlank()) "system_default" else secureValue
+    return if (secureValue.isNullOrBlank()) SYSTEM_DEFAULT else secureValue
 }
 
 /**

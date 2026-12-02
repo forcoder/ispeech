@@ -52,6 +52,31 @@
 - 取消即 `destroy()`：只 `stopListening()` 会让系统继续占麦克风，导致下一次 `ERROR_RECOGNIZER_BUSY`；因此取消 / 销毁都释放识别器。
 - `EXTRA_CALLING_PACKAGE`：输入法不是宿主，部分 ROM 缺该 extra 会直接回 `ERROR_CLIENT`，故透传 `currentInputEditorInfo.packageName`。
 
+### 前置判定：为什么这一按没进「识别中」（VOCA-310）
+
+判定收在一处、打点有两个出口：`IspeechImeService.toggleVoiceInput()` 问 `controller.probeBlockedReason(asr, voiceSessionId)`，非空就走 `traceVoiceBlocked(reason)` 拦下（控制器为空的分支同走这个入口）；第三个 reason `service_bind_failed` 在 `VoiceInputController.startListening()` 里经控制器侧统一出口 `traceBlocked(reason, asr)` 打出——探测放行、识别器却建不起来时已经不在服务侧代码路径上，`start()` 里那条 `isRecognitionAvailable()` 兜底也走同一个出口。所以「点了语音键却没进识别中、日志里却什么都查不到」这条路是被门禁堵住的，不是被单一出口堵住的：`tools/verify/check_crosscut.py` 8.2b 逐处钉住这两个出口（删掉任一处调用、或把某一处换成注释，离线门禁即 FAIL），再加三条断言把「新出口绕过上面这条」的路堵死：出口集合按**发射器**采集——`app/src/main` 下每个 `AsrTrace.w(` / `AsrTrace.i(` / `AsrTrace.line(` 调用点都算一个出口，把点号折下一行（`AsrTrace` 换行 `.w(…)`）也算（第二实参在 `w` / `i` / `line` 里形参同序，就是事件名；把事件名写成裸串 `"blocked"` 还是引用 `AsrTrace.EV_BLOCKED`，编出来的字节码与 logcat 一模一样，只按常量 token 采集会漏掉后者），集合必须恰好等于这两处，且只统计三词契约的 reason（`already_listening` / `model_not_ready` / `no_mic_permission` 属另一轴，不计入）；ev 实参一律要由 `AsrTrace.EV_*` 常量给出——出现字符串字面量（含 `if/else` 里混一条裸串）或整个实参不引用任何 `EV_*` 常量（绕本地 `val`）即 FAIL，`if (ok) AsrTrace.EV_EMPTY else AsrTrace.EV_RESULT` 这种纯常量条件是合法的，门禁按括号配平取实参，不会把它切半截误报；第三条拦绕过封装的写法——`app/src/main` 里出现 `Log.x(AsrTrace.TAG, …)` 即 FAIL，因为这种调用点的事件名不经过任何形参，前两条都读不到它（`AsrTrace.kt` 内部的 `Log.w(TAG, line(…))` 不带限定名，是发射器本体，不在这条范围里）。上面这些只覆盖**带限定名**的调用点：经 `import … as` 别名发射（`ASR.w(null, ASR.EV_BLOCKED, …)`）、把 TAG 存进变量再发（`Log.w(tag, …)`）、把 TAG 写成字面串（`Log.w("AsrTrace", …)`）这三种写法实测走得出采集，**不在采集范围**，覆盖面到此为止——走得出的是「日志行照样有 ev=blocked、只是没进采集」，破的是覆盖面被写成全称，不是「拦下必有归类」这条契约。采集范围与上面这几句措辞是否一致、变异条数是否漂了，由 `python3 tools/verify/check_voca310_gate.py` 逐只在副本里复跑核对（同一张表里 M-B / M-B2 把「常量值写调用方 action」的两种读法各钉一条，2 条与 1 条不是矛盾，是两只变异）。三个 reason 是日志契约（同一节钉住字面量，改名即 FAIL）：
+
+| `ev=blocked reason=` | 判定条件 | 候选条文案 |
+| --- | --- | --- |
+| `no_recognition_available` | `SpeechRecognizer.isRecognitionAvailable()` 为 false：系统侧没有可绑定的识别服务 | `voice_unavailable`（设备不支持语音输入） |
+| `no_usable_service` | 服务查到了，但按桩过滤筛完剩 0 个：机型只预置了语音助手桩 | `voice_service_unavailable` |
+| `service_bind_failed` | 前置判定放行，`createSpeechRecognizer` 却建不起来（绑定失败 / CUSTOM 组件串解不开） | `voice_service_unavailable` |
+
+**桩过滤判据（2026-12-02 代码审查官裁决 + 本机 API 34 镜像实测纠正）**：原来的「权限恰好等于 `android.permission.BIND_RECOGNITION_SERVICE`」是**恒假**判据——该权限在系统里根本不存在（`pm list permissions` 命中 0），实测两条真服务 `AiAiSpeechRecognitionService` / `GoogleTTSRecognitionService` 都是 `permission=null`，于是 `usable` 永远是 0，1(b) 能过、1(a) 永远到不了。现在判据反过来：`isUsableRecognitionService(permission) = permission != STUB_RECOGNITION_PERMISSION`（`BIND_VOICE_INTERACTION` 黑名单），只挡明确挂在语音助手权限上的桩（华为 `FakeRecognitionService`），其余一律放行——判错的代价从「功能永久不可用」降为「由 `AsrTiming` 的时限在 10 秒内复位并给出可读文案」。`RecognitionServices.BIND_PERMISSION` 常量保留只为对上历史取证，**不作判据**，门禁专门拦「又拿它当过滤条件」的写法。
+
+拦下会话**之前**先打一行 `ev=bind`，字段是 `engine=` / `services=`（枚举到几条）/ `usable=`（筛完剩几条）/ `dropped=`（被过滤几条）/ `requested=`（CUSTOM 指定的组件，SYSTEM 为 `system_default`）/ `first_usable=`。只有 `ev=blocked` 分不出「真没服务」和「查询写错了 action」，那正是本单最初的排查困境。
+
+取证两条命令，**先跑 ② 再读 ①**（② 不装包、不改机器，回答的是「这台机到底有没有可用服务」这个前提）：
+
+```bash
+# ① 会话侧：这一按被判成了什么（ev=bind 给计数，ev=blocked 给归类）
+adb -s <serial> logcat -d -s AsrTrace | grep -E 'ev=(bind|blocked)'
+# ② 机型侧：设备上声明了识别服务的组件与各自的保护权限
+adb -s <serial> shell cmd package query-services -a android.speech.RecognitionService
+```
+
+② 里 `permission=null` 的服务是**正常真服务**（API 34 镜像实测两条都如此），要过滤的是 `permission=android.permission.BIND_VOICE_INTERACTION` 的语音助手桩——实测华为 ALN-AL00 唯一命中 `com.huawei.vassistant.voiceui.service.FakeRecognitionService`（该权限），这种机器上 `usable=0` 并提示 `voice_service_unavailable` 是**预期结果**，不是本缺陷复发。换成 `android.speech.action.RECOGNIZE_SPEECH` 查会得到 `No services found`，那正是 VOCA-310 修掉的错法。
+
 ## 三、复刻义务清单
 
 | # | 类别 | 义务（要做成什么） | 原产品行为 | 证据 | 状态 |
@@ -140,8 +165,8 @@ adb logcat -d -s AsrTrace:* | grep -E 'ev=(timeout|error|blocked)'   # 只看异
 | 事件 `ev=` | 打点位置 | 说明 |
 | --- | --- | --- |
 | `begin` | `IspeechImeService.startVoiceTrace` | 一次**真正开始**的语音会话：`via`（`voice_key` / `press_down`）、引擎、进入时的 UI 与收音状态 |
-| `blocked` | `IspeechImeService.toggleVoiceInput` / `toggleVoskVoice` / `onVoicePressDown`、两个引擎的 `start`、`VoiceInputController` 前置校验 | 被拦下：无服务 / 无可用识别服务 / 无麦克风权限 / 模型未就绪 / 已在收音（沿用上一个没结束的 id，所以「再按也没反应」会打在卡住那条会话上） |
-| `bind` | `VoiceInputController.logBind` | **实际会绑到谁**（`effective=`：CUSTOM 取配置组件，否则读 `Settings.Secure.voice_recognition_service`）+ 设备上识别服务数量与桩的数量（`usable=` / `stubs=`）。`first_queried=` 只是 PackageManager 查询顺序第一项，**不是**绑定结果 |
+| `blocked` | `IspeechImeService.traceVoiceBlocked` / `VoiceInputController.traceBlocked`（识别服务侧，三词契约）、`toggleVoskVoice` / `onVoicePressDown`、两个离线引擎的 `start`（无麦克风权限 / 模型未就绪 / 已在收音，属另一轴） | 被拦下。**识别服务侧只允许三个 reason**（`no_recognition_available` / `no_usable_service` / `service_bind_failed`，见 §二）；其余 reason 属权限 / 模型 / 并发轴。被拦下的按键沿用上一个没结束的 id，所以「再按也没反应」会打在卡住那条会话上 |
+| `bind` | `VoiceInputController.probeUsableServices`（拦下会话**之前**、以及每次 `start` 里各打一次） | 五字段：`services=` 枚举到几条 / `usable=` 桩过滤后剩几条 / `dropped=` 被过滤几条 / `requested=` CUSTOM 配置的组件（SYSTEM 记 `system_default`）/ `first_usable=` 第一个可用组件。`effective=`（实际会绑到谁）在 `ev=start` 里，取值口径是 CUSTOM 配置组件、否则读 `Settings.Secure.voice_recognition_service` |
 | `press` | `IspeechImeService.onVoicePressUp` | 按住说话的**抬起**（按下由 `begin via=press_down` 表示）；只有按下没有抬起 = 手势没回来、收尾没触发 |
 | `start` | `VoiceInputController.startListening`、`VoskSpeechEngine.start` / `FunAsrSpeechEngine.start`、`startVoskModelDownload` | 已下发开始收音；带 `lang` / `partial` / `offline` / `model` / `calling` / `watchdog` |
 | `first_result` | 三个引擎的中间结果首条 + `IspeechImeService.showVoiceCandidate` | **本次会话有没有回调过文本**（只打首条，不刷屏） |
@@ -239,8 +264,8 @@ adb logcat -d -s AsrTrace:* | grep -E 'ev=(timeout|error|blocked)'   # 只看异
 | `settings get secure default_speech_recognizer` | `null` |
 | `dumpsys package com.ispeech.ime`（权限） | `RECORD_AUDIO: granted=true (USER_SET)` |
 
-∴ `VoiceInputController.hasUsableService()` 在这台机器上恒为 false —— 判据是 `serviceInfo.permission ==
-BIND_SPEECH_RECOGNITION_SERVICE`，而唯一的服务声明的是 `BIND_VOICE_INTERACTION`。**含义**：即使 VOCA-310
+∴ `VoiceInputController.hasUsableService()` 在这台机器上恒为 false —— 唯一的服务声明的是
+`BIND_VOICE_INTERACTION`（语音助手桩特征），按现行桩过滤判据它就是该挡的那一个。**含义**：即使 VOCA-310
 把查询 action 修对，这里仍然是 `services=1 usable=0`，`SYSTEM` 引擎只会出 `ev=blocked`。
 要验 §八 的 `timeout stage=start/finish/session` 三条分支，只有两条路：① 有真实识别服务的机器（基线机
 `23F0224224000950` / ALN-AL10，验收口径要求的正是它）；② 离线引擎路径（`model_not_ready` / 无音频判定）。
@@ -292,12 +317,14 @@ $ … | grep -c BIND_RECOGNITION_SERVICE  → 0                        ← 旧�
 判据抽成纯函数 `isUsableRecognitionService()`，四种实测取值都有单测
 （`RecognitionServiceUsabilityTest`）。
 
-`ev=bind` 因此多了一个 `stubs=` 字段：`services=2 usable=2 stubs=0` 说明这台机器该正常出字，
-`services=1 usable=0 stubs=1` 说明命中的是助手桩、该换引擎——这两种情况以前在日志里长得一模一样。
+`ev=bind` 因此按五字段打：`services=2 usable=2 dropped=0` 说明这台机器该正常出字，
+`services=1 usable=0 dropped=1` 说明命中的是助手桩、该换引擎——这两种情况以前在日志里长得一模一样。
+（`stubs=` 是 VOCA-231 时期的旧字段名，按 310 的验收口径已并入 `dropped=`。）
 
-**与 VOCA-310 的关系**：310 登记的是「查询 action 用错」这半条，本轮把 action 与权限判据一起改了，
-因为只修 action 在这台 AVD 上仍然 `usable=0`（真服务 `permission=null`），本单验收照旧过不去。
-310 的代码部分已并入本 PR，剩下的应是真机验证与关单。
+**与 VOCA-310 的关系**：310 登记的是「查询 action 用错」，两半都已并入本分支：action 换成服务方声明的
+`android.speech.RecognitionService`，桩过滤判据按本节实测改成 `BIND_VOICE_INTERACTION` 黑名单
+（2026-12-02 代码审查官裁决：先前的「权限 == BIND_RECOGNITION_SERVICE」恒假，1(b) 能过、1(a) 永远到不了）。
+剩下的是真机 FMR 上的 1(a) / 1(b) 取证。
 
 ## 十一、语音会话的单一出口（VOCA-231，架构复审 §一 的行为回归）
 
@@ -379,11 +406,11 @@ I AsrTrace: session=v1 ev=ui_reset t=10872222 reason=engine_error ok=false ms=10
 `session_timeout` 只属于 `IspeechImeService.armVoiceSessionGuard` 那条 66 秒 UI 兜底（`IspeechImeService.kt:395` 的
 `cancelVoice("session_timeout")`）；本装置 10 秒就复位，永远走不到它。两条路径的区别就是「谁先到点」。
 
-**`ev=bind` 的 `effective=`**（同一轮订正）：探针现在打**实际生效**的识别服务 —— `CUSTOM` 取配置里的组件，
-其余读 `Settings.Secure.voice_recognition_service`（设了桩就指向桩）。旧字段 `first` 打的是
-`queryServices()` 返回列表的第一项，顺序由 PackageManager 决定、**不是**绑定结果：设桩复跑时它照样打
-`…AiAiSpeechRecognitionService`，看日志的人会以为桩没生效。原字段保留为 `first_queried`，
-两者不同时正好把「查询顺序 ≠ 实际绑定」这个坑暴露出来。
+**`effective=` 打在哪**（同一轮订正；VOCA-310 起口径再收一次）：`effective=` 只在 `ev=start` 里，
+打**实际生效**的识别服务 —— `CUSTOM` 取配置里的组件，其余读 `Settings.Secure.voice_recognition_service`
+（设了桩就指向桩）。`ev=bind` 现在固定五字段（`services` / `usable` / `dropped` / `requested` /
+`first_usable`），不再带「查询列表第一项」那种会被 PackageManager 顺序带偏的字段：它是判定依据，
+不是绑定结果，混淆两件事会让人误判「桩没生效」。
 
 ### 12.1 覆盖边界：两条装置日志分别产在哪棵树上
 

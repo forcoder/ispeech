@@ -1879,6 +1879,24 @@ class IspeechImeService : InputMethodService() {
     // ──────────────────────────────────────────────
 
     /**
+     * 前置判定拦下会话时唯一的打点入口：`AsrTrace ev=blocked` + 机器可判的 reason。
+     *
+     * 收在一处，是为了让「点了语音键却没进『识别中』、日志里却什么都查不到」没法再被写出来——
+     * 这种情况在真机上和「查询用错了 action」长得一模一样（VOCA-310 最初的排查困境）。
+     * 三条 reason 的词汇表在 [RecognitionServices.REASON_*]：`no_recognition_available` /
+     * `no_usable_service` / `service_bind_failed`，本函数只接这三个值。
+     */
+    private fun traceVoiceBlocked(reason: String) {
+        AsrTrace.w(
+            voiceSessionId,
+            AsrTrace.EV_BLOCKED,
+            "reason" to reason,
+            "engine" to asr.engine.name,
+            "ms" to voiceElapsedMs(),
+        )
+    }
+
+    /**
      * 点击语音键：未授权则在候选条提示（不跳页）→ 识别中则取消 → 否则开始识别。
      *
      * 识别文本**说完即上屏**（最终结果直接提交到输入框）：语音是一次到位的整句，
@@ -1896,8 +1914,9 @@ class IspeechImeService : InputMethodService() {
             return
         }
         val controller = voiceController
-        if (controller == null || !controller.isAvailable) {
-            AsrTrace.w(voiceSessionId, AsrTrace.EV_BLOCKED, "reason" to "no_recognition_service", "engine" to asr.engine.name)
+        if (controller == null) {
+            // 输入法已销毁（onDestroy 置空控制器）后仍有这一按：也不许留静默出口
+            traceVoiceBlocked(RecognitionServices.REASON_NO_RECOGNITION_AVAILABLE)
             statusText = getString(R.string.voice_unavailable)
             renderCandidateView()
             return
@@ -1905,9 +1924,19 @@ class IspeechImeService : InputMethodService() {
         // 有的 ROM 只预置了桩识别服务（华为 ALN-AL00 的 FakeRecognitionService）：
         // isRecognitionAvailable() 为 true 却永远不出结果。这里提前拦截并给出可操作指引，
         // 免得用户反复点麦克风、以为是自己的操作问题。
-        if (!controller.hasUsableService()) {
-            AsrTrace.w(voiceSessionId, AsrTrace.EV_BLOCKED, "reason" to "no_usable_service", "engine" to asr.engine.name)
-            statusText = getString(R.string.voice_service_unavailable)
+        // 判定是纯函数 RecognitionServices.blockedReason（JVM 单测覆盖「可绑定 / 不可绑定」两态），
+        // 探测同时打出 `ev=bind` 五字段（services / usable / dropped / requested / first_usable）：
+        // 拦下会话时一条日志就能看出「真没服务」「只有桩服务」还是「查询写错了 action」（VOCA-310 1(b)）。
+        val blocked = controller.probeBlockedReason(asr, voiceSessionId)
+        if (blocked != null) {
+            traceVoiceBlocked(blocked)
+            statusText = getString(
+                if (blocked == RecognitionServices.REASON_NO_RECOGNITION_AVAILABLE) {
+                    R.string.voice_unavailable
+                } else {
+                    R.string.voice_service_unavailable
+                },
+            )
             codeOverride = null
             candidates = emptyList()
             renderCandidateView()
