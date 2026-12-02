@@ -41,15 +41,23 @@ LOG_OTHER_PROC = (
 )
 LOG_OURS = "12-02 10:02:10.262 I/IspeechIme( 7519): phrase_learn commit code=klqt text=喂猫"
 
+# 本产品自己的 ANR / 主线程写盘告警：tag 分别由 ActivityManager、StrictMode 打，
+# **不含** IspeechIme —— 过滤器若按 tag 白名单就会把这两类丢掉，case6 恒真空过。
+LOG_OWN_ANR = "12-02 10:04:11.001 E/ActivityManager( 1200): ANR in com.ispeech.ime"
+LOG_OWN_STRICT = ("12-02 10:04:12.002 D/StrictMode( 7519): StrictMode policy violation: "
+                  "Write to disk on main thread")
+LOG_OTHER_ANR = "12-02 10:04:13.003 E/ActivityManager( 1200): ANR in gcore.dynamite"
+
 
 class FakeDev:
     """按剧本回放 dump / logcat / run-as 的假设备。"""
 
-    def __init__(self, dumps, log_lines=(), taps=None):
+    def __init__(self, dumps, log_lines=(), taps=None, pid="7519"):
         self.dumps = list(dumps)
         self.log_lines = list(log_lines)
         self.taps = taps if taps is not None else []
         self.calls = []
+        self.pid = pid
 
     def __call__(self, *args, stdin=None, binary=False, check=False):
         self.calls.append([str(a) for a in args])
@@ -60,6 +68,8 @@ class FakeDev:
     def sh(self, *args, **kw):
         self.calls.append(["shell"] + [str(a) for a in args])
         a = [str(x) for x in args]
+        if a and a[0] == "pidof":
+            return self.pid
         if a and a[0] == "uiautomator":
             return ""
         if a and a[0] == "cat":
@@ -102,6 +112,26 @@ class TestLogsFiltering(unittest.TestCase):
     def test_raw_mode_keeps_everything(self):
         d = FakeDev([], [LOG_OTHER_PROC, LOG_OURS])
         self.assertEqual(len(m.logs(d, only_ours=False)), 2)
+
+    def test_own_anr_is_kept(self):
+        """ANR 由 ActivityManager 打、不含 IspeechIme tag —— 按 tag 过滤会把它丢掉，
+        case6 的「无 ANR」就恒真空过。必须按 pid / 包名保留。"""
+        d = FakeDev([], [LOG_OWN_ANR])
+        got = m.logs(d)
+        self.assertEqual(len(got), 1, "本产品自己的 ANR 行绝不能丢：" + repr(got))
+        self.assertIn("ANR in com.ispeech.ime", got[0])
+
+    def test_own_strictmode_is_kept(self):
+        """本产品主线程写盘的 StrictMode 行 tag 是 StrictMode，同样必须保留。"""
+        d = FakeDev([], [LOG_OWN_STRICT])
+        got = m.logs(d)
+        self.assertEqual(len(got), 1, "本产品自己的 StrictMode 绝不能丢：" + repr(got))
+        self.assertIn("Write to disk on main thread", got[0])
+
+    def test_foreign_anr_is_dropped(self):
+        """别的包的 ANR（如 gcore.dynamite）不应算进本产品。"""
+        d = FakeDev([], [LOG_OTHER_ANR])
+        self.assertEqual(m.logs(d), [])
 
 
 class TestFieldTextRetry(unittest.TestCase):
@@ -151,6 +181,82 @@ class TestCase2Detail(unittest.TestCase):
 class _Args:
     def __init__(self, prefs=True):
         self.prefs = prefs
+
+
+class TestPanelSelfProof(unittest.TestCase):
+    """AC-3.4③ 判据必须可证伪：面板没被证明打开过就不许判 pass。
+
+    这条锁住的是被两轮停工诊断打回项 ② 的修复。硬套比例坐标点空时，case3 只断
+    「没有 commit」，于是「面板从未打开」也能判 pass —— 那是空过，不是测过。
+    """
+
+    def test_case3_wires_through_find_phrase_key(self):
+        """接线断言：case3 必须走 find_phrase_key 的自证，不能退回盲点比例坐标。
+
+        上面两条测的是 find_phrase_key 自身与 fail 分支；若 case3 改回调用不
+        自证的 panel_point（旧实现），那两条仍会绿——所以这里把调用关系也钉住。
+        """
+        import inspect
+        src = inspect.getsource(m.case3)
+        self.assertIn("find_phrase_key", src,
+                      "case3 必须调用 find_phrase_key 自证面板真的打开")
+
+    def test_panel_point_delegates_to_self_proof(self):
+        """panel_point 只能是 find_phrase_key 的别名，不得回到写死比例。"""
+        import inspect
+        src = inspect.getsource(m.panel_point)
+        self.assertIn("find_phrase_key", src)
+        self.assertNotIn("0.685", src, "panel_point 不得回到写死比例取点（空过）")
+
+    def test_find_phrase_key_returns_none_when_height_never_changes(self):
+        class NoHitDev:
+            def sh(self, *a, **kw):
+                a = [str(x) for x in a]
+                if a[0] == "wm":
+                    return "Physical size: 1080x2340"
+                if a[0] == "dumpsys":
+                    # IME 窗口存在但高度恒定 ⇒ 每次 tap 都没打开面板
+                    return ("Window #1 Window{abc u0 ime}:\n"
+                            "  mIsImWindow=true\n"
+                            "  Requested w=1080 h=918\n"
+                            "  frame=[0,1412][1080,2330]\n")
+                return ""
+
+        self.assertIsNone(m.find_phrase_key(NoHitDev()))
+
+    def test_case3_returns_fail_when_panel_cannot_be_proven(self):
+        """找不到「短语」键时 case3 必须 fail，绝不能因为「没有 commit」而 pass。"""
+        orig = m.find_phrase_key
+        try:
+            m.find_phrase_key = lambda d: None
+            r = m.case3(FakeDev([]), tempfile.mkdtemp(), _Args(), None)
+        finally:
+            m.find_phrase_key = orig
+        self.assertEqual(r["verdict"], "fail")
+        self.assertIn("不得判 pass", r["detail"])
+
+    def test_case3_fails_when_panel_opens_only_first_round(self):
+        """自证只在第一轮成立也不算过：每一轮都要证明面板真的打开。"""
+        orig_find, orig_win = m.find_phrase_key, m._ime_win
+        heights = [(1412, 918), (1412, 1811),    # 第 1 轮：点开后变高
+                   (1412, 918), (1412, 918)]     # 第 2 轮：高度不动
+        try:
+            m.find_phrase_key = lambda d: (453, 1582)
+            m._ime_win = lambda d: heights.pop(0) if heights else (1412, 918)
+            m.snap_dict = lambda d, out, tag: []
+            m.fresh_host = lambda d: None
+            m.empty_field = lambda d: None
+            m.hop = lambda d, code, idx=0, pause=0.9: None
+            m.panel_open = lambda d, x, y: None
+            m.panel_close = lambda d: None
+            m.shot = lambda d, p: p
+            r = m.case3(FakeDev([]), tempfile.mkdtemp(), _Args(), None)
+        finally:
+            m.find_phrase_key, m._ime_win = orig_find, orig_win
+            import importlib
+            importlib.reload(m)
+        self.assertEqual(r["verdict"], "fail")
+        self.assertIn("1/2", r["detail"])
 
 
 class TestRunOneClassification(unittest.TestCase):

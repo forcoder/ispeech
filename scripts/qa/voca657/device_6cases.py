@@ -346,7 +346,7 @@ def shot(d, path):
     return path
 
 
-OURS_TAG = "IspeechIme"
+OLD_OURS_TAG = "IspeechIme"
 
 
 def logs(d, pattern=r"phrase_learn|phrase_remove|ANR|StrictMode|not responding",
@@ -354,15 +354,26 @@ def logs(d, pattern=r"phrase_learn|phrase_remove|ANR|StrictMode|not responding",
     """取 logcat 里匹配 pattern 的行。
 
     only_ours=True（默认）时只保留**本产品进程**发的行。模拟器与真机都是共享资源，
-    别的 App（如 gcore.dynamite）也会打 StrictMode 违规；不过滤会让 case6 的
-    「无主线程写盘告警」被别的进程的 StrictMode 误判成 fail（实测 case1-09.log 里
-    就混进了 StrictMode(31203)）。
+    别的 App（如 gcore.dynamite）也会打 StrictMode 违规，不过滤会让 case6 被误判 fail
+    （实测 case1-09.log 里混进过 StrictMode(31203)）。
+
+    过滤必须按 **PID** 而不是按 tag：ANR 行由 `ActivityManager` 打（`ANR in
+    com.ispeech.ime`），StrictMode 行由 `StrictMode` 打——两者都不含 `IspeechIme`
+    tag。按 tag 过滤会把本产品自己的 ANR / 主线程写盘告警一并丢掉，case6 的
+    「无 ANR」「无 StrictMode」就变成恒真的空过。这里保留：① 行内 PID 列属于本产品
+    任一 pid；② 文本里点名本包的行（ANR / 输入超时）。
     """
     lines = [ln for ln in d.sh("logcat", "-d", "-v", "time").splitlines()
              if re.search(pattern, ln)]
-    if only_ours:
-        lines = [ln for ln in lines if OURS_TAG in ln]
-    return lines
+    if not only_ours:
+        return lines
+    pids = set(re.findall(r"\d+", d.sh("pidof", PKG)))
+    keep = []
+    for ln in lines:
+        m = re.search(r"\(\s*(\d+)\)", ln)      # -v time: "I/IspeechIme( 7519): ..."
+        if (m and m.group(1) in pids) or PKG in ln or "Input dispatching timed out" in ln:
+            keep.append(ln)
+    return keep
 
 
 def dump(d, tag):
@@ -488,39 +499,58 @@ def case2(d, out, args, dev):
 
 
 def case3(d, out, args, dev):
-    """AC-3.4 ③ 拼完首字切短语面板再切回 → 无 commit、无新增（弱判据）"""
+    """AC-3.4 ③ 拼完首字切短语面板再切回 → 无 commit、无新增。
+
+    判据必须可证伪：**每次都必须先证明「短语」面板真的开过**（IME 窗口高度变化），
+    再断言无 commit / 无新增。打不开面板就不算测过 —— 旧版按比例硬套点击点，
+    点空也判 pass，属空过（VOCA-657 停工诊断 15:24Z 打回项 ②）。
+    """
     reset(d, args.prefs)
     fresh_host(d)
     empty_field(d)
     before = snap_dict(d, out, "c3-before") or []
+    pt = find_phrase_key(d)
+    if not pt:
+        return dict(name="AC-3.4③ 拼首字后开合短语面板", verdict="fail",
+                    detail="没能自证「短语」面板被打开（IME 窗口高度无变化）——判据不可证，按 fail 处理，"
+                           "不得判 pass",
+                    evidence="case3-*.log")
+    px, py = pt
     rows = []
-    px, py = panel_point(d)
     for i, (a, b) in enumerate([("klge", "pwtq"), ("klge", "lfqv")], 1):
         d.sh("logcat", "-c")
         hop(d, a)
+        top0, h0 = _ime_win(d)
         panel_open(d, px, py)
         shot(d, os.path.join(out, "case3-%02d-panel-open.png" % i))
+        top1, h1 = _ime_win(d)
+        opened = h0 is not None and h1 is not None and h1 > h0
         panel_close(d)
         hop(d, b)
         lg = logs(d)
         txt = "\n".join(lg)
         exp = a[:2] + b[:2]
-        rows.append(dict(i=i, pair=a + "+" + b, expect=exp,
+        rows.append(dict(i=i, pair=a + "+" + b, expect=exp, panel_opened=opened,
+                         ime_h=(h0, h1),
                          commit=("commit code=%s" % exp) in txt,
                          any_commit=bool(re.search(r"commit code=\w+ text=", txt)),
                          dict_lines=snap_dict(d, out, "c3-r%02d" % i) or []))
         open(os.path.join(out, "case3-%02d.log" % i), "w").write("\n".join(lg) + "\n")
-        print("  r%02d %s commit=%s any_commit=%s"
-              % (i, rows[-1]["pair"], rows[-1]["commit"], rows[-1]["any_commit"]))
+        print("  r%02d %s panel_opened=%s(IME %s→%s) commit=%s"
+              % (i, rows[-1]["pair"], opened, h0, h1, rows[-1]["commit"]))
     after = snap_dict(d, out, "c3-after") or []
     new_lines = [l for l in after if l not in before]
-    ok = (not any(r["commit"] for r in rows)
+    ok = (all(r["panel_opened"] for r in rows)
+          and not any(r["commit"] for r in rows)
           and not any(l.startswith(r["expect"] + "\t") for r in rows for l in new_lines))
     return dict(name="AC-3.4③ 拼首字后开合短语面板",
                 verdict="pass" if ok else "fail",
-                detail="%d 次均无 commit code=<本组期望码>；词库新增 %d 行且不含本组期望码"
-                       "（弱判据：只断词库与 commit）" % (len(rows), len(new_lines)),
-                evidence="case3-*.log / case3-*-panel-open.png / user_dict-c3-*.txt", rows=rows)
+                detail="%d/%d 次自证面板真的打开（IME 窗口高度变化）；无 commit code=<本组期望码>；"
+                       "词库新增 %d 行且不含本组期望码"
+                       % (sum(1 for r in rows if r["panel_opened"]), len(rows), len(new_lines)),
+                evidence="case3-*.log / case3-*-panel-open.png / user_dict-c3-*.txt",
+                rows=[dict(i=r["i"], panel_opened=r["panel_opened"],
+                           ime_h="%s→%s" % r["ime_h"], commit=r["commit"]) for r in rows])
 
 
 def case4(d, out, args, dev):
@@ -685,15 +715,69 @@ CASES = {"1": case1, "2": case2, "3": case3, "4": case4, "5": case5, "6": case6,
 
 
 # ───────────────────────────── 用例支撑件 ─────────────────────────────
-def panel_point(d):
-    """工具栏「短语」键的点击点（1080×2340 / 440dpi 实测校准：x≈472 命中，y 1580~1640 命中）。
+_PHRASE_PT = None
 
-    这里按屏幕比例取点，**不做自证**：真机分辨率/键盘高度不同时可能没命中「短语」键。
-    命中与否请先用 probe_panel() 验一次；未命中时 case3 的 pass 是空过（见
-    docs/qa/VOCA-657-emulator-report.md 风险 R1）。
+
+def _ime_win(d):
+    """IME 窗口的 (顶端 y, 请求高度)。找不到返回 (None, None)。"""
+    out = d.sh("dumpsys", "window", "windows")
+    for m in re.finditer(r"Window #\d+ Window\{[^}]*\}:", out):
+        st = m.start()
+        nx = out.find("Window #", st + 10)
+        seg = out[st:nx if nx > 0 else len(out)]
+        if "mIsImWindow=true" not in seg:
+            continue
+        req = re.search(r"Requested w=\d+ h=(\d+)", seg)
+        fr = re.search(r"frame=\[-?\d+,(-?\d+)\]\[-?\d+,-?\d+\]", seg)
+        return (int(fr.group(1)) if fr else None,
+                int(req.group(1)) if req else None)
+    return (None, None)
+
+
+def find_phrase_key(d):
+    """定位并**自证**工具栏「短语」键，返回 (x, y) 或 None。
+
+    自证判据：点一下之后 IME 窗口高度必须变化。快捷短语面板开在键盘上方、键盘仍可见
+    （IspeechImeService.updatePanelVisibility），所以窗口只会变高；高度不动 ⇒ 没点到
+    「短语」。全部候选点试完仍无一次变高 ⇒ 返回 None，调用方必须判 FAIL / blocked。
+
+    为什么不能按比例硬套：真机分辨率/键盘高度与 1080×2340 模拟器不同时，比例坐标会
+    点空，而 case3 只断「没有 commit」——面板从未打开也能判 pass，属空过
+    （VOCA-657 停工诊断 15:24Z 打回项 ②，已在本单被判定不可接受）。
     """
-    w, h = screen(d)
-    return int(w * 0.437), int(h * 0.685)
+    global _PHRASE_PT
+    if _PHRASE_PT:
+        return _PHRASE_PT
+    w, _ = screen(d)
+    top, base = _ime_win(d)
+    if not top or not base:
+        print("  x 读不到 IME 窗口几何，无法自证「短语」键")
+        return None
+    # 工具栏是 SoftKeyboardView 的第一个子视图（SoftKeyboardView.kt:251），在候选条下方；
+    # 8 键权重 1,1,1,1.3,1.2,1.1,1.1,1（合计 8.7）⇒「短语」第 4 键，横带中心 0.420。
+    for dy in range(40, 320, 20):
+        for fx in (0.420, 0.395, 0.445, 0.370, 0.470):
+            x, y = int(w * fx), top + dy
+            d.sh("input", "tap", str(x), str(y))
+            time.sleep(1.2)
+            _, got = _ime_win(d)
+            if got is not None and got != base:
+                print("  命中「短语」x=%.3f dy=%d → (%d,%d)，IME 高度 %d→%d"
+                      % (fx, dy, x, y, base, got))
+                _PHRASE_PT = (x, y)
+                d.sh("input", "keyevent", "4")     # BACK 关面板
+                time.sleep(1.1)
+                top, base = _ime_win(d)
+                return _PHRASE_PT
+            d.sh("input", "keyevent", "67 67 67 67")
+            time.sleep(0.2)
+    print("  x 工具栏扫完都没打开「短语」面板 —— 不得据此判 pass")
+    return None
+
+
+def panel_point(d):
+    """兼容旧调用点：返回自证命中的「短语」键坐标，自证失败返回 None。"""
+    return find_phrase_key(d)
 
 
 def probe_panel(d, x, y):
