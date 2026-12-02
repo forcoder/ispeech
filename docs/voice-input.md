@@ -326,6 +326,46 @@ $ … | grep -c BIND_RECOGNITION_SERVICE  → 0                        ← 旧�
 （2026-12-02 代码审查官裁决：先前的「权限 == BIND_RECOGNITION_SERVICE」恒假，1(b) 能过、1(a) 永远到不了）。
 剩下的是真机 FMR 上的 1(a) / 1(b) 取证。
 
+### 10.1 判据改向后的运行时取证（2026-12-02，独占 AVD `emulator-5556`）
+
+前面几节都是 `query-services` 这类只读读数；本节是**改判据之后真正点了一次语音键**的会话原文，
+用来证明 1(a)「进入识别中」在新判据下首次可达——此前口径 1 只有 1(b)（拦得有据）的样本。
+
+**装置**：独占实例 `emulator-5556`（`emulator-5554` 被别的自动化反复抢前台，UI dump 会串台，
+「点了语音键」与「日志里那次会话」对不上，证据链不成立）；包为本分支 `assembleDebug` 产物，
+sha256 `7b6584dd9fa02b9d8ecea0aabd01dc816bec9c9c4079f488d26a6f500719b28a`，`adb pull` 机上
+`base.apk` 逐字节相同；`versionCode=5 / versionName=1.5`（按 §九 基线口径，不按 >6 判）。
+引擎设为 `SYSTEM`（`AsrEngine` 默认 `FUNASR`，不切引擎走不到本单改的前置判定），宿主为联系人编辑页输入框。
+
+```
+$ adb -s emulator-5556 shell cmd package query-services -a android.speech.RecognitionService
+  3 services found:
+    AiAiSpeechRecognitionService              permission=null
+    GoogleTTSRecognitionService               permission=null
+    com.ispeech.debug.StubRecognitionService  permission=android.permission.BIND_RECOGNITION_SERVICE
+```
+
+两条真服务 `permission=null`，正是旧判据（`== BIND_RECOGNITION_SERVICE`）会把它们全筛掉、只放行
+仓库自带测试桩的那组读数；新判据 `!= BIND_VOICE_INTERACTION` 下三条全部放行 ⇒ `usable=3`。
+
+```
+$ adb -s emulator-5556 logcat -c && adb -s emulator-5556 shell input tap 883 1605
+$ adb -s emulator-5556 logcat -d -s AsrTrace
+I AsrTrace: session=v5 ev=bind t=278123 engine=SYSTEM services=3 usable=3 dropped=0 \
+  requested=system_default first_usable=com.google.android.as/…AiAiSpeechRecognitionService ms=2
+I AsrTrace: session=v5 ev=start t=278123 engine=SYSTEM lang=zh-CN partial=true offline=false model=- \
+  calling=com.google.android.contacts effective=com.google.android.tts/…GoogleTTSRecognitionService \
+  busy_retry=false watchdog=start+session+finish first_limit_ms=10000 session_limit_ms=60000 ms=2
+I AsrTrace: session=v5 ev=error t=… code=2 name=ERROR_NETWORK ms=5033 first_result=false
+I AsrTrace: session=v5 ev=ui_reset t=… reason=engine_error ok=false ms=5035
+```
+
+**判读**：`ev=bind` 五字段齐全且 `usable=3 > 0`，紧跟 `ev=start` 且带 `effective=` —— 这就是口径 1(a)
+要求的「先 bind 后 start」。会话随后因 **AVD 无声学输入**（`ERROR_NETWORK`）在 5.03 s 收尾，
+与本单前置判定无关：`ev=start` 已打出，说明「点语音键进不进得到识别中」这一环通了。
+1(a) / 1(b) 因此都有本机样本；**真机 FMR 读数仍缺**（该机自 11-19 起离线），真机项按口径 1/3
+继续挂 VOCA-127/228 设备窗口。
+
 ## 十一、语音会话的单一出口（VOCA-231，架构复审 §一 的行为回归）
 
 **现象**（静态可达路径，2026-11-17 架构复审提出）：一次已经上屏成功的语音会话，66 秒后仍会打出
