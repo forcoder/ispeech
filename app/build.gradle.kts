@@ -81,6 +81,13 @@ android {
         jvmTarget = "17"
     }
 
+    // 纯 JVM 单测里 android.jar 的桩方法默认抛 "not mocked"：
+    // 下载器 `fetch` 的日志调用会让「断言真实请求头」类测试在发请求前就中断。
+    // 返回默认值（Log 变空操作、Looper 返回 null）后，无副作用的判定 / 落盘逻辑可以照常被测。
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildFeatures {
         // 需要 BuildConfig.API_BASE_URL
         buildConfig = true
