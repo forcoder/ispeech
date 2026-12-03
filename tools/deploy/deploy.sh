@@ -119,6 +119,14 @@ fi
 
 # ---------- ③ 静态校验 ----------
 
+# 产物卫生不受 --skip-verify 管辖：分支里若还跟踪着 dist/*.apk 或 >100 MB 的大二进制，
+# 这次出包的分支一推就被 pre-receive 拒（GH001），交付无法记录（VOCA-292）。
+if ! python3 "${REPO_ROOT}/tools/verify/check_repo_hygiene.py" >/dev/null 2>&1; then
+    python3 "${REPO_ROOT}/tools/verify/check_repo_hygiene.py" || true
+    die "仓库产物卫生不达标：按上面 FAIL 行处置（git rm --cached + .gitignore）后重出包（本项不可 --skip-verify）"
+fi
+info "check_repo_hygiene PASS（索引与 HEAD 都没有 dist APK / 超限大文件）"
+
 # 清单校验不受 --skip-verify 管辖：跳过它等于允许带着一份会说谎的 SHA256SUMS 出包。
 # main 上「2 条 FAILED + 3 个包从未入清单」正是长期无人机检攒出来的（VOCA-400）。
 if ! python3 "${REPO_ROOT}/tools/verify/check_dist_manifest.py" >/dev/null 2>&1; then
@@ -179,15 +187,17 @@ info "sha256：${APK_SHA}"
 python3 "${REPO_ROOT}/tools/verify/check_dist_manifest.py" --regen \
     || die "dist/SHA256SUMS 重生成失败：按上面 FAIL 行处置后重跑（本项不可 --skip-verify）"
 
-# --regen 只记「该入册的集合」= git 里已跟踪 + 会被 git add 扫进来的。
-# .gitignore 排除的默认 debug 产物不在其中，所以不能无条件说「已记录」（VOCA-400）。
+# --regen 按 dist/ 目录穷尽入册（2026-12-04 起 APK 一律不入库，git 索引不再作口径，VOCA-292）。
+# 因此本包与 dist/ 下所有 APK 都应有记录；查不到就是清单真出问题了，按 WARN 提示自查。
 APK_REL="${APK#"${DIST_DIR}/"}"
 if awk -v p="${APK_REL}" '$2==p{found=1} END{exit !found}' "${DIST_DIR}/SHA256SUMS"; then
     info "本包已入 dist/SHA256SUMS：${APK_REL}"
 else
-    warn "本包未入 dist/SHA256SUMS：${APK_REL} 被 .gitignore 排除，按政策不入库，清单答不了它的字节。"
+    warn "本包未入 dist/SHA256SUMS：${APK_REL}（清单应穷尽 dist/ 下每个 APK，查一下 --regen 是否真的跑了）"
     warn "自查这包：本次日志中的 sha256=${APK_SHA}；设备上对读 adb -s <serial> shell dumpsys package ${PKG}"
 fi
+# 产物不入库：出包后 dist/ 一定是脏的（未跟踪），显式提示，免得有人 git add -A 又把它扫回去
+warn "dist/ 下 APK 与 SHA256SUMS 按政策不入库（VOCA-292）：不要 git add dist/；分发走 GitHub Release 资产"
 
 # ---------- ⑥ 解析设备 ----------
 
