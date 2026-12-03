@@ -16,7 +16,9 @@ import java.util.concurrent.TimeUnit
  * 这样既不把大二进制提交进版本库，也不让安装包体积翻倍。
  *
  * **下载支持断点续传**：中途失败 / 被杀进程后再进来，会带着 `Range: bytes=<已下载>-` 继续，
- * 而不是从 0 重来。源站不支持 Range（返回 200）时自动退化为整包重下，不会写坏文件。
+ * 而不是从 0 重来。续传前先读本地 `.part` 头 3 字节核对模型包魔数（`BZh` / `PK\x03\x04`），
+ * 不是模型包就直接从头写 —— 否则「坏 `.part` → 206 老实追加 → 摘要不符 → 删包重下」会多下一整包。
+ * 源站不支持 Range（返回 200）时自动退化为整包重下，不会写坏文件。
  *
  * **只接受真正的模型包**：写入前先校验状态码 / `Content-Type` / `Content-Length`，
  * 下完再校验大小与 SHA-256。托管站返回 HTTP 200 的 HTML 拦截页时不会污染 `.part`。
@@ -39,10 +41,13 @@ object FunAsrModelStore {
     /**
      * 模型下载地址（**配置项**，值来自 `app/build.gradle.kts` 的 `ASR_MODEL_URL`）。
      *
-     * 默认指向自有服务器的 nginx 静态目录；打包时可用
+     * 默认指向阿里云 OSS 公共读对象（`delivery-service-smzk` 桶的 `models/asr/` 前缀，
+     * 见 `app/build.gradle.kts` 与 `docs/model-host-runbook.md` §5.1）；打包时可用
      * `./gradlew assembleRelease -PasrModelUrl=https://...` 覆盖，无需改代码。
-     * 原包来自 sherpa-onnx 官方 Releases 的 `sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2`
-     * （GitHub 对国内链路过慢，故镜像到自有服务器）。
+     * 原包来自 sherpa-onnx 官方 Releases 的 `sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2`。
+     *
+     * 备源与留档：兜底源是同一份官方 Release（sha256 可核，国内链路时通时断，只做应急与对照）；
+     * OSS 对象**未额外异地留档**，误删/误覆盖的恢复步骤见 runbook §5.2 / §7.1。
      */
     val MODEL_URL: String
         get() = BuildConfig.ASR_MODEL_URL
