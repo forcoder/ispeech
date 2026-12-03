@@ -46,8 +46,11 @@ object FunAsrModelStore {
      * `./gradlew assembleRelease -PasrModelUrl=https://...` 覆盖，无需改代码。
      * 原包来自 sherpa-onnx 官方 Releases 的 `sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2`。
      *
-     * 备源与留档：兜底源是同一份官方 Release（sha256 可核，国内链路时通时断，只做应急与对照）；
-     * OSS 对象**未额外异地留档**，误删/误覆盖的恢复步骤见 runbook §5.2 / §7.1。
+     * 备源与留档：兜底源是同一份官方 Release（sha256 可核，国内链路时通时断，只做应急与对照）。
+     * 主源对象自 2026-11-18 起已**异地留档**（VOCA-475）：同账号另一 region 的私有备份桶
+     * `oss://baigong-code-backup/ispeech/asr-model/`（cn-shenzhen / IA），与主对象逐字节一致。
+     * 主对象被删 / 被覆盖时**优先取留档恢复**，官方 Release 仅作兜底。恢复步骤与留档对象清单见
+     * `docs/model-host-runbook.md` §7.1（其中「异地留档」小节随 VOCA-475 的 PR #32 合入）。
      */
     val MODEL_URL: String
         get() = BuildConfig.ASR_MODEL_URL
