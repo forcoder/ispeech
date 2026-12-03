@@ -54,6 +54,20 @@ internal fun sha256Hex(file: File): String {
     return digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }
 
+/**
+ * 可续传的已有字节数：`.part` 不存在、为空、或**头部不是模型压缩包魔数**时返回 0（从头写）。
+ *
+ * 头部不是 `BZh` / `PK\x03\x04` 说明这份 `.part` 里不是模型包（拦截页、半截文本、别的东西写进来的）。
+ * 此时再发 `Range` 只会让服务端老实追加，凑满字节数后摘要不符、删包、整包重下 —— 白下一整包
+ * （实测 77.9 MB → 155.8 MB）。判不是就直接从头写，纯本地判断、零网络成本。
+ */
+internal fun resumableBytes(part: File): Long {
+    if (!part.isFile) return 0L
+    val header = ByteArray(AsrDownloadPolicy.ARCHIVE_MAGIC_BYTES)
+    val read = part.inputStream().use { it.read(header) }
+    return if (AsrDownloadPolicy.looksLikeArchiveHeader(header, read)) part.length() else 0L
+}
+
 internal object AsrModelDownloader {
 
     /** 单次下载的最大尝试次数（含首次）。 */
@@ -62,8 +76,15 @@ internal object AsrModelDownloader {
     /** 重试退避基数（毫秒）：第 n 次失败后等 n × 基数。 */
     private const val RETRY_BACKOFF_MS = 2_000L
 
-    /** 进度回调统一投递到主线程（下载循环在 IO 线程，不能直接碰 UI）。 */
-    private val mainHandler = Handler(Looper.getMainLooper())
+    /**
+     * 进度回调统一投递到主线程（下载循环在 IO 线程，不能直接碰 UI）。
+     *
+     * 懒初始化且允许失败：纯 JVM 单测里没有 `Looper`，进度投递退化为不投递；
+     * 下载的正确性（落盘 / 校验 / 续传）不依赖进度回调。
+     */
+    private val mainHandler: Handler? by lazy {
+        runCatching { Handler(Looper.getMainLooper()) }.getOrNull()
+    }
 
     /**
      * 下载模型压缩包到 `dir/fileName`，带**断点续传**与自动重试。
@@ -132,19 +153,25 @@ internal object AsrModelDownloader {
     /**
      * 单次下载（阻塞，运行在 IO 线程）。
      *
-     * 写入前先由 [AsrDownloadPolicy.planForResponse] 判定：
+     * 写入前先核对已有 `.part` 是否是模型包（[resumableBytes]），再交给 [AsrDownloadPolicy.planForResponse] 判定：
+     * - `.part` 头不是模型魔数 → 当作没有断点，**不发 `Range`**，从头写（避免白下一整包）；
      * - 非模型响应（`text/html`）→ 拒绝，不写 `.part`，并清理历史坏 `.part`；
      * - 首次请求 / 服务端忽略 Range 回 200 → 校验 `Content-Length`，从头写（截断旧 `.part`）；
      * - 续传回 206 → 追加写；回 416 → 删除 `.part` 后从头重试；
      * - 只有百分比变化时才回调，避免高频刷 UI。
      */
-    private fun fetch(
+    internal fun fetch(
         part: File,
         artifact: AsrModelArtifact,
         client: OkHttpClient,
         onProgress: (Int) -> Unit,
     ) {
-        val existing = if (part.isFile) part.length() else 0L
+        val existing = resumableBytes(part)
+        if (existing == 0L && part.isFile) {
+            // 坏 `.part`（不是模型包）：本地直接作废，下一次重试从 0 开始，不浪费 Range 流量
+            Log.w(artifact.logTag, "已有 .part 头不是模型包魔数，丢弃后从头写")
+            part.delete()
+        }
         val builder = Request.Builder().url(artifact.url)
         if (existing > 0) builder.header("Range", "bytes=$existing-")
 
@@ -205,7 +232,7 @@ internal object AsrModelDownloader {
                                     val pct = (written * 100 / total).toInt()
                                     if (pct != lastPct) {
                                         lastPct = pct
-                                        mainHandler.post { onProgress(pct) }
+                                        mainHandler?.post { onProgress(pct) }
                                     }
                                 }
                             }
@@ -236,6 +263,27 @@ internal object AsrDownloadPolicy {
 
     /** 没有摘要时的回落下限（有摘要时以摘要为准）。 */
     const val MIN_ARCHIVE_BYTES = 60L * 1024 * 1024
+
+    /** 用来判「这是不是模型压缩包」的头部长度：bzip2 只要 3 字节（`BZh`），zip 要 4 字节（`PK\x03\x04`）。 */
+    const val ARCHIVE_MAGIC_BYTES = 4
+
+    /**
+     * 头部字节是否是模型压缩包魔数：`BZh`（bzip2，FunASR 的 `.tar.bz2`）或 `PK\x03\x04`（zip，Vosk）。
+     *
+     * 只用于判断「本地 `.part` 能不能当断点续」，不是内容校验 —— 真正的完整性仍由长度 + SHA-256 兜底。
+     */
+    fun looksLikeArchiveHeader(header: ByteArray, read: Int): Boolean {
+        if (read < 3) return false
+        val bzip2 = header[0] == 'B'.code.toByte() &&
+            header[1] == 'Z'.code.toByte() &&
+            header[2] == 'h'.code.toByte()
+        if (bzip2) return true
+        return read >= ARCHIVE_MAGIC_BYTES &&
+            header[0] == 'P'.code.toByte() &&
+            header[1] == 'K'.code.toByte() &&
+            header[2] == 0x03.toByte() &&
+            header[3] == 0x04.toByte()
+    }
 
     enum class Action {
         /** 从头写（截断旧 `.part`）。 */
