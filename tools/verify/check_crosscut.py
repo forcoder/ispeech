@@ -26,9 +26,9 @@
 11. 中文输入法（默认拼音 / 五笔 + 中英切换）：枚举 -> 持久化 -> 设置页 / 内置面板 -> 服务两态切换
 12. 候选条字重（VOCA-56）：候选词常规字重、首选靠颜色 / 底色区分、类注释口径一致
 13. 远端规则刷新链（VOCA-293）：拉取写盘 -> 变更信号 -> 快捷短语页重新读盘，顺序与文档口径锁定
-14. 联想词上屏去重（VOCA-121）：AssociationCommit 规则 -> 服务 pickCandidate 联想分支接线 ->
-    规则本身用 Python 复刻跑用例（「你」+「你好」不能变「你你好」；
-    多字候选「指导老师」+「师专」不能变「指导老师师专」）
+14. 联想词上屏去重（VOCA-121）：AssociationCommit 规则形态 -> 服务 pickCandidate 联想分支接线
+    -> 单测用例在位（VOCA-296：规则判定只由 JVM 单测 AssociationCommitTest 权威裁决，
+    本节不再复刻规则，只做接线与用例存在性断言）
 15. 词组自学习（VOCA-65 条目 3 / ADR-0001）：PhraseCodeDeriver / PhraseLearningTracker 纯函数
      -> WubiEngine 反向索引 -> 服务接线（onCommit / onInterrupt / reset / onUpdateSelection）
      -> 写盘线程与学习开关
@@ -90,6 +90,7 @@ CHINESE_INPUT_METHOD = JAVA / "settings" / "store" / "ChineseInputMethod.kt"
 INPUT_MODE = JAVA / "input" / "InputMode.kt"
 INPUT_MODE_TEST = ROOT / "app" / "src" / "test" / "java" / "com" / "ispeech" / "input" / "InputModePolicyTest.kt"
 ASSOCIATION_COMMIT = JAVA / "engine" / "AssociationCommit.kt"
+ASSOCIATION_COMMIT_TEST = ROOT / "app" / "src" / "test" / "java" / "com" / "ispeech" / "engine" / "AssociationCommitTest.kt"
 
 VOICE_CONTROLLER = JAVA / "input" / "VoiceInputController.kt"
 SETTINGS_PANEL = JAVA / "input" / "SettingsPanel.kt"
@@ -2007,18 +2008,25 @@ def check_remote_rules_refresh() -> None:
 # ═════════════════════════════════════════════════════════════
 
 def check_association_commit() -> None:
-    """14. 联想词上屏去重（VOCA-121）：「你」上屏后点联想词「你好」不能得到「你你好」."""
+    """14. 联想词上屏去重（VOCA-121）接线断言：规则判定唯一的权威出口是 JVM 单测.
+
+    本节不再用 Python 复刻去重规则（VOCA-296 撤销旧做法）：复刻与 Kotlin 会静默
+    漂移，出现「门禁绿、行为变了」。规则语义由 AssociationCommitTest 单向锁定
+    （含 ANCHOR_WINDOW=16 的边界用例），这里只断言接线与形态没被换掉。
+    """
     commit = read(ASSOCIATION_COMMIT)
     service = read(SERVICE)
     check(
-        "object AssociationCommit" in commit,
-        "AssociationCommit 规则存在",
-        f"{rel(ASSOCIATION_COMMIT)} 缺失或没有 AssociationCommit",
+        "object AssociationCommit" in commit and "ANCHOR_WINDOW = 16" in commit,
+        "AssociationCommit 规则存在且锚点窗口为 16 字",
+        f"{rel(ASSOCIATION_COMMIT)} 缺失、或没有 AssociationCommit / ANCHOR_WINDOW = 16",
     )
     check(
-        "suffixPrefixOverlap" in commit and "regionMatches" in commit,
-        "规则：按「已上屏后缀 / 候选前缀」最长重合裁剪",
-        "AssociationCommit.textToCommit 未实现最长重合裁剪（多字候选会出现重复字）",
+        "suffixPrefixOverlap" in commit
+        and "regionMatches" in commit
+        and "takeLast(minOf(lastCommit.length, ANCHOR_WINDOW))" in commit,
+        "规则：按「已上屏后缀 / 候选前缀」最长重合裁剪，锚点按 ANCHOR_WINDOW 截断",
+        "AssociationCommit 未实现最长重合裁剪 / 锚点窗口截断（多字候选会出现重复字）",
     )
     check(
         "candidate.startsWith(lastCommit)" not in commit,
@@ -2043,50 +2051,21 @@ def check_association_commit() -> None:
         "pickCandidate 联想分支的上屏调用被改动，需人工确认",
     )
 
-    def text_to_commit(last_commit: str, candidate: str, before_cursor: str = "") -> str:
-        """Python 复刻 AssociationCommit.textToCommit（改 Kotlin 时同步改这里）."""
-        if not candidate:
-            return candidate
-        anchor = last_commit or before_cursor
-        if not anchor:
-            return candidate
-        if candidate == anchor:
-            return ""
-        window = anchor[-16:]
-        for length in range(min(len(window), len(candidate)), 0, -1):
-            if candidate.startswith(window[-length:]):
-                return candidate[length:]
-        return candidate
-
-    cases = [
-        # 末字单字上屏 -> 联想词只补后半截
-        (("你", "你好"), "好"),
-        (("你", "你们"), "们"),
-        # 多字候选：联想按末字查，候选开头就是这个字 -> 裁掉重复的那个字
-        (("指导老师", "师专"), "专"),
-        (("指导老师", "师傅"), "傅"),
-        (("知道", "道理"), "理"),
-        (("指导老师", "老师好"), "好"),
-        # 词组整词前缀重合 -> 只补多出来的部分
-        (("你好", "你好吗"), "吗"),
-        (("天气", "天气预报"), "预报"),
-        # 无重合 -> 整词上屏（用户词库「包含」联想）
-        (("气", "天气"), "天气"),
-        (("知", "认知"), "认知"),
-        # 与已上屏内容相同 -> 不重复写
-        (("天气", "天气"), ""),
-        (("指导老师", "指导老师"), ""),
-        # 无已上屏文本 -> 原样
-        (("", "你好"), "你好"),
-        # lastCommit 被宿主清空 -> 退回光标前实际文本
-        (("", "师专", "指导老师"), "专"),
-        (("", "师专", "师专"), ""),
-    ]
-    bad = [(args, want, text_to_commit(*args)) for args, want in cases if text_to_commit(*args) != want]
+    # 规则判定的权威出口：JVM 单测。这里只验「用例还在、边界夹具仍是 16 字」，
+    # 不复刻断言值 —— 断言值在 AssociationCommitTest 里，跑 `./gradlew :app:testDebugUnitTest`
+    # 才算数（见 tools/verify/README.md「规则判定的权威出口」）。
+    rule_test = read(ASSOCIATION_COMMIT_TEST)
+    w16 = re.search(r'val w16 = "([^"]+)"', rule_test)
     check(
-        not bad,
-        f"去重规则用例全过（{len(cases)} 组：单字接续 / 多字重复字 / 整词重合 / 无重合 / 完全相同）",
-        f"去重规则用例不符：{bad}",
+        w16 is not None and len(w16.group(1)) == 16,
+        "单测夹具 w16 恰为 16 字（ANCHOR_WINDOW 上限）",
+        f"{rel(ASSOCIATION_COMMIT_TEST)} 缺少 16 字边界夹具 w16，或长度已不是 16",
+    )
+    check(
+        "fun `anchor window boundary at 16 chars" in rule_test
+        and "fun `overlap longer than the anchor window" in rule_test,
+        "单测覆盖 16 字边界与「重合超过窗口」两个分支",
+        f"{rel(ASSOCIATION_COMMIT_TEST)} 缺少 ANCHOR_WINDOW 边界用例",
     )
 
     matrix = read(ROOT / "docs" / "sogou-feature-matrix.md")
