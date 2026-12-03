@@ -190,6 +190,6 @@ shasum -a 256 /tmp/ispeech-release-v1.5.apk   # 应等于上表 sha256
 | --- | --- |
 | `main` 上 `dist/*.apk` 跟踪数为 0 | `git ls-files \| grep -c '\.apk$'` → `0`（合并后复跑） |
 | README / 出包文档同步口径 | 本文 + `dist/README.md`「校验」节 + `docs/dev-worktree-deploy.md` 出包/回滚节 |
-| 新防护已验证 | `check_repo_hygiene.py --self-test` 6/6 PASS；`check_dist_manifest.py --self-test` 8/8 PASS |
+| 新防护已验证 | `check_repo_hygiene.py --self-test` 7/7 PASS；`check_dist_manifest.py --self-test` 10/10 PASS |
 | 分支可推 | 本单分支已 `git push` 成功（见交付评论的推送输出） |
 | 交付评论四段式 | 见 issue 评论 |
