@@ -115,11 +115,12 @@ python3 tools/verify/check_dist_manifest.py --self-test  # 8 场景双向验判�
 长度不符 / 不支持 Range），**不联网**验证判定逻辑双向准确；判定逻辑改动后先跑它。
 处置流程见 `docs/model-host-runbook.md`。
 
-## check_crosscut.py —— 跨组件接线（8.1–8.8）
+## check_crosscut.py —— 跨组件接线（1–15）
 
 按「一条能力要穿过几层文件」组织的连线检查：词库/编码（8.1）、键盘布局与按键动作
 （8.2）、候选栏（8.3）、语音输入链路（8.4）、ASR 设置与 DataStore（8.5）、快捷短语
-（8.6）、主题与令牌（8.7）、资源与字符串（8.8）。任一断言 `FAIL` 退出码 1。
+（8.6）、主题与令牌（8.7）、资源与字符串（8.8）；9 起为用户词库 / 分类词库 / 中文输入法 /
+候选条字重 / 远端规则刷新链 / 联想去重 / 词组自学习。任一断言 `FAIL` 退出码 1。
 
 8.4 语音链路的口径（VOCA-166 起）：**未授予 `RECORD_AUDIO` 不再是从输入法自动拉起
 设置页的理由**，脚本改为断言「跳页只能由用户在候选条上主动点击触发」——即服务侧
@@ -142,6 +143,25 @@ manifest 里 `MainActivity` 声明 `singleTask`（否则复用实例时 `onNewIn
 
 ```bash
 python3 tools/verify/check_crosscut.py
+```
+
+### 规则判定的权威出口（VOCA-296）
+
+`check_crosscut.py` 是**接线体检**，不是行为判据。凡是有 JVM 单测的规则，**判定一律以单测为准**，
+脚本只断言「规则还在、接线还通、用例还在位」：
+
+| 规则 | 权威出口（唯一） | 脚本只断言 |
+|---|---|---|
+| 联想词上屏去重 `AssociationCommit` | `app/src/test/java/com/ispeech/engine/AssociationCommitTest.kt`（含 `ANCHOR_WINDOW=16` 边界） | 规则形态、锚点窗口常量、`pickCandidate` 接线、边界夹具与用例在位 |
+| 中英切换 `InputModePolicy` | `app/src/test/java/com/ispeech/input/InputModePolicyTest.kt` | 两条切换路径的用例在位 |
+
+第 14 节原先用 Python 复刻了一份 `textToCommit` 规则并跑 15 组用例，**该复刻已于 VOCA-296 撤销**：
+复刻与 Kotlin 会静默漂移（改 Kotlin 忘改 Python → 门禁绿、行为变了；反之 → 门禁红、行为没变），
+两份判据必然分叉。改这条规则时只改 `AssociationCommit` + `AssociationCommitTest`，
+断言值写进单测、用下面的命令跑，不要去脚本里补用例：
+
+```bash
+./gradlew :app:testDebugUnitTest --tests '*AssociationCommitTest*'
 ```
 
 ## 局限（这些脚本覆盖不到的东西）
