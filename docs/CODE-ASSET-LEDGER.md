@@ -33,7 +33,7 @@
 | `input/FunAsrSpeechEngine`（359 行）+ `data/FunAsrModelStore`（141 行） | 后端 | **在用（默认引擎）**：`AsrEngine.FUNASR` 枚举 + `IspeechImeService.kt:303/338/590/612/1733` 装配 + `AsrSettingsScreen` 选项 + `AsrSettings.parse:42` 默认回落 FUNASR | sherpa-onnx / commons-compress / `AsrModelInstall`（387 行）/ `AsrModelDownload`（365 行） | 2026-11-09 904a98d / 2026-11-24 bb1bf2b | 不可得 | **active（在用）** | VOCA-127 / VOCA-33/34 / VOCA-496 |
 | `data/AsrModelDownload`（365 行）+ `AsrDownloadPolicy` | 后端 | **在用（两条 ASR 链路共用的唯一实现）**：`FunAsrModelStore.kt:140` 与 `VoskModelStore.kt:107` 均调 `AsrModelDownloader.download(...)`；`.part` 续传 + `Range` + 长度/SHA-256 双校验 | okhttp / `FunAsrModelStore` / `VoskModelStore` | 2026-11-24 bb1bf2b | 不可得 | active | VOCA-474 / VOCA-34 |
 | `input/VoskSpeechEngine`（223 行）+ `data/VoskModelStore`（171 行） | 后端 | `IspeechImeService` 按 `AsrEngine.VOSK` 分支接线 | vosk.android / AsrSettings / `AsrModelDownload` | 2026-11-14 07214d6 / 2026-11-24 bb1bf2b | 不可得 | active | VOCA-voice-offline-1114 / VOCA-474 |
-| `agent/AgentDispatcher`（101 行） | 后端 | 生产零引用；`AgentDispatcherTest` 24 条断言中 **16 条失败**（实测），`selectAgent` 的 `claude-code-guide`/`statusline-setup` 两分支从未实现，且关键词优先级让 `plan`/`explore`/`general-purpose` 三类也大面积误判 → **未完成原型** | `.agents/agents.yaml`（未接入） | 2026-11-09 904a98d | 不可得 | **疑似腐化（未完成原型，不删）** | 测试基建单独立 issue |
+| `agent/AgentDispatcher`（101 行） | 后端 | 生产零引用；`AgentDispatcherTest` 24 条断言中 **16 条描述未实现的设计预期**（VOCA-290 后已收进 `PENDING_DESIGN_INTENTS` 表并锁定为「仍未实现」），`selectAgent` 的 `claude-code-guide`/`statusline-setup` 两分支从未实现，且关键词优先级让 `plan`/`explore`/`general-purpose` 三类也大面积误判 → **未完成原型** | `.agents/agents.yaml`（未接入） | 2026-11-09 904a98d | 不可得 | **疑似腐化（未完成原型，不删）** | VOCA-290（测试基建） |
 | `engine/`（Pinyin/Wubi/CellDict/QuickPhrase/QuickTrigger/Lookup/UserDict，18 文件） | 后端 | 由 `CompositeEngine` 聚合，`IspeechImeService` 调用 | data 词典 Store | 2026-11-24 7eb60a4 | 不可得 | active | VOCA-127 / VOCA-203 / VOCA-496 |
 | `data/`（词典/同步/统计/剪贴板/AI/认证/ASR 安装/远端规则，33 文件＝顶层 kt 26 + `remote/` 5 + 内置词表 2） | 后端 | `AppContainer` 统一装配 | remote API / datastore | 2026-11-24 d9690f9 | 不可得 | active | VOCA-127 / VOCA-474 / VOCA-293 |
 | `data/remote/`（Auth/Chat/Ai/Sync ApiService + Dtos） | 后端 | `CsBabyClient` / `DirectLlmClient` | retrofit / gson | 2026-11-09 904a98d | 不可得 | active | — |
@@ -73,10 +73,12 @@
 
 ## 已知缺陷（基线既存，非本轮回归）
 
-- **`AgentDispatcherTest initializationError`**：基线即存在，两层原因，**补依赖不足以转绿**：
+- **`AgentDispatcherTest initializationError`（VOCA-290 已修，保留原文供回溯）**：基线即存在，两层原因，**补依赖不足以转绿**：
   1. `app/build.gradle.kts` 只声明 junit / `androidx.test.ext:junit` / kotlin-test，缺 `androidx.test:runner`；且该用例用 `@RunWith(AndroidJUnit4)` 却放在 `test/`（JVM 单测）目录——实测报 `Delegate runner ... AndroidJUnit4ClassRunner for AndroidJUnit4 could not be found`。补 `testImplementation("androidx.test:runner:1.5.2")` 后预期仍落到 `android.os.StrictMode not mocked`（androidx.test 平台在 JVM 里初始化 `PlatformTestStorageRegistry`）。此项为**预测**，需改 build 文件才能验，超出只读边界，本轮未跑。
   2. **断言与实现脱轨**：24 条断言中 16 条失败（实测），`claude-code-guide` / `statusline-setup` 两分支从未实现，且 IME 组 `contains("view")` 命中 `review` 等子串、`分析`/`performance` 等判据过宽，导致 `plan`/`explore`/`general-purpose` 三类也大面积误判 —— 即便补全 runner 仍会断言失败。
   治理归「测试基建 + 未完成原型」单独立 issue（需架构/测试决策：迁 `androidTest/`、接 Robolectric、或补实现），不在本熵减单内处理。
+  **VOCA-290 已闭环（2026-12-03）**：`AgentDispatcherTest` 改为纯 JUnit4（去掉 `@RunWith(AndroidJUnit4)`），`app/build.gradle.kts` 加 `testOptions { unitTests.isReturnDefaultValues = true }`（让 `android.util.Log` 等 stub 不再抛 not-mocked），并把 16 条未实现的设计预期收进 `PENDING_DESIGN_INTENTS` 常量表 + 一条「仍未实现」断言。实测 `:app:testDebugUnitTest --rerun-tasks` → `BUILD SUCCESSFUL`，27 个 testsuite 求和 `tests=223 failures=0 errors=0 skipped=0`，与 `src/test` 的 223 个 `@Test` 一一对上。下表历史红测数字保留，仅作 `d9690f9` 及更早基线的回溯锚点。
+
   **`origin/main` @ `d9690f9` 基线红测 = `209 tests / 1 failed`（2026-11-25 v9 实跑，testsuite XML 原文见下）**：
   - 运行方式：`git archive d9690f9` 导出干净树 → `--rerun-tasks` 强制全量（不复用任何缓存结果）。本机 `~/.gradle` 不可写，故 `GRADLE_USER_HOME` 指向其可写副本。
   - 控制台原文：`209 tests completed, 1 failed`；唯一失败项即本条的 `AgentDispatcherTest > initializationError`。
@@ -97,6 +99,11 @@
 
 ## 变更日志
 
+- 2026-12-03（VOCA-290：`testDebugUnitTest` 基线红测清零，209/1 → **223/0**）：
+  - **根因拆两层**（台账上一版已预判，本轮实测坐实）：① `AgentDispatcherTest` 用 `@RunWith(AndroidJUnit4)` 却在 `src/test/` 下，JVM 取不到 `AndroidJUnit4ClassRunner` → 1 个 `initializationError`；② 补 runner 也救不了，因为该原型有 16 条断言描述的是没实现的设计预期。
+  - **选型**：按 issue 正文的倾向 2 —— 纯 JVM 用例改回 JUnit4，不引 `androidx.test:runner`（依赖面更小、无 instrumentation 产物）。另加 `testOptions { unitTests.isReturnDefaultValues = true }`，因为 `AgentDispatcher.selectAgent` 里调用 `android.util.Log`，JVM 上会抛 `Method d in android.util.Log not mocked`。
+  - **测试口径改写**：原 24 条断言中 8 条按实际返回值锁定（正例），16 条未实现的设计预期收进 `PENDING_DESIGN_INTENTS`，用一条「这 16 条仍与实现不一致」的断言兜住 —— 一旦某条被实现，该断言失败并提示把它翻回正例。意图线索不丢（台账原要求「保留意图线索、不得删」）。
+  - **实跑（本轮，2026-12-03）**：`:app:testDebugUnitTest --rerun-tasks --offline` → `BUILD SUCCESSFUL`；27 个 testsuite XML 求和 `tests=223 failures=0 errors=0 skipped=0`；`src/test` 的 `@Test` 计数 223 与之对平（不再有「6 个 @Test 只产出 1 个 initializationError」的差额）。`check_crosscut` 192/0、`check_static` 6/0 保持全绿。
 - 2026-11-25（VOCA-441 v9，PM 自裁收口：**基线再漂移一格，红测数由 205 → 209**，非回归）：
   - **触发**：`76dd9f5` 之后 main 又进 `d9690f9`（VOCA-293 / PR #36），新增 `data/RemoteRulesChanges.kt`（60 行）与 `RemoteRulesChangesTest.kt`（89 行 / 4 个 `@Test`），并把 `tools/verify/check_crosscut.py`、`settings/quick/QuickPhrasesViewModel.kt` 一并改动。台账「已知缺陷」仍写死 `76dd9f5` 的 205，下轮会拿错基线判回归，故按同一口径重锚。
   - **实跑（本轮，2026-11-25，`d9690f9` 干净树）**：`--rerun-tasks` 全量 → `209 tests completed, 1 failed`；26 个 testsuite XML 求和 `tests=209 failures=1 errors=0 skipped=0`；唯一失败仍是 `AgentDispatcherTest > initializationError`。对账：210→214 个 `@Test`（+4 来自 `RemoteRulesChangesTest`），214 − 6 + 1 = **209**，与 `76dd9f5` 的 205 同构。

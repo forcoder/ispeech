@@ -98,6 +98,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    // JVM 单测里 android.util.Log 等 framework stub 默认抛
+    // "Method d in android.util.Log not mocked"；AgentDispatcher 等纯逻辑类
+    // 只把 Log 当日志用，故让 stub 返回默认值，不必为此引入 Robolectric（VOCA-290）。
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -138,6 +145,7 @@ dependencies {
 
     // 单元测试
     testImplementation("junit:junit:4.13.2")
-    testImplementation("androidx.test.ext:junit:1.1.5")
+    // 不再需要 androidx.test.ext:junit（VOCA-290：src/test 下唯一使用者已改回纯 JUnit4，
+    // 保留它只会把 instrumentation runner 的依赖面带进 JVM 单测）
     testImplementation(kotlin("test"))
 }
