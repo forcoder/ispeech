@@ -91,17 +91,21 @@ tools/deploy/deploy.sh --merge-all --target auto  # 先 land-all 再部署
 
 1. 校验分支是 `main` 且工作区干净（不干净直接失败，提示去 worktree）；
 2. `--merge-all` 时先 `tools/dev/worktree.sh land-all`；
-3. **先**跑第五条门禁 `check_dist_manifest.py`（`dist/SHA256SUMS` 与包字节一致且穷尽覆盖，
-   **不受 `--skip-verify` 管辖** —— 跳过它等于允许带一份会说谎的清单出包，失败即停并提示 `--regen`）；
+3. **先**跑产物卫生门禁 `check_repo_hygiene.py`（索引与 HEAD 里都不许有 `dist/*.apk`、
+   `dist/SHA256SUMS` 或 >100 MB 的 blob，**不受 `--skip-verify` 管辖** —— 违反它的分支一推就
+   被 GitHub pre-receive 拒（GH001），交付无法记录，见 `docs/dist-artifact-policy.md`）；
+   再跑第五条门禁 `check_dist_manifest.py`（`dist/SHA256SUMS` 与包字节一致且穷尽覆盖，
+   同样**不受 `--skip-verify` 管辖** —— 跳过它等于允许带一份会说谎的清单出包，失败即停并提示 `--regen`）；
    再跑 `check_static / input_logic / t9 / stats / phrase_usage / pinyin / crosscut / quick_trigger`
    八项（失败即停；这八项 `--skip-verify` 可跳过，会打印醒目的风险告警）；
 4. `export JAVA_HOME=/opt/homebrew/opt/openjdk@17` 后 `./gradlew assembleDebug | assembleRelease`；
 5. 复制到 `dist/ispeech-<debug|release>-<versionName>-<yyyyMMdd-HHmm>.apk`，打印路径、大小、sha256；
    **随后跑 `check_dist_manifest.py --regen` 重写 `dist/SHA256SUMS` 并整份回读校验**（FAIL 即中止，
-   不会继续装机）。两点后果要知道：① 跑一次 `--release` 出包会改动工作区里的 `dist/SHA256SUMS`
-   （生成物，须随新包一起提交），否则下一次出包会卡在流程 1 的「工作区不干净」；② **默认（debug）产物
-   被 `.gitignore` 排除，不会入册**，脚本会打 `[warn] 本包未入 dist/SHA256SUMS …` 并给出自查方式，
-   清单只覆盖 `--release` 路径，口径见 ADR-0003 D2；
+   不会继续装机）。三点后果要知道：① 2026-12-04 起（VOCA-292）**`dist/` 下 APK 与 `SHA256SUMS`
+   一律不入库**，出包后 `dist/` 必然是脏的（未跟踪），**不要 `git add dist/`**；清单口径改为按
+   `dist/` 目录穷尽入册，所以 debug 与 release 产物都入册；② 包与清单随 GitHub Release 资产分发，
+   见 `docs/dist-artifact-policy.md` §4；③ 每次出包都会重写 `dist/SHA256SUMS`（生成物，不入库，
+   但会被下一次出包读到），提交前不必也不该把它加进索引；
 6. 解析设备：`emulator` 取 `emulator-*`；`phone` 取非 emulator 序列号；模拟器没起时自动
    `emulator -avd ispeech_test -no-snapshot -no-audio -no-boot-anim`（可用 `ISPEECH_AVD` 覆盖）并等 `sys.boot_completed=1`；
    无设备时打印 `adb devices` 与接真机命令后失败退出；
@@ -157,6 +161,8 @@ tools/dev/worktree.sh remove VOCA-1234 --force    # 明确丢弃未合并的改�
 ```bash
 adb -s <serial> uninstall com.ispeech.ime         # 卸载
 adb -s <serial> install -r dist/ispeech-debug-v1.5-<旧时间戳>.apk   # 回装旧包
+# 历史包不在仓库里（VOCA-292 起不入库）：从 Release 资产取，或按 blob sha 从历史取回
+git cat-file -p <blob-sha> > dist/ispeech-release-v1.5.apk   # 对照表见 docs/dist-artifact-policy.md §6
 ```
 
 回滚代码（**不推荐** `reset --hard`）：在 main 上用 `git revert <land 提交>` 生成反向提交，
@@ -182,5 +188,6 @@ ADR-0003 `docs/adr/VOCA-400-dist-checksum-manifest.md` §5；发布顺序、判�
 | 新任务分支缺少已 land 的改动 | 本地 main 领先 origin/main 时会以本地为基准；若仍异常，手动 `git rebase main` |
 | `deploy.sh` 拒绝执行 | 当前不是 main 或 main 有未提交改动——去 worktree 干活，别在 main 改 |
 | release 包装不上 | 未配置 `keystore/keystore.properties` 时 release 不签名，只能用 debug 装机 |
-| 出包卡在 `dist/SHA256SUMS 与包字节不一致 …（本项不可 --skip-verify）` | 清单与字节漂移，`--skip-verify` 跳不过它（设计如此，见 ADR-0003 §4）。跑 `python3 tools/verify/check_dist_manifest.py --regen` 后重出；FAIL 行写「未跟踪」且体积超 100 MB 的，是 runtime 从工作目录扫进来的外来残留——先 `mv` 出 `dist/` 再 `--regen`，别提交 |
-| ⑤ 打了 `[warn] 本包未入 dist/SHA256SUMS` | **不是故障**：默认（debug）产物名被 `.gitignore` 排除，按政策不入库。要清单能回答这一包，改用 `--release`；自查走本次日志的 `sha256=` + 设备侧 `dumpsys package`（口径见 ADR-0003 D2） |
+| 出包卡在 `dist/SHA256SUMS 与包字节不一致 …（本项不可 --skip-verify）` | 清单与字节漂移，`--skip-verify` 跳不过它（设计如此，见 ADR-0003 §4）。跑 `python3 tools/verify/check_dist_manifest.py --regen` 后重出；FAIL 行写「已被 git add 进索引」且体积超 100 MB 的，先 `git rm --cached` 再 `--regen` |
+| 出包卡在 `仓库产物卫生不达标 …（本项不可 --skip-verify）` | 索引或 HEAD 里还有 `dist/*.apk` / `dist/SHA256SUMS`。跑 `git rm --cached` 取消跟踪（工作区文件不动），确认 `python3 tools/verify/check_repo_hygiene.py` 转 PASS，见 `docs/dist-artifact-policy.md` §7 |
+| 分支 push 被 `pre-receive` 拒（GH001，file exceeds 100 MB） | 基线提交扫进了超限 APK：`git rm --cached <包>`，或从基线提交里剔除该 blob 后重推。根治是产物不入库（`docs/dist-artifact-policy.md`） |

@@ -188,7 +188,12 @@ tools/deploy/deploy.sh --target emulator                  # 从 main 出包并�
 
 ## 安装测试（APK）
 
-1. **安装**：`adb install -r dist/ispeech-release-v1.5.apk`，或点击 APK 安装（要求 Android 8.0+；v1.5 已签名，versionCode 5）
+> **APK 不入库（2026-12-04 起，VOCA-292）**：`dist/` 下的 APK 与 `SHA256SUMS` 一律不提交，
+> 包由 `tools/deploy/deploy.sh --release` 在本地产出，随 GitHub Release 资产分发。
+> 从 Release 下载 `ispeech-release-v1.5.apk` 与 `SHA256SUMS` 后 `shasum -a 256 -c SHA256SUMS` 校验。
+> 政策、历史包找回与回滚见 [`docs/dist-artifact-policy.md`](docs/dist-artifact-policy.md)。
+
+1. **安装**：`adb install -r dist/ispeech-release-v1.5.apk`（先按上一行从 Release 取到 `dist/`），或点击 APK 安装（要求 Android 8.0+；v1.5 已签名，versionCode 5）
 2. **启用**：系统设置 → 语言与输入 → 管理输入法 → 启用「智语」
 3. **切换**：在输入框通过输入法切换器（长按空格 / 通知栏）选择「智语」
 4. **自测**：`wqiy`→你、`trnt`→我；`hi`→「你好问候」空格上屏详细内容；退格删码、Esc 清空组合

@@ -16,6 +16,7 @@
 python3 tools/verify/check_static.py
 python3 tools/verify/check_input_logic.py
 python3 tools/verify/check_dist_manifest.py         # dist/SHA256SUMS 出包门禁
+python3 tools/verify/check_repo_hygiene.py          # 产物卫生：dist APK / 大二进制不入库（出包门禁）
 ```
 
 模型源探测（需要联网，退出码非 0 = 源不可用）：
@@ -58,37 +59,34 @@ python3 tools/verify/check_model_host.py --self-test        # 不联网验证判
 
 | # | 检查项 | 为什么 |
 |---|--------|--------|
+| 0 | `dist/` 无 APK 且清单不存在 = 干净树空态，`PASS` | 2026-12-04 起清单与 APK 都不入库，干净克隆根本没有 `dist/SHA256SUMS`；把「无包可校验」判成故障会让每台新机第一次出包就卡死。反之**有 APK 却没清单**必须 `FAIL` |
 | 1 | 每行格式合法（64 位小写 hex + 两空格 + 路径），路径不越出 `dist/` | 手写 / 编辑器折行造成的坏行会被 `shasum -c` 静默跳过 |
 | 2 | 同一路径不重复 | `>> SHA256SUMS` 追加的后果：两行并存时只认后一行，前一行永久静默 |
 | 3 | 每条记录指向的文件真实存在 | 防止「包已删除、记录还在」的孤儿行 |
 | 4 | 每条记录的 sha256 == 实际字节 | 等价 `cd dist && shasum -a 256 -c SHA256SUMS`；main 上曾有 2 条 FAILED |
-| 5 | **穷尽覆盖**：`dist` 下每个该记录的 APK 都有一行 | 只校验「清单里有的」，漏记的包一声不吭 —— `_archive/` 三个历史包就是这么漏掉的 |
-| 6 | 未跟踪且 >100 MB 的包不入册即中止 | 记了也推不上 GitHub（GH001），清单会指向仓库里永远不存在的字节。已跟踪超限只 `WARN`（归 VOCA-292），无 git 元数据时同样只 `WARN` 并写明「跟踪状态未知」—— 分不清就不抢判定权，也不谎称已跟踪 |
+| 5 | **穷尽覆盖**：`dist` 下每个 APK 都有一行 | 只校验「清单里有的」，漏记的包一声不吭 —— `_archive/` 三个历史包就是这么漏掉的 |
+| 6 | 已被 `git add` 进索引且 >100 MB 的包直接 FAIL | 这条分支一推就被 GitHub `pre-receive` 拒（GH001），交付无法记录。未入库（只在本地 `dist/`）的超限包只 `WARN` —— 不入库就没有推送风险（归属 `check_repo_hygiene.py` 之外的另一半） |
 
-「该记录的集合」= `git ls-files --cached --others --exclude-standard -- dist` 里的 `*.apk`
-（已跟踪 + 会被 `git add -A` 扫进来的），因此刚 `cp` 进 `dist/` 还没入库的新包立刻要求记录；
-`.gitignore` 排除的本机残留不强加。无 git 元数据时（`git archive` 解出来的包）退回目录扫描。
+「该记录的集合」= **`dist/` 目录里实际存在的每个 `*.apk`**（按文件系统穷尽）。
 
-**这条口径有一个必须知道的边界**：`deploy.sh` 不带 `--release` 时的产物名
-`dist/ispeech-debug-<versionName>-<ts>.apk` 正落在 `.gitignore:43` 里，所以它**既不被要求入册、
-`--regen` 也不会记它** —— 第五条门禁的「归档即记录」只对 `--release` 路径成立。
-debug 包归手机自查用出包日志里的 `sha256=` 行 + 设备侧 `dumpsys package`，清单答不了它。
-理由与待拍板冲突见 ADR-0003 D2。
+口径变更（2026-12-04，VOCA-292）：此前是 `git ls-files --cached --others --exclude-standard -- dist`，
+用 git 索引当口径。`dist/` 下 APK 与清单本身从仓库取消跟踪后，git 索引里一个 APK 都没有，
+继续用 git 会让第 5 条退化成恒真的空断言；于是改为文件系统穷尽，本地刚 `cp` 进 `dist/` 的新包
+立刻要求一行记录。「超大包能不能入库」不再由本脚本兜，改由 `check_repo_hygiene.py` 拦（见下节）。
 
 ```bash
 python3 tools/verify/check_dist_manifest.py           # 校验；任一 FAIL 退出码 1
 python3 tools/verify/check_dist_manifest.py --regen   # 按当前字节整份重写清单（唯一写入路径）
-python3 tools/verify/check_dist_manifest.py --self-test  # 8 场景双向验判定逻辑本身，不动仓库（超限那条把两个分支各跑一次）
+python3 tools/verify/check_dist_manifest.py --self-test  # 10 场景双向验判定逻辑本身，不动仓库（超限那条把两个分支各跑一次）
 ```
 
-**出包门禁（第五条）**：`tools/deploy/deploy.sh` 在 ③ 校验段调用它，位置在 `--skip-verify`
+**出包门禁**：`tools/deploy/deploy.sh` 在 ③ 校验段调用它，位置在 `--skip-verify`
 分支**之外** —— 跳过这项等于允许带着一份会说谎的清单出包，而「会说谎」正是 VOCA-400 的原始故障。
 ⑤ 归档段在 `cp` 之后立即 `--regen`（重写 + 整份回读校验，FAIL 即中止出包），随后按本包是否真进了
-清单分支打印：入册报「本包已入 dist/SHA256SUMS：<路径>」，被 `.gitignore` 排除则 `[warn]` 明说未入册
-并给出自查方式。**不会对着一个没记录的 debug 包说「已记录」。**
+清单分支打印：入册报「本包已入 dist/SHA256SUMS：<路径>」，未入册则 `[warn]` 明说并给出自查方式。
 
-超限那条断言的是**输出行的级别**，不只是退出码：`git add` 后（已跟踪）必须出现一行 `WARN:` 且 `rc=0`，
-`git rm --cached` 后（未跟踪）必须出现一行 `FAIL:` 且 `rc=1`。上一版只比退出码，结果「已跟踪只 WARN」
+超限那条断言的是**输出行的级别**，不只是退出码：`git add` 后（进索引）必须出现一行 `FAIL:` 且 `rc=1`，
+`git rm --cached` 后（未入库）必须出现一行 `WARN:` 且 `rc=0`。上一版只比退出码，结果「已跟踪只 WARN」
 在机器上打的其实是一行 `PASS`（连「超限」两个字都没有），文案与机器分叉了一整轮 —— 只比 `rc` 的自测
 挡不住这种漂移，所以本条把两个分支的级别都验上。**同理**：演练脚本自己也要断言「被检对象真的执行了」，
 上一版回滚演练用 `git revert --no-edit -q`（`-q` 不是 revert 的选项）导致命令直接吐 usage，而判定语句
@@ -96,6 +94,30 @@ python3 tools/verify/check_dist_manifest.py --self-test  # 8 场景双向验判�
 
 要改这项门禁或它的接线，先看 ADR-0003 **§5**（回滚两种粒度 + 触发阈值 + 实测时长）与 **§7**
 （发布顺序、灰度等价物、成功/失败判定、通知对象）—— 它拦在出包链路上，止血时不必整包 revert。
+
+## check_repo_hygiene.py —— 仓库产物卫生守卫（VOCA-292）
+
+`dist/` 曾跟踪 8 个 APK；`.gitignore` 管不了已跟踪文件，出过一次包后 runtime 收尾的
+`chore(agent): baseline` 就会把新包 `git add` 进分支，超 100 MB 时 `pre-receive` 直接拒推
+（GH001），**该分支永久推不上去**（VOCA-206 / VOCA-207 实际发生过）。本脚本对 git 的两个事实面断言：
+
+| # | 检查项 | 为什么 |
+|---|--------|--------|
+| 1 | **索引**里没有 `dist/*.apk` / `dist/**/*.apk` / `dist/SHA256SUMS` | 下一次提交就会把它们带上分支，本单起政策是「一律不入库」 |
+| 2 | **HEAD** 里没有 `dist/*.apk` | 已提交的包一推就被拒；这条失败说明基线还把包带在身上 |
+| 3 | 索引里没有 >100 MB 的任意 blob（不限 `dist/`） | GitHub 单文件硬限，超了就整条分支不可推 |
+| 4 | `dist/` 下有本地 APK 时只 `WARN` | 政策明确不入库；提醒别 `git add -A`，不是错误 |
+
+无 git 元数据（`git archive` 解包）时前三项打 `WARN` 并跳过 —— 「没验到」不能说成「不干净」。
+
+```bash
+python3 tools/verify/check_repo_hygiene.py              # 校验；任一 FAIL 退出码 1
+python3 tools/verify/check_repo_hygiene.py --self-test  # 7 种伪造仓库状态双向验判定逻辑
+```
+
+**出包门禁**：`tools/deploy/deploy.sh` ③ 段**先**于清单门禁调用它，同样在 `--skip-verify` 之外。
+不合规的树出不了包 —— 因为「出包成功但分支推不上去」等于交付未发生。
+政策、方案对比、历史包找回与回滚见 `docs/dist-artifact-policy.md`。
 
 ## check_model_host.py —— 模型托管源可用性（**需联网**）
 

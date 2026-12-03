@@ -5,12 +5,17 @@
 
 ## 本版文件（v1.5）
 
-| 文件 | 说明 |
+> **2026-12-04 起（VOCA-292）`dist/` 下的 APK 与 `SHA256SUMS` 不再入库。**
+> 下表是本版包**产出与分发**的口径：包由 `tools/deploy/deploy.sh --release` 生成在本地 `dist/`，
+> 经 GitHub Release 资产分发；仓库里只剩这份说明。取包、校验、历史包找回见
+> [`docs/dist-artifact-policy.md`](../docs/dist-artifact-policy.md)。
+
+| 产物 | 说明 |
 | --- | --- |
-| `ispeech-release-v1.5.apk` | **release（本次交付）**，versionCode 5 / versionName 1.5，本工程自签测试证书（CN=iSpeech Prototype） |
+| `ispeech-release-v1.5.apk` | **release（本版交付）**，versionCode 5 / versionName 1.5，本工程自签测试证书（CN=iSpeech Prototype） |
 | `ispeech-debug.apk` | debug（抓日志：`adb logcat -s IspeechIme`），与 release 同一份源码 |
-| `ispeech-release-v1.3.apk` / `ispeech-release-v1.0.apk` | 历史版本，保留用于回归对比 |
-| `SHA256SUMS` | 完整性校验，覆盖本版 + `debug` + `_archive/` 全部历史包（生成物，见「校验」节） |
+| `ispeech-release-v1.3.apk` / `ispeech-release-v1.0.apk` | 历史版本，用于回归对比 |
+| `SHA256SUMS` | 完整性校验清单，覆盖 `dist/` 下全部 APK（生成物，见「校验」节） |
 
 ## v1.5 新增（相对 v1.4）
 
@@ -68,23 +73,21 @@ python3 tools/verify/check_dist_manifest.py --regen   # 整份按当前字节重
 
 ## 校验
 
-**问「我手上这包是不是仓库那包」，只用这一条命令：**
+**问「我手上这包是不是这次产出的那包」，用清单对读：**
 
 ```bash
 cd dist && shasum -a 256 -c SHA256SUMS
 ```
 
-`SHA256SUMS` 是**生成物**，口径与门禁见 `docs/adr/VOCA-400-dist-checksum-manifest.md`（ADR-0003）：
+`SHA256SUMS` 是**生成物**，不入库（VOCA-292），口径见 ADR-0003 与 `docs/dist-artifact-policy.md`：
 
 - 唯一写入路径是 `python3 tools/verify/check_dist_manifest.py --regen`，不要手改、不要 `>>` 追加
   （追加会让同一路径两行并存，`shasum -c` 只认后一行）；
-- 它同时校验「记的数 == 实际字节」与「`dist/` 下每个**该入册**的 APK 都有记录」——后者是 main 上曾经
-  静默漏掉 `_archive/` 三个历史包的那半个漏洞；
-- 「该入册」= git 里已跟踪 + 会被 `git add -A` 扫进来的，因此上面那条 `scp` 到 `dist/` 的新包
-  立刻要求一行记录；但 **`.gitignore` 排除的 `dist/ispeech-debug-*.apk` 不在其中**：
-  `tools/deploy/deploy.sh` 不带 `--release` 打出的默认包不入库、也不入册，
-  清单答不了「手机上那个 debug 包是谁」——自查用出包日志 `dist/deploy-<ts>.log` 里的 `sha256=` 行，
-  加设备侧 `adb shell dumpsys package com.ispeech.ime`；
+- **「该入册」= `dist/` 目录里实际存在的每个 APK**（按文件系统穷尽，不看 git 跟踪状态 ——
+  2026-12-04 起 `dist/` 下 APK 一律不入库，用 git 索引当口径会把整份漏掉）；
+- 它同时校验「记的数 == 实际字节」「每个 APK 都有记录」与「无孤儿行」，三条都要过；
+- 单个文件超 GitHub 100 MB 硬限时：`dist/` 内一律不阻断（不入库就推不上去，天然无风险）；
+  但若被 `git add` 进了索引，`check_repo_hygiene.py` 直接 FAIL 拦提交；
 - 已接入 `tools/deploy/deploy.sh` 出包门禁（③ 硬门禁 + ⑤ 归档后 `--regen`），**不受 `--skip-verify` 管辖**；
-- 清单只能证明**仓库字节**。装机时如果在仓库外重签过，那一包不在清单覆盖范围内，
-  签名 / 版本号策略见 VOCA-159。
+- 清单只能证明**本地 `dist/` 字节**。装机时如果在仓库外重签过，那一包不在清单覆盖范围内，
+  签名 / 版本号策略见 VOCA-159；清单本身随 Release 资产一起分发。

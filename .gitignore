@@ -38,19 +38,24 @@ AGENTS.md
 .claude/worktrees/
 .claude/settings.local.json
 
-# dist/ 下的部署产物（release 包、dist/README.md、SHA256SUMS 继续入库）
+# dist/ 下的部署产物（dist/README.md 继续入库）
+# 2026-12-04 VOCA-292：dist/ 下**所有** APK 与 SHA256SUMS 一律不入库。
+#   - APK 是出包产物，二进制定点入库只会让「出过一次包的 worktree 分支推不上去」（GH001 100 MB 硬限）；
+#     分发走 GitHub Release 资产 / UOS 内测分发链接，口径见 docs/dist-artifact-policy.md。
+#   - SHA256SUMS 是生成物，跟着 APK 走；入库只会与字节漂移，答案比没有更坏（ADR-0003 D1）。
+#   - 已跟踪的历史 blob 用 `git rm --cached` 取消跟踪；历史未改写，改写历史需人类批准（VOCA-292 §5）。
+dist/**/*.apk
+dist/*.apk
+dist/SHA256SUMS
 dist/deploy-*.log
 dist/screenshots/
-dist/ispeech-debug-*.apk
 dist/app-debug.apk
-# 133 MB，超过 GitHub 单文件 100 MB 硬限制，推上去会被 pre-receive 拒（GH001）
-dist/ispeech-release-1.5-20261115-1004.apk
+dist/emulator-*.log
 
 # 短语数据导出
 通用短语.csv
 
-# 带时间戳的临时出包 / 模拟器日志（正式包是 dist/ispeech-release-v<major>.<minor>.apk）
-dist/ispeech-release-*-2*.apk
+# 模拟器日志（APK 规则见上「dist/ 下的部署产物」）
 dist/emulator-*.log
 
 # Python 静态检查脚本的字节码缓存（tools/verify 会被反复执行）

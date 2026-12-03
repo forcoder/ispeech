@@ -8,18 +8,18 @@
 
 三条不变量：
   1. 记的那个数 == 文件实际字节（等价 `cd dist && shasum -a 256 -c SHA256SUMS`）
-  2. 穷尽覆盖：每个**该入清单**的 APK 都有一行 —— 漏记比记错更难发现，
+  2. 穷尽覆盖：`dist/` 下**每一个** APK 都有一行 —— 漏记比记错更难发现，
      main 上 `dist/_archive/` 三个包从未进清单就是这么来的
   3. 无孤儿行：清单里不能指向不存在的文件
 
-「该入清单」= `git ls-files --cached --others --exclude-standard -- dist` 里的 `*.apk`，
-即「已跟踪的 + 会被 `git add -A` 扫进来的」。用 git 而不是裸扫目录，是为了把 `.gitignore`
-已排除的本机残留（如 `dist/ispeech-debug-*.apk`）挡在门外，同时让**刚拷进 dist 还没入库**的
-新包立刻要求一行记录 —— 出包流程里漏记就是靠这一条堵住的。
+「该入清单」= `dist/` 目录里实际存在的 `*.apk`（按文件系统穷尽）。
 
-覆盖范围的边界（不是 bug，是 `.gitignore` 的既有政策）：被 gitignore 排除的包既不入册、
-也不被要求入册，所以 `deploy.sh` 默认（debug）产物**不在清单里**。清单只能回答「仓库里那份
-是不是这字节」，答不了手机上的 debug 包 —— 口径见 `docs/adr/VOCA-400-dist-checksum-manifest.md` D2。
+口径变更（2026-12-04，VOCA-292）：此前是「git 里已跟踪的 + 会被 `git add -A` 扫进来的」，
+用 git 索引当口径。`dist/` 下 APK 与清单本身从仓库取消跟踪后，git 索引里一个 APK 都没有，
+继续用 git 会把「穷尽覆盖」变成恒真的空断言 —— 于是改为文件系统穷尽：
+本地 `dist/` 里刚出包的新 APK 立刻要求一行记录，漏记仍然被堵住。
+「超大包能不能入库」不再是本脚本的职责，改由 `check_repo_hygiene.py` 拦
+（它只看索引与 HEAD 里该不该出现大二进制，与清单是两件事）。
 
 用法：
     python3 tools/verify/check_dist_manifest.py            # 校验，任一 FAIL 退出码 1
@@ -46,8 +46,8 @@ DIST = ROOT / "dist"
 MANIFEST = DIST / "SHA256SUMS"
 
 LINE_RE = re.compile(r"^([0-9a-f]{64})  (.+)$")
-# GitHub 单文件 100 MB 硬限制（GH001 拒推）。超限时按跟踪状态分流（判定见 check_manifest 体积段）：
-# 未跟踪 → FAIL（记了也推不上去，等于写一条永久假答案）；已跟踪 / 无 git 元数据 → WARN（产物治理归 VOCA-292）。
+# GitHub 单文件 100 MB 硬限制（GH001 拒推）。超限时按「会不会被提交」分流（判定见 check_manifest 体积段）：
+# 已被 git add（含已跟踪）→ FAIL（这条分支推不上去，交付无法记录）；不在索引里 → WARN（不入库就无推送风险）。
 SIZE_WARN_BYTES = 100 * 1024 * 1024
 
 _passed = 0
@@ -91,23 +91,24 @@ def run_git(args: list[str]) -> str | None:
 
 
 def required_apks() -> list[str]:
-    """该入清单的包：已跟踪 + 未跟踪但未被 ignore（相对 dist/ 的路径）。"""
-    stdout = run_git(
-        ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "dist"]
-    )
-    if stdout is None:  # 非 git 环境（git archive 解出来的包）退回目录扫描
-        return sorted(
-            str(p.relative_to(DIST)) for p in DIST.rglob("*.apk")
-        )
-    paths = [p for p in stdout.split("\0") if p.endswith(".apk")]
-    return sorted(p[len("dist/"):] if p.startswith("dist/") else p for p in paths)
+    """该入清单的包：`dist/` 下实际存在的每个 APK（相对 dist/ 的路径）。
+
+    用文件系统而不是 `git ls-files`：2026-12-04 起 `dist/` 下 APK 已不入库（VOCA-292），
+    拿 git 索引当口径会得到空集合，穷尽覆盖就退化成恒真的假断言。
+    """
+    if not DIST.is_dir():
+        return []
+    return sorted(str(p.relative_to(DIST)) for p in DIST.rglob("*.apk") if p.is_file())
 
 
-def tracked_apks() -> set[str] | None:
-    """已跟踪的包；无 git 元数据时返回 None —— 那时分不清跟踪与否，不能判 FAIL。"""
+def staged_apks() -> set[str]:
+    """被 `git add` 进索引的包（含已跟踪的）。空集 = 没有任何 APK 会被提交。
+
+    只用于体积规则的**可提交性**判定：决定了这包会不会真的推上 GitHub、撞 100 MB 硬限。
+    """
     stdout = run_git(["ls-files", "-z", "--cached", "--", "dist"])
     if stdout is None:
-        return None
+        return set()
     return {p[len("dist/"):] if p.startswith("dist/") else p
             for p in stdout.split("\0") if p.endswith(".apk")}
 
@@ -135,9 +136,18 @@ def parse_manifest() -> tuple[list[tuple[str, str]], list[str]]:
 def check_manifest() -> int:
     print(f"== check_dist_manifest.py == 仓库根：{ROOT}")
 
+    present_apks = required_apks()
     if not MANIFEST.is_file():
-        check(False, f"{MANIFEST.relative_to(ROOT)} 存在")
-        print("SUMMARY: passed=0 failed=1 warned=0")
+        # 2026-12-04（VOCA-292）起清单不入库，干净克隆的 dist/ 必然没有任何 APK 与清单。
+        # 出包门禁 ③ 段在这一步之前跑，此时「无包可校验」是正常空态，不是故障；
+        # 但已有 APK 却没有清单就是真问题（有人清了清单或忘了 --regen），必须 FAIL。
+        if not present_apks:
+            report("PASS", f"{MANIFEST.relative_to(ROOT)} 不存在，且 dist/ 下没有 APK（未出包的干净树：空态放行）")
+            print(f"SUMMARY: passed={_passed} failed={_failed} warned={_warned}")
+            return 0
+        check(False, f"{MANIFEST.relative_to(ROOT)} 存在（dist/ 已有 {len(present_apks)} 个 APK 但清单缺失）"
+                     "：跑 python3 tools/verify/check_dist_manifest.py --regen")
+        print(f"SUMMARY: passed={_passed} failed={_failed} warned={_warned}")
         return 1
     check(True, f"{MANIFEST.relative_to(ROOT)} 存在")
 
@@ -168,7 +178,7 @@ def check_manifest() -> int:
     ordered = [p for _, p in entries] == sorted(p for _, p in entries)
     check(ordered, "清单按路径升序（--regen 的输出顺序）", warn=True)
 
-    tracked = tracked_apks()
+    staged = staged_apks()
     for p in sorted(set(required_apks()) | set(present)):
         apk = DIST / p
         if not apk.is_file():
@@ -176,19 +186,14 @@ def check_manifest() -> int:
         size = apk.stat().st_size
         if size <= SIZE_WARN_BYTES:
             continue
-        if tracked is None:
-            # git archive 解包：分不清跟踪状态，既不能判 FAIL，也不能谎称「已跟踪」
-            report("WARN", f"{p} 体积 {size:,} B 超 GitHub 单文件 100 MB 硬限（无 git 元数据，"
-                           "跟踪状态未知）：产物治理见 VOCA-292")
-        elif p not in tracked:
-            # 未跟踪 + 超 100 MB：记录进清单也推不上去（GH001），等于凭空造一行假记录
-            report("FAIL", f"{p} 体积 {size:,} B 超 GitHub 单文件 100 MB 硬限（未跟踪）："
-                           "先进不了仓库，清单记了就是假答案 —— 把它移出 dist/ 再 --regen")
+        if p in staged:
+            # 进了索引就会随下一次提交推到 GitHub → 直接撞 pre-receive GH001，整条分支不可推
+            report("FAIL", f"{p} 体积 {size:,} B 超 GitHub 单文件 100 MB 硬限，且已被 git add 进索引："
+                           "含它的分支推不上去 —— 执行 `git rm --cached` 后重跑（产物治理见 VOCA-292）")
         else:
-            # 已跟踪超限：判定权归 VOCA-292，不阻断出包；但它不是「通过」——含它的分支推不上 GitHub
-            report("WARN", f"{p} 体积 {size:,} B 超 GitHub 单文件 100 MB 硬限（已跟踪）："
-                           "含它的分支推不上去（产物治理见 VOCA-292）")
-
+            # 未入库：推不上去的问题天然不存在，但分发前要知道它超了 GitHub 资产上限（2 GB 以内可用）
+            report("WARN", f"{p} 体积 {size:,} B 超 GitHub 单文件 100 MB 硬限（未入库，不影响推送）："
+                           "分发走 Release 资产，别 `git add` 它（产物治理见 VOCA-292）")
     print(f"SUMMARY: passed={_passed} failed={_failed} warned={_warned}")
     return 1 if _failed else 0
 
@@ -214,7 +219,7 @@ def regen() -> int:
 
 
 def self_test() -> int:
-    """在临时目录里伪造 8 种仓库状态，验证判定逻辑**双向**准确。
+    """在临时目录里伪造 10 种仓库状态，验证判定逻辑**双向**准确。
 
     门禁自己必须是可验的：只测「好状态放行」等于没测 —— 一个恒真的检查器照样让
     清单与字节漂移过去。改判定逻辑后先跑这个。
@@ -260,9 +265,9 @@ def self_test() -> int:
 
     def oversize_scenario(name: str, apks: dict[str, bytes], manifest_lines: list[str],
                           size: int) -> None:
-        """同一条体积规则的两个分支各跑一次：未跟踪必须挡住、已跟踪必须只 WARN。
+        """同一条体积规则的两个分支各跑一次：已 add 必须挡住、未 add 必须只 WARN。
 
-        只看退出码挡不住「两个分支都返回通过」这类失效 —— 已跟踪那半必须验到 WARN 行，
+        只看退出码挡不住「两个分支都返回通过」这类失效 —— 未 add 那半必须验到 WARN 行，
         否则文案写的 WARN 与机器打的 PASS 会再次分叉（本仓史上真发生过）。
         """
         tmp = Path(tempfile.mkdtemp(prefix="distsum-selftest-oversize-"))
@@ -276,20 +281,20 @@ def self_test() -> int:
                 fh.truncate(size)
             build(tmp, apks, manifest_lines)
             subprocess.run(["git", "add", "-A"], cwd=tmp, capture_output=True)
-            tracked_run = run_full(tmp)
-            tracked_warn = [ln for ln in tracked_run.stdout.splitlines()
-                            if ln.startswith("WARN:") and "big.apk" in ln]
-            # 只取消暂存、保留字节：同一条包换到「未跟踪」分支
+            staged_run = run_full(tmp)
+            staged_fail = [ln for ln in staged_run.stdout.splitlines()
+                           if ln.startswith("FAIL:") and "big.apk" in ln]
+            # 只取消暂存、保留字节：同一条包换到「未入库」分支
             subprocess.run(["git", "rm", "--cached", "-q", "--", "dist/big.apk"],
                            cwd=tmp, capture_output=True)
-            untracked_run = run_full(tmp)
-            untracked_fail = [ln for ln in untracked_run.stdout.splitlines()
-                              if ln.startswith("FAIL:") and "big.apk" in ln]
-            check(bool(tracked_warn) and tracked_run.returncode == 0
-                  and bool(untracked_fail) and untracked_run.returncode == 1,
-                  f"[self-test] {name}：期望 已跟踪=WARN+rc0 / 未跟踪=FAIL+rc1，实得 "
-                  f"已跟踪={len(tracked_warn)} WARN+rc{tracked_run.returncode} / "
-                  f"未跟踪={len(untracked_fail)} FAIL+rc{untracked_run.returncode}")
+            unstaged_run = run_full(tmp)
+            unstaged_warn = [ln for ln in unstaged_run.stdout.splitlines()
+                             if ln.startswith("WARN:") and "big.apk" in ln]
+            check(bool(staged_fail) and staged_run.returncode == 1
+                  and bool(unstaged_warn) and unstaged_run.returncode == 0,
+                  f"[self-test] {name}：期望 已 add=FAIL+rc1 / 未 add=WARN+rc0，实得 "
+                  f"已 add={len(staged_fail)} FAIL+rc{staged_run.returncode} / "
+                  f"未 add={len(unstaged_warn)} WARN+rc{unstaged_run.returncode}")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -324,8 +329,28 @@ def self_test() -> int:
     h = hashlib.sha256()
     for _ in range(101):
         h.update(b"\0" * (1024 * 1024))
-    oversize_scenario("超 100 MB 的包（未跟踪挡住 / 已跟踪只 WARN）", good,
+    oversize_scenario("超 100 MB 的包（已 add 挡住 / 未 add 只 WARN）", good,
                       lines_for(good) + [f"{h.hexdigest()}  big.apk"], 101 * 1024 * 1024)
+
+    # 干净树（未出包）：dist/ 下既无清单也无 APK ⇒ 空态放行，不能把「没包可校验」判成故障
+    tmp = Path(tempfile.mkdtemp(prefix="distsum-selftest-empty-"))
+    try:
+        (tmp / "tools" / "verify").mkdir(parents=True)
+        shutil.copy(script, tmp / "tools" / "verify" / script.name)
+        (tmp / "dist").mkdir()
+        subprocess.run(["git", "init", "-q", "."], cwd=tmp, capture_output=True)
+        r = subprocess.run([sys.executable, str(tmp / "tools" / "verify" / script.name)],
+                           cwd=tmp, capture_output=True, text=True)
+        check(r.returncode == 0 and "空态放行" in r.stdout,
+              f"[self-test] 干净树（无清单无 APK）：期望 PASS，实得 rc={r.returncode}")
+        # 有 APK 却没清单 ⇒ 真问题，必须 FAIL
+        (tmp / "dist" / "a.apk").write_bytes(b"PK")
+        r2 = subprocess.run([sys.executable, str(tmp / "tools" / "verify" / script.name)],
+                            cwd=tmp, capture_output=True, text=True)
+        check(r2.returncode == 1,
+              f"[self-test] 有 APK 但清单缺失：期望 FAIL，实得 rc={r2.returncode}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     tmp = Path(tempfile.mkdtemp(prefix="distsum-selftest-nogit-"))
     try:
@@ -333,7 +358,7 @@ def self_test() -> int:
         shutil.copy(script, tmp / "tools" / "verify" / script.name)
         build(tmp, good, lines_for(good))
         rc = run_check(tmp)
-        check(rc == 0, f"[self-test] 无 git 元数据（git archive 解包）时退回目录扫描：实得 rc={rc}")
+        check(rc == 0, f"[self-test] 无 git 元数据（git archive 解包）时仍按目录穷尽：实得 rc={rc}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -346,7 +371,7 @@ def main() -> int:
     ap.add_argument("--regen", action="store_true",
                     help="按当前包字节重生成清单，然后校验")
     ap.add_argument("--self-test", action="store_true",
-                    help="在临时目录伪造 8 种状态，验证判定逻辑双向准确（不动仓库）")
+                    help="在临时目录伪造 10 种状态，验证判定逻辑双向准确（不动仓库）")
     args = ap.parse_args()
     if args.self_test:
         return self_test()
