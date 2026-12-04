@@ -181,7 +181,7 @@
     <string name="voice_action_open_settings">去设置</string>
     <string name="voice_permission_open_failed">打不开授权页面，请在「系统设置 → 应用 → 智语 iSpeech → 权限」中开启麦克风</string>
     <!-- S8 授权成功回场的一次性指引：设置页 finish() 后宿主不一定重显键盘，靠这句告诉用户下一步（docs/adr/001-mic-permission-bridge.md 决策 4） -->
-    <string name="voice_permission_granted">麦克风权限已开启，点击麦克风开始说话</string>
+    <string name="voice_permission_granted">麦克风权限已开启，点击语音键开始说话</string>
     <string name="voice_no_match">没听清，请再说一次</string>
     <string name="voice_cancel">语音已取消</string>
     <string name="voice_unavailable">设备不支持语音输入</string>
@@ -205,7 +205,7 @@
     <string name="asr_engine_funasr">FunASR 离线识别</string>
     <string name="asr_engine_funasr_desc">FunASR Paraformer-zh-small 模型，完全离线、不联网；首次使用需下载约 74MB 模型，中文准确率更高</string>
     <string name="voice_model_downloading">语音模型下载中 %1$d%%</string>
-    <string name="voice_model_ready">语音模型已就绪，再次点击麦克风开始说话</string>
+    <string name="voice_model_ready">语音模型已就绪，再次点击语音键开始说话</string>
     <string name="voice_model_failed">语音模型下载失败，请检查网络后重试</string>
     <string name="asr_component_label">服务组件</string>
     <string name="asr_component_hint">包名/类名，如 com.example/.AsrService</string>
@@ -217,6 +217,8 @@
     <string name="asr_partial_desc">边说边返回中间结果，候选随语音刷新</string>
     <string name="asr_offline_label">优先离线识别</string>
     <string name="asr_offline_desc">设备支持时使用本地模型，不上传语音</string>
+    <string name="asr_autocorrect_label">语音自动纠错</string>
+    <string name="asr_autocorrect_desc">上屏前离线修正识别结果里的同音错字，不联网</string>
     <string name="asr_saved">语音识别设置已保存</string>
     <string name="asr_save_failed">保存语音识别设置失败：%1$s</string>
 

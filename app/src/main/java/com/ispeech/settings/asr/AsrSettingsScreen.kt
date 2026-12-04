@@ -151,6 +151,12 @@ fun AsrSettingsScreen(onBack: () -> Unit) {
                 checked = state.draft.preferOffline,
                 onCheckedChange = viewModel::updatePreferOffline,
             )
+            SwitchRow(
+                title = stringResource(R.string.asr_autocorrect_label),
+                desc = stringResource(R.string.asr_autocorrect_desc),
+                checked = state.draft.voiceAutoCorrect,
+                onCheckedChange = viewModel::updateVoiceAutoCorrect,
+            )
 
             Button(
                 onClick = { viewModel.save() },

@@ -67,15 +67,15 @@
 ### 1.5 工具栏：8 键
 
 ```
-[⌨] [符] [☺] [短语] [剪贴] [AI] [🎤] [⚙]
- 1.0  1.0  1.0  1.3    1.2   1.1  1.1  1.0   ← 权重和 8.8
+[⌨] [符] [☺] [短语] [剪贴] [AI] [语音] [⚙]
+ 1.0  1.0  1.0  1.3    1.2   1.1   1.1   1.0   ← 权重和 8.8
 ```
 
 - 第 1 键 `KeyAction.SWITCH_IME`：切系统其它输入法（服务侧实现），键面是键盘图标（`ic_ime_switch`）。
 - 第 2 键「符」：符号页（搜狗侧没有对等的符号键图标，故保持文字）。
 - 第 3 键「☺」：表情页（颜文字追加在其末尾）。
 - 第 4~6 键：快捷短语 / 剪贴板 / AI。
-- 第 7 键「🎤」：语音输入。
+- 第 7 键：语音输入，键面是声浪图标 `ic_voice`（形态取自微信语音输入，不是麦克风）；录制态切主色高亮底 + 反白图标。
 - 第 8 键「⚙」：设置。
 - **没有「中/英」键**：中英切换由**字母页左下角的 Shift 键**承担（中文态下改造成「中/英」，
   点击上报 `KeyAction.MODE_SWITCH`，见 `docs/keyboard-ui.md`）。
@@ -150,7 +150,7 @@ KeyboardLayoutKind.T9 -> T9Layouts.pages()
 // （外层 HorizontalScrollView 见 :249-258，最小宽度常量见 :599）
 private fun toolbarKeys(): List<KeyDef> = listOf(
     KeyDef.fn(KeyAction.SWITCH_IME, "⌨输入法", weight = 1.6f, style = KeyStyle.SPECIAL),
-    /* 符、☺、短语、剪贴、AI、🎤、⚙ 原样保留（工具栏 8 键；中/英 由字母页 Shift 键承担） */
+    /* 符、☺、短语、剪贴、AI、语音、⚙ 原样保留（工具栏 8 键；中/英 由字母页 Shift 键承担） */
 )
 
 // SoftKeyboardView.kt:129 —— setLayout 支持 page（默认值不变，旧调用点不受影响）

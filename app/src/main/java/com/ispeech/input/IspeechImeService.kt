@@ -49,6 +49,7 @@ import com.ispeech.engine.PhraseSkipReason
 import com.ispeech.engine.PinyinEngine
 import com.ispeech.engine.QuickEntry
 import com.ispeech.engine.QuickLocator
+import com.ispeech.engine.VoiceTextCorrector
 import com.ispeech.engine.WubiEngine
 import com.ispeech.engine.isSelfCausedSelectionChange
 import com.ispeech.input.keyboard.KeyAction
@@ -311,6 +312,10 @@ class IspeechImeService : InputMethodService() {
     /** 当前候选是否为语音识别结果（空格 / 点选上屏后复位） */
     private var voiceActive = false
 
+    /** 端侧同音纠错器：进入输入法时按拼音码表在后台构建；未就绪时语音结果按原文上屏。 */
+    @Volatile
+    private var voiceCorrector: VoiceTextCorrector? = null
+
     /**
      * 挂在候选条上的麦克风授权提示文本（VOCA-166）。
      *
@@ -340,6 +345,11 @@ class IspeechImeService : InputMethodService() {
         // 预热拼音引擎：切到拼音态后首键即用，避免首次上屏时在主线程加载拼音词表造成卡顿
         serviceScope.launch(Dispatchers.Default) {
             runCatching { AppContainer.pinyinEngine(this@IspeechImeService) }
+        }
+        // 预热语音纠错器：复用同一份拼音码表，后台建索引；未就绪时语音结果按原文上屏
+        serviceScope.launch(Dispatchers.Default) {
+            runCatching { VoiceTextCorrector(AppContainer.pinyinDict(this@IspeechImeService)) }
+                .onSuccess { voiceCorrector = it }
         }
         observeSettings()
     }
@@ -1776,7 +1786,8 @@ class IspeechImeService : InputMethodService() {
             showMicPermissionPrompt()
             return
         }
-        if (controller.isListening) {
+        if (VoiceTapPolicy.onTap(controller.isListening) == VoiceTapAction.CANCEL) {
+            // 录制态再点：停止收音、丢弃本次结果（不上屏），键面复位
             controller.stop()
             cancelVoice()
             statusText = getString(R.string.voice_cancel)
@@ -1808,9 +1819,11 @@ class IspeechImeService : InputMethodService() {
                 if (codeOverride == "语音") codeOverride = null
                 statusText = message
                 candidates = emptyList()
+                refreshVoiceKeyVisual()
                 renderCandidateView()
             },
         )
+        refreshVoiceKeyVisual()
     }
 
     /** 把语音识别文本填入候选（点选 / 空格上屏）。 */
@@ -1833,10 +1846,12 @@ class IspeechImeService : InputMethodService() {
         val candidate = candidates.firstOrNull()
         voiceActive = false
         if (candidate == null) {
+            refreshVoiceKeyVisual()
             renderCandidateView()
             return
         }
         commit(candidate.insertText)
+        refreshVoiceKeyVisual()
     }
 
     /**
@@ -1849,21 +1864,24 @@ class IspeechImeService : InputMethodService() {
         voiceActive = false
         if (codeOverride == "语音") codeOverride = null
         candidates = emptyList()
-        if (text.isBlank()) {
+        // 上屏前过一次端侧同音纠错（默认开；关掉或纠错器未就绪时走原路径）
+        val corrected = if (asr.voiceAutoCorrect) voiceCorrector?.correct(text) ?: text else text
+        refreshVoiceKeyVisual()
+        if (corrected.isBlank()) {
             renderCandidateView()
             return
         }
-        commitDirect(text, CommitType.VOICE)
+        commitDirect(corrected, CommitType.VOICE)
     }
 
     // ── 内置离线识别（FunASR / Vosk 端侧引擎）──
 
     /**
-     * FunASR 离线识别开关：模型未就绪先下载；收音中再点一次即「结束并上屏」。
+     * FunASR 离线识别开关：模型未就绪先下载；收音中再点一次即取消（丢弃本次结果）。
      *
-     * FunASR 不做端点检测（没有「说完自动结束」），所以交互是「点一次开始、再点一次结束」，
-     * 与 [FunAsrSpeechEngine] 的 [FunAsrSpeechEngine.finish] 语义一致。下载与就绪判定复用
-     * [FunAsrModelStore]（本 issue 只恢复接线，不改其下载 / 校验逻辑）。
+     * FunASR 不做端点检测（没有「说完自动结束」）：点一次开始收音，再点一次按 [VoiceTapPolicy]
+     * 取消并丢弃结果（与系统引擎一致）；上屏走「按住说话松手」或空格上屏最近的中间结果。
+     * 下载与就绪判定复用 [FunAsrModelStore]（本 issue 只恢复接线，不改其下载 / 校验逻辑）。
      */
     private fun toggleFunAsrVoice() {
         val engine = funasrVoice ?: return
@@ -1877,8 +1895,11 @@ class IspeechImeService : InputMethodService() {
             requestMicPermission()
             return
         }
-        if (engine.isListening) {
-            engine.finish()
+        if (VoiceTapPolicy.onTap(engine.isListening) == VoiceTapAction.CANCEL) {
+            engine.cancel()
+            cancelVoice()
+            statusText = getString(R.string.voice_cancel)
+            renderCandidateView()
             return
         }
         if (panel != Panel.NONE) closePanel()
@@ -1901,16 +1922,18 @@ class IspeechImeService : InputMethodService() {
                 if (codeOverride == "语音") codeOverride = null
                 statusText = message
                 candidates = emptyList()
+                refreshVoiceKeyVisual()
                 renderCandidateView()
             },
         )
+        refreshVoiceKeyVisual()
     }
 
     /**
-     * Vosk 离线识别开关：模型未就绪先下载；收音中再点一次即「结束并上屏」。
+     * Vosk 离线识别开关：模型未就绪先下载；收音中再点一次即取消（丢弃本次结果）。
      *
-     * Vosk 不做端点检测（没有「说完自动结束」），所以交互是「点一次开始、再点一次结束」，
-     * 与 [VoskSpeechEngine] 的 [VoskSpeechEngine.finish] 语义一致。
+     * Vosk 不做端点检测（没有「说完自动结束」）：点一次开始、再点一次按 [VoiceTapPolicy]
+     * 取消，与系统引擎 / FunASR 一致；上屏同样走松手或空格上屏中间结果。
      */
     private fun toggleVoskVoice() {
         val engine = voskVoice ?: return
@@ -1922,8 +1945,11 @@ class IspeechImeService : InputMethodService() {
             showMicPermissionPrompt()
             return
         }
-        if (engine.isListening) {
-            engine.finish()
+        if (VoiceTapPolicy.onTap(engine.isListening) == VoiceTapAction.CANCEL) {
+            engine.cancel()
+            cancelVoice()
+            statusText = getString(R.string.voice_cancel)
+            renderCandidateView()
             return
         }
         if (panel != Panel.NONE) closePanel()
@@ -1946,9 +1972,11 @@ class IspeechImeService : InputMethodService() {
                 if (codeOverride == "语音") codeOverride = null
                 statusText = message
                 candidates = emptyList()
+                refreshVoiceKeyVisual()
                 renderCandidateView()
             },
         )
+        refreshVoiceKeyVisual()
     }
 
     /** 首次使用 FunASR 离线识别时下载模型（约 74MB）：进度显示在候选条，完成后提示再点一次麦克风。 */
@@ -1994,6 +2022,27 @@ class IspeechImeService : InputMethodService() {
         if (codeOverride == "语音") codeOverride = null
         candidates = emptyList()
         statusText = null
+        refreshVoiceKeyVisual()
+    }
+
+    /**
+     * 语音键录制态：只有引擎真的在收音才点亮。
+     *
+     * 未授权 / 无可用识别器 / 模型未就绪都会在「开始」之前返回，[voiceActive] 保持 false，
+     * 键面停在未录制态；上屏 / 取消 / 出错后同样的判定把它复位。
+     */
+    private fun refreshVoiceKeyVisual() {
+        val listening = when (asr.engine) {
+            AsrEngine.FUNASR -> funasrVoice?.isListening == true
+            AsrEngine.VOSK -> voskVoice?.isListening == true
+            else -> voiceController?.isListening == true
+        }
+        val state = VoiceKeyVisual.state(
+            started = voiceActive,
+            listening = listening,
+            failed = false,
+        )
+        softKeyboard?.setVoiceRecording(state == VoiceKeyState.RECORDING)
     }
 
     /**
@@ -2428,6 +2477,7 @@ class IspeechImeService : InputMethodService() {
         voiceActive = false
         if (codeOverride == "语音") codeOverride = null
         punctor.reset()
+        refreshVoiceKeyVisual()
         updatePanelVisibility()
         renderCandidateView()
     }
@@ -2470,6 +2520,7 @@ class IspeechImeService : InputMethodService() {
                 "fuzzyPinyin" -> SettingsStore.setFuzzyPinyin(this@IspeechImeService, value)
                 "traditionalOutput" -> SettingsStore.setTraditionalOutput(this@IspeechImeService, value)
                 "vibrate" -> SettingsStore.setVibrate(this@IspeechImeService, value)
+                "voiceAutoCorrect" -> SettingsStore.setVoiceAutoCorrect(this@IspeechImeService, value)
             }
             if (key == "pinyinMixed" || key == "fuzzyPinyin") {
                 AppContainer.invalidateEngine()
