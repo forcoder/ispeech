@@ -82,6 +82,32 @@ internal fun isSelfCausedSelectionChange(
 }
 
 /**
+ * 宿主 selection 回调是否应判为「用户移动光标」并中断词组学习（AC-3.4 后半）。
+ *
+ * 判据按代价从低到高，任一成立即属自因、不得中断：
+ *
+ * 1. [composing]：带组合区的回调是本服务 `setComposingText` 造成的；
+ * 2. [withinSelfWriteGrace]：上屏写盘后的短宽限窗内，光标前移是上屏本身的结果；
+ * 3. [cursorFollowsLastCommit]：无选区且光标前文本正是最近一次自写上屏的原文。
+ *    这一条不依赖时间窗——真机上宿主回调常迟于宽限窗、且组合区（如 `klge`）折成
+ *    一个汉字会让光标后退，只比位置会把每次正常上屏都判成「用户移动光标」；
+ * 4. 位置与已知基线一致（[isSelfCausedSelectionChange]）。
+ *
+ * 四条都不成立才算他因。判据抽成纯函数是为了 JVM 直接覆盖回调时序形态（VOCA-883）。
+ */
+internal fun shouldInterruptOnSelection(
+    composing: Boolean,
+    withinSelfWriteGrace: Boolean,
+    newSelStart: Int,
+    lastKnownCursor: Int,
+    tolerance: Int,
+    cursorFollowsLastCommit: Boolean,
+): Boolean {
+    if (composing || withinSelfWriteGrace || cursorFollowsLastCommit) return false
+    return !isSelfCausedSelectionChange(newSelStart, lastKnownCursor, tolerance)
+}
+
+/**
  * 五笔双字词组自学习的状态机（ADR-0001 §1）：纯 Kotlin、零 Android 依赖、可 JVM 单测。
  *
  * tracker 只认一种输入——「刚刚上屏了一段文本」，并自带「上一跳」记忆：
