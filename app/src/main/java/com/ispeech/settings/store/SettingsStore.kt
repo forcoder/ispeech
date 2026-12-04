@@ -65,6 +65,7 @@ object SettingsStore {
     private val KEY_ASR_LANGUAGE = stringPreferencesKey("asr_language")
     private val KEY_ASR_PARTIAL = booleanPreferencesKey("asr_partial_results")
     private val KEY_ASR_PREFER_OFFLINE = booleanPreferencesKey("asr_prefer_offline")
+    private val KEY_ASR_VOICE_AUTOCORRECT = booleanPreferencesKey("asr_voice_autocorrect")
     private val KEY_VOICE_SPACE_LONG_PRESS_MS = intPreferencesKey("voice_space_long_press_ms")
 
     // —— 麦克风授权 ——
@@ -210,6 +211,7 @@ object SettingsStore {
                 language = AsrLanguage.parse(prefs[KEY_ASR_LANGUAGE]),
                 partialResults = prefs[KEY_ASR_PARTIAL] ?: true,
                 preferOffline = prefs[KEY_ASR_PREFER_OFFLINE] ?: false,
+                voiceAutoCorrect = prefs[KEY_ASR_VOICE_AUTOCORRECT] ?: true,
             )
         }
 
@@ -225,7 +227,12 @@ object SettingsStore {
         it[KEY_ASR_LANGUAGE] = settings.language.tag
         it[KEY_ASR_PARTIAL] = settings.partialResults
         it[KEY_ASR_PREFER_OFFLINE] = settings.preferOffline
+        it[KEY_ASR_VOICE_AUTOCORRECT] = settings.voiceAutoCorrect
     }
+
+    /** 语音端侧纠错开关（键盘内设置面板用；不重建识别引擎）。 */
+    suspend fun setVoiceAutoCorrect(context: Context, enabled: Boolean) =
+        context.editSettings { it[KEY_ASR_VOICE_AUTOCORRECT] = enabled }
 
     /** 空格长按语音触发时长（毫秒），默认 500ms。 */
     fun voiceSpaceLongPressMsFlow(context: Context): Flow<Int> =

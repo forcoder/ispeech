@@ -1,0 +1,7 @@
+<!--
+  语音键录制态的图标着色：键面已切到主色高亮底，图标统一反白。
+  与 [key_icon_tint] / [key_icon_tint_accent] 分工一致，只用于「正在收音」这一态。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#FFFFFF" />
+</selector>

@@ -20,4 +20,8 @@
 
     <!-- 图标背景 -->
     <color name="ic_launcher_background">#5B6CFF</color>
+
+    <!-- 语音键录制态：键面高亮底色（图标反白见 res/color/key_icon_tint_recording.xml） -->
+    <color name="voice_key_recording_bg">#4C7DF0</color>
+    <color name="voice_key_recording_bg_pressed">#3A66D0</color>
 </resources>
