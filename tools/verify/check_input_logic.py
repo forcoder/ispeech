@@ -571,9 +571,12 @@ class PunctuationConverter:
 
 _REQUIRED_PUNCT_KEYS = [
     ",", ".", "?", "!", ":", ";", "(", ")", "<", ">", "[", "]",
-    "\\", "/", "@", "#", "$", "%", "^", "&", "*", "-", "_", "=",
+    "\\", "/", "#", "$", "%", "^", "&", "*", "-", "_", "=",
     "+", "|", "~", '"', "'",
 ]
+
+# VOCA-873：'@' 必须留在中文标点映射之外，否则微信/钉钉的 @选人框不弹。
+_FORBIDDEN_PUNCT_KEYS = ["@"]
 
 
 def check_punctuation() -> None:
@@ -588,6 +591,12 @@ def check_punctuation() -> None:
     else:
         report("PASS", f"chineseMap 共 {len(cmap)} 项，要求的 {len(_REQUIRED_PUNCT_KEYS)} 个键全部存在")
 
+    leaked = [k for k in _FORBIDDEN_PUNCT_KEYS if k in cmap]
+    if leaked:
+        report("FAIL", f"chineseMap 不应包含键：{leaked}（VOCA-873：中文标点开启时 '@' 仍须上屏 U+0040）")
+    else:
+        report("PASS", "chineseMap 未包含 '@'，中文标点开启时 '@' 仍上屏 U+0040")
+
     conv = PunctuationConverter(cmap)
 
     cases = []
@@ -600,6 +609,13 @@ def check_punctuation() -> None:
     cases.append(("连续两次 convert('\"') → 左右引号", [q1, q2], ["“", "”"]))
     cases.append(('convert(",", chinese=False, full=False)', conv.convert(",", False, False), ","))
     cases.append(('convert(" ", chinese=False, full=True)', conv.convert(" ", False, True), "\u3000"))
+
+    conv.reset()
+    cases.append(('convert("@", chinese=True, full=False) → 半角保留 (VOCA-873)', conv.convert("@", True, False), "@"))
+    conv.reset()
+    cases.append(('convert("@", chinese=False, full=False) → 半角保留', conv.convert("@", False, False), "@"))
+    conv.reset()
+    cases.append(('convert("@", chinese=True, full=True) → 显式全角', conv.convert("@", True, True), "\uff20"))
 
     for desc, actual, expected in cases:
         report("PASS" if actual == expected else "FAIL", f"标点转换 {desc}：得到 {actual!r}（期望 {expected!r}）")

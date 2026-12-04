@@ -12,6 +12,9 @@ object Punctuation {
      *
      * 引号在这里给出「首次出现」的形态（`“` / `‘`），实际成对切换由
      * [PunctuationConverter] 按状态决定。
+     *
+     * `@` 有意不在表内：微信、钉钉的选人框只识别半角 `@`（U+0040），
+     * 需要全角 `＠` 时由「全角」开关显式转换（VOCA-873）。
      */
     val chineseMap: Map<Char, String> = mapOf(
         ',' to "，",
@@ -30,7 +33,6 @@ object Punctuation {
         '}' to "｝",
         '\\' to "、",
         '/' to "／",
-        '@' to "＠",
         '#' to "＃",
         '$' to "￥",
         '%' to "％",
