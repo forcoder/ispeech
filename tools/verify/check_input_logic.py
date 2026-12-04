@@ -571,12 +571,13 @@ class PunctuationConverter:
 
 _REQUIRED_PUNCT_KEYS = [
     ",", ".", "?", "!", ":", ";", "(", ")", "<", ">", "[", "]",
-    "\\", "/", "#", "$", "%", "^", "&", "*", "-", "_", "=",
+    "\\", "/", "^", "-", "_", "=",
     "+", "|", "~", '"', "'",
 ]
 
-# VOCA-873：'@' 必须留在中文标点映射之外，否则微信/钉钉的 @选人框不弹。
-_FORBIDDEN_PUNCT_KEYS = ["@"]
+# VOCA-873：这几个必须留在中文标点映射之外，否则微信/钉钉的 @选人框不弹，
+# 话题/金额/百分比/与号/乘号也变成不可用的全角记号。
+_FORBIDDEN_PUNCT_KEYS = ["@", "#", "$", "%", "&", "*"]
 
 
 def check_punctuation() -> None:
@@ -593,9 +594,9 @@ def check_punctuation() -> None:
 
     leaked = [k for k in _FORBIDDEN_PUNCT_KEYS if k in cmap]
     if leaked:
-        report("FAIL", f"chineseMap 不应包含键：{leaked}（VOCA-873：中文标点开启时 '@' 仍须上屏 U+0040）")
+        report("FAIL", f"chineseMap 不应包含键：{leaked}（VOCA-873：中文标点开启时这些记号仍须上屏半角）")
     else:
-        report("PASS", "chineseMap 未包含 '@'，中文标点开启时 '@' 仍上屏 U+0040")
+        report("PASS", f"chineseMap 未包含 {_FORBIDDEN_PUNCT_KEYS}，中文标点开启时仍上屏半角")
 
     conv = PunctuationConverter(cmap)
 
@@ -616,6 +617,23 @@ def check_punctuation() -> None:
     cases.append(('convert("@", chinese=False, full=False) → 半角保留', conv.convert("@", False, False), "@"))
     conv.reset()
     cases.append(('convert("@", chinese=True, full=True) → 显式全角', conv.convert("@", True, True), "\uff20"))
+
+    # VOCA-873 追加：'#' '$' '%' '&' '*' 与 '@' 同源，中文标点开启时保留半角，
+    # 全角形态只在「全角」开关下出现。
+    for sym in _FORBIDDEN_PUNCT_KEYS:
+        conv.reset()
+        cases.append((f'convert("{sym}", chinese=True, full=False) → 半角保留 (VOCA-873)',
+                      conv.convert(sym, True, False), sym))
+        conv.reset()
+        cases.append((f'convert("{sym}", chinese=False, full=False) → 半角保留',
+                      conv.convert(sym, False, False), sym))
+        conv.reset()
+        cases.append((f'convert("{sym}", chinese=True, full=True) → 显式全角',
+                      conv.convert(sym, True, True), chr(ord(sym) + 0xFEE0)))
+
+    conv.reset()
+    cases.append(('convert("#100 %&*", chinese=True, full=False) → 逐字符半角保留',
+                  conv.convert("#100 %&*", True, False), "#100 %&*"))
 
     for desc, actual, expected in cases:
         report("PASS" if actual == expected else "FAIL", f"标点转换 {desc}：得到 {actual!r}（期望 {expected!r}）")
