@@ -1,0 +1,11 @@
+--------- beginning of main
+12-05 07:51:27.830  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=1
+12-05 07:51:29.779  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=2 prev=1
+12-05 07:51:31.630  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=3
+12-05 07:51:33.597  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=4 prev=1
+12-05 07:51:35.536  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=5
+12-05 07:51:37.479  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=6 prev=1
+12-05 07:51:39.363  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=7
+12-05 07:51:41.346  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=8 prev=1
+12-05 07:51:43.229  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=9
+12-05 07:51:45.213  7044  7044 D IspeechIme: phrase_learn skipped reason=interrupt pos=10 prev=1
