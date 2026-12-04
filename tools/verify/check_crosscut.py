@@ -2137,9 +2137,13 @@ def check_phrase_learning() -> None:
         "服务侧三个 tracker 调用点（onCommit / onInterrupt / reset）齐全",
         f"{rel(SERVICE)} 词组学习接线不全",
     )
+    # VOCA-883：自因判定从 service 内联迁到 PhraseLearningTracker 的纯函数
+    # （`shouldInterruptOnSelection`，多一条与时间无关的内容判据）。断言核对「service 仍覆写
+    # onUpdateSelection 且把判定委派给该纯函数」——查实现位置会锁死重构，查契约才抓得住
+    # AC-3.4 被整体删掉。
     check(
         "override fun onUpdateSelection(" in service
-        and "isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)" in service,
+        and "shouldInterruptOnSelection(" in service,
         "AC-3.4 光标分支：新增 onUpdateSelection 并走自因过滤",
         f"{rel(SERVICE)} 缺少 onUpdateSelection 覆写或自因过滤",
     )
