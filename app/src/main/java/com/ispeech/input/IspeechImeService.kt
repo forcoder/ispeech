@@ -51,9 +51,9 @@ import com.ispeech.engine.PinyinEngine
 import com.ispeech.engine.QuickEntry
 import com.ispeech.engine.QuickLocator
 import com.ispeech.engine.WubiEngine
-import com.ispeech.engine.isSelfCausedSelectionChange
 import com.ispeech.engine.phraseLearnGate
 import com.ispeech.engine.phraseLearnGateLog
+import com.ispeech.engine.shouldInterruptOnSelection
 import com.ispeech.input.keyboard.KeyAction
 import com.ispeech.input.keyboard.KeyDef
 import com.ispeech.input.keyboard.KeyboardLayoutKind
@@ -1199,7 +1199,12 @@ class IspeechImeService : InputMethodService() {
         if (skipped.reason == PhraseSkipReason.UNDECIDABLE) {
             Log.w(TAG, "phrase_learn undecidable first=${skipped.first} second=${skipped.second} count=$count")
         } else {
-            Log.d(TAG, "phrase_learn skipped reason=${skipped.reason.name.lowercase()} count=$count")
+            // source 用于区分「真中断」（标点/单词候选/面板）与上屏链路异常（VOCA-883 复盘口径）
+            Log.d(
+                TAG,
+                "phrase_learn skipped reason=${skipped.reason.name.lowercase()} count=$count " +
+                    "source=${source.name.lowercase()} first=${skipped.first} second=${skipped.second}",
+            )
         }
     }
 
@@ -1236,7 +1241,7 @@ class IspeechImeService : InputMethodService() {
      *
      * 本服务每次 commit / setComposingText 都会触发一次回调，所以不能「收到回调就中断」，
      * 必须用 [lastKnownCursor] 区分自因与他因；判定本身抽在纯函数
-     * [isSelfCausedSelectionChange] 里，可 JVM 表驱动单测。
+     * [shouldInterruptOnSelection] 里，可 JVM 表驱动单测。
      */
     override fun onUpdateSelection(
         oldSelStart: Int,
@@ -1255,11 +1260,24 @@ class IspeechImeService : InputMethodService() {
         val composing = candidatesStart >= 0
         val withinSelfWrite =
             android.os.SystemClock.uptimeMillis() - selfWriteAt <= SELF_WRITE_GRACE_MILLIS
-        if (!composing && !withinSelfWrite &&
-            !isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)
+        // 真机回调常迟于宽限窗，且组合区（`klge`）折成一个汉字后光标相比基线是后退的，
+        // 只比时间/位置会把每次正常上屏都判成「用户移动光标」（VOCA-883）。再按内容认一次：
+        // 无选区且光标前文本正是最近一次自写上屏的原文，就是自己的上屏，与回调时间无关。
+        val cursorFollowsLastCommit = !composing && newSelStart == newSelEnd &&
+            lastCommit.isNotEmpty() && runCatching {
+                currentInputConnection?.getTextBeforeCursor(lastCommit.length, 0)?.toString() == lastCommit
+            }.getOrDefault(false)
+        if (shouldInterruptOnSelection(
+                composing = composing,
+                withinSelfWriteGrace = withinSelfWrite,
+                newSelStart = newSelStart,
+                lastKnownCursor = lastKnownCursor,
+                tolerance = selectionTolerance,
+                cursorFollowsLastCommit = cursorFollowsLastCommit,
+            )
         ) {
             phraseTracker.onInterrupt()
-            Log.d(TAG, "phrase_learn skipped reason=interrupt")
+            Log.d(TAG, "phrase_learn skipped reason=interrupt pos=$newSelStart prev=$lastKnownCursor")
         }
         lastKnownCursor = newSelStart
     }
