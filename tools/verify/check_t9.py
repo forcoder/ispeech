@@ -65,8 +65,8 @@ EXPECTED_KEY_ACTIONS = [
 
 EXPECTED_LAYOUT_KINDS = ["LETTER", "NUMBER", "SYMBOL", "EMOJI", "T9"]
 
-# 工具栏最终键序（8 键：中英切换已改由字母页 Shift 键承担，新增语音键 🎤）
-EXPECTED_TOOLBAR_LABELS = ["⌨", "符", "☺", "短语", "剪贴", "AI", "🎤", "⚙"]
+# 工具栏最终键序（8 键：中英切换已改由字母页 Shift 键承担，新增语音键「语音」）
+EXPECTED_TOOLBAR_LABELS = ["⌨", "符", "☺", "短语", "剪贴", "AI", "语音", "⚙"]
 
 
 def report(level: str, message: str) -> None:

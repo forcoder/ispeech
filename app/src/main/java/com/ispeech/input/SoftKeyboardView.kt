@@ -108,6 +108,12 @@ class SoftKeyboardView @JvmOverloads constructor(
 
     private var shiftKey: ImageView? = null
 
+    /** 工具栏语音键的图标 View：录制态由 [setVoiceRecording] 直接改这一个小 View。 */
+    private var voiceKeyView: ImageView? = null
+
+    /** 语音键是否处于录制态（重建键盘后按它恢复键面）。 */
+    private var voiceRecording: Boolean = false
+
     private var previewPopup: PopupWindow? = null
     private var altPopup: PopupWindow? = null
 
@@ -228,6 +234,17 @@ class SoftKeyboardView @JvmOverloads constructor(
         rebuild()
     }
 
+    /**
+     * 语音键录制态：真正开始收音后键面切到高亮底 + 反白图标，直到上屏 / 取消 / 出错复位。
+     *
+     * 状态由服务侧按引擎实时状态判定（[VoiceKeyVisual]），视图只负责渲染。
+     */
+    fun setVoiceRecording(recording: Boolean) {
+        if (voiceRecording == recording) return
+        voiceRecording = recording
+        voiceKeyView?.let { applyVoiceKeyVisual(it) }
+    }
+
     /** 重置大写状态（英文上屏后由服务调用） */
     fun resetShift() {
         if (!shiftOn && !capsLock) return
@@ -254,6 +271,7 @@ class SoftKeyboardView @JvmOverloads constructor(
         stopRepeatDelete()
         removeAllViews()
         shiftKey = null
+        voiceKeyView = null
 
         addView(buildToolbar())
 
@@ -366,9 +384,10 @@ class SoftKeyboardView @JvmOverloads constructor(
         ),
         KeyDef.fn(
             KeyAction.VOICE,
-            "🎤",
+            "语音",
             weight = 1.1f,
             style = KeyStyle.ACCENT,
+            iconRes = R.drawable.ic_voice,
         ),
         KeyDef.fn(
             KeyAction.SETTINGS,
@@ -515,7 +534,7 @@ class SoftKeyboardView @JvmOverloads constructor(
 
         // 键面矢量图标：Shift 键用三态箭头（ic_shift / ic_shift_active / ic_shift_lock），
         // 其余带 [KeyDef.iconRes] 的键（工具栏、符号页光标键）用各自图标。改用矢量而不画字形
-        // 的原因同 Shift：不同 ROM 把 ⌨ ☺ 🎤 ⚙ ⬅ ➡ 这些字形画得粗细不一，当文字渲染容易显得粗糙。
+        // 的原因同 Shift：不同 ROM 把 ⌨ ☺ ⚙ ⬅ ➡ 这些字形画得粗细不一，当文字渲染容易显得粗糙。
         // 图标按几何复刻搜狗 Android 版的 `ime_function_*.png`（见 docs/icon-replication.md §8）。
         //
         // 「中/英」键不走此分支：它是文字键（搜狗侧同样是文字），由下面的 TextView 分色渲染。
@@ -545,6 +564,10 @@ class SoftKeyboardView @JvmOverloads constructor(
                             R.color.key_icon_tint
                         },
                     )
+                }
+                if (effectiveKey.action == KeyAction.VOICE) {
+                    voiceKeyView = this
+                    applyVoiceKeyVisual(this)
                 }
                 if (fillWidth) elevation = dp(1)
                 // 图标键的宽度来自 drawable 固有尺寸（24dp），必须补上最小可点面积，
@@ -952,6 +975,20 @@ class SoftKeyboardView @JvmOverloads constructor(
         else -> textColor
     }
 
+    /** 语音键两态渲染：未录制 = 工具栏 ACCENT 白底 + 主题色图标；录制 = 主色高亮底 + 反白图标。 */
+    private fun applyVoiceKeyVisual(view: ImageView) {
+        if (voiceRecording) {
+            view.background = keySelector(
+                context.getColor(R.color.voice_key_recording_bg),
+                context.getColor(R.color.voice_key_recording_bg_pressed),
+            )
+            view.imageTintList = context.getColorStateList(R.color.key_icon_tint_recording)
+        } else {
+            view.background = backgroundFor(KeyStyle.ACCENT, true)
+            view.imageTintList = context.getColorStateList(R.color.key_icon_tint_accent)
+        }
+    }
+
     /**
      * 按键背景。
      *
@@ -1035,7 +1072,7 @@ class SoftKeyboardView @JvmOverloads constructor(
         const val MAX_KEY_HEIGHT_DP = 72
         const val TOOLBAR_HEIGHT_DP = 34
 
-        /** 工具栏字号：8 键 + 40dp 最小宽度下，「⌨」「短语」「🎤」都放得下。 */
+        /** 工具栏字号：8 键 + 40dp 最小宽度下，「⌨」「短语」「语音」都放得下。 */
         const val TOOLBAR_TEXT_SIZE = 12f
 
         /**

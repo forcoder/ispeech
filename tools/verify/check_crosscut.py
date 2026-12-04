@@ -880,9 +880,9 @@ def check_voice_chain() -> None:
         f"{rel(KEYDEF)} 的 KeyAction 未声明 VOICE",
     )
     check(
-        "KeyAction.VOICE" in view and '"🎤"' in view,
-        "SoftKeyboardView 工具栏含 KeyAction.VOICE（「🎤」）",
-        f"{rel(VIEW)} 工具栏未出现 KeyAction.VOICE「🎤」",
+        "KeyAction.VOICE" in view and "R.drawable.ic_voice" in view and '"🎤"' not in view,
+        "SoftKeyboardView 工具栏含 KeyAction.VOICE（声浪图标 R.drawable.ic_voice）",
+        f"{rel(VIEW)} 工具栏未把 KeyAction.VOICE 接到 R.drawable.ic_voice（或仍残留 🎤 文本）",
     )
     check(
         "KeyAction.VOICE -> toggleVoiceInput()" in service,

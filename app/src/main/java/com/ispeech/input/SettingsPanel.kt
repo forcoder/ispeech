@@ -226,6 +226,8 @@ class SettingsPanel @JvmOverloads constructor(
         ToggleSpec("fuzzyPinyin", R.string.panel_toggle_fuzzy_pinyin, keyboard.fuzzyPinyin),
         ToggleSpec("traditionalOutput", R.string.panel_toggle_traditional, keyboard.traditionalOutput),
         ToggleSpec("vibrate", R.string.panel_toggle_vibrate, keyboard.vibrate),
+        // 语音端侧同音纠错：属于 ASR 设置，和上面的键盘开关并列一行
+        ToggleSpec("voiceAutoCorrect", R.string.asr_autocorrect_label, asr.voiceAutoCorrect),
     )
 
     private fun buildToggleRow(spec: ToggleSpec): View {

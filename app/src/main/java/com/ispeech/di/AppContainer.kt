@@ -11,6 +11,7 @@ import com.ispeech.engine.CompositeEngine
 import com.ispeech.engine.CellDictEngine
 import com.ispeech.engine.LookupEngine
 import com.ispeech.engine.LookupKind
+import com.ispeech.engine.PinyinDict
 import com.ispeech.engine.PinyinDictLoader
 import com.ispeech.engine.PinyinEngine
 import com.ispeech.engine.PinyinSettings
@@ -50,6 +51,10 @@ object AppContainer {
 
     @Volatile
     private var compositeEngineCache: CompositeEngine? = null
+
+    /** 拼音码表缓存：T9 引擎 / 拼音查询引擎 / 语音纠错共用同一份，避免重复读 assets。 */
+    @Volatile
+    private var pinyinDictCache: PinyinDict? = null
 
     /** 九宫格（T9）专用拼音引擎缓存，见 [pinyinEngine] */
     @Volatile
@@ -134,6 +139,23 @@ object AppContainer {
      * 不该跟着「拼音混输」开关走（关了混输，九宫格仍然应该是拼音）。
      * 首个九宫格查询时调用（调用点在后台线程），约 1 MB 词表 + 索引只建一次。
      */
+    /**
+     * 拼音码表（assets/pinyin86.dict），全局懒加载缓存。
+     *
+     * 码表是静态资源，[invalidateEngine] 不清它：设置变化只需重建索引，不必重读 1 MB 文本。
+     */
+    fun pinyinDict(context: Context): PinyinDict {
+        val cached = pinyinDictCache
+        if (cached != null) return cached
+        synchronized(this) {
+            val existing = pinyinDictCache
+            if (existing != null) return existing
+            val created = PinyinDictLoader.load(context.applicationContext)
+            pinyinDictCache = created
+            return created
+        }
+    }
+
     fun pinyinEngine(context: Context): PinyinEngine {
         val cached = pinyinEngineCache
         if (cached != null) return cached
@@ -142,7 +164,7 @@ object AppContainer {
             if (existing != null) return existing
             val appCtx = context.applicationContext
             val created = PinyinEngine(
-                PinyinDictLoader.load(appCtx),
+                pinyinDict(appCtx),
                 PinyinSettings(
                     fuzzy = SettingsStore.keyboardSettings(appCtx).fuzzyPinyin,
                     kind = LookupKind.PINYIN,
@@ -177,7 +199,7 @@ object AppContainer {
             engines.add(UserDictEngine(userDict(appCtx), UserDictMode.PINYIN))
             val cells = cellDict(appCtx).entries(enabledOnly = true)
             if (cells.isNotEmpty()) engines.add(CellDictEngine(cells, UserDictMode.PINYIN))
-            val dict = PinyinDictLoader.load(appCtx)
+            val dict = pinyinDict(appCtx)
             if (!dict.isEmpty) {
                 engines.add(
                     PinyinEngine(

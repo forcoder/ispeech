@@ -75,6 +75,8 @@ data class AsrSettings(
     val partialResults: Boolean = true,
     /** 优先离线识别（设备支持时不出网）。 */
     val preferOffline: Boolean = false,
+    /** 语音最终结果上屏前做端侧同音纠错（完全离线，默认开）。 */
+    val voiceAutoCorrect: Boolean = true,
 ) {
     companion object {
         /**

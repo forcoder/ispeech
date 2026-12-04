@@ -66,6 +66,9 @@ class AsrSettingsViewModel(application: Application) : AndroidViewModel(applicat
     fun updatePreferOffline(enabled: Boolean) =
         _uiState.update { it.copy(draft = it.draft.copy(preferOffline = enabled)) }
 
+    fun updateVoiceAutoCorrect(enabled: Boolean) =
+        _uiState.update { it.copy(draft = it.draft.copy(voiceAutoCorrect = enabled)) }
+
     /** 保存草稿到 DataStore。 */
     fun save() {
         val draft = _uiState.value.draft
