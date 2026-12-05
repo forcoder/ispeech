@@ -73,3 +73,43 @@ shasum -a 256 voca885vc11.apk   # 须为 c474493cc944043e5a66d013e67a9df6fbc5fed
 ```
 
 本机实测：三片拼接后与源包 `cmp` 逐字节一致（BYTE-IDENTICAL），sha256 同为 `c474493c…`。
+
+---
+
+## 第 0 步复测（2026-12-05T20:17Z，MStudio 平面）
+
+起因：20:15Z 本单从 `测试工程师(MBP)` 改派到 MStudio 侧测试工程师，理由写的是「真机链路与 adb 已在 MStudio 这一侧」。本段只复核该前提，不改 6 项判据。
+
+```
+$ hostname                                   → MStudio
+$ adb kill-server && adb start-server && adb devices -l
+List of devices attached
+192.168.111.204:5555   offline transport_id:1        ← 重启后仍在，仍 offline
+
+$ adb connect 192.168.111.204:5555           → already connected to 192.168.111.204:5555（未转 device）
+$ adb -s 192.168.111.204:5555 get-state      → error: device offline
+$ adb devices | grep -c 'device$'            → 0
+$ adb mdns services                          → 空
+$ ioreg -p IOUSB -l -w 0 | grep -ciE 'HUAWEI|ALN-AL00|FMR0224913042917|MRR-W29|UDTGK22212000004'  → 0
+$ system_profiler SPUSBDataType | grep -iE 'HUAWEI|MRR|ALN'                                        → 空
+$ adb -s UDTGK22212000004 shell getprop ro.serialno   → adb: device 'UDTGK22212000004' not found
+```
+
+网络侧补充（说明 `192.168.111.204:5555` 为何始终 `offline`）：`ping` 2/2 通、`nc -z 5555` 端口通，
+但按 adb 协议发 `host::` 请求 5 s 内**无任何回包**（`TimeoutError`）⇒ 端口是活的、对端不是 adb 服务端，
+与 11-28 的「假端点」判定一致，不计入回线证据。
+
+**判读**
+
+| 项 | 结论 |
+|---|---|
+| 设备门 | **不成立**：目标机 `UDTGK22212000004`（MRR-W29）在 MStudio 平面无 USB 枚举、无 mDNS 广播、无 device 态端点 |
+| 包 | **完好**：139,233,374 B、sha256 `c474493c…2a9b65`、dex `PersistedLearning` 17 处，与 15:4xZ 一致 |
+| 第 2/3 步 | **未执行、无读数**，不判 pass/fail，也不拿 `emulator-*` 或 LAN 假端点顶替 |
+
+**跨平面事实（据 MBP 侧 15:00Z–17:18Z 记录，非本平面实测，本文件不代其背书）**：
+vc11 曾装在 MRR-W29 上；① 3 轮 commit 3 / interrupt 0、② PASS、⑤ AC-3.8 PASS；
+③④ 与 ① 剩余 7 轮未完成；01:15:29Z 出现 `PACKAGE_REMOVED com.ispeech.ime`，机上现存默认输入法为百度。
+
+**搭桥物已就位**：本单 15:09Z 已上传 `voca885vc11.part-aa/ab/ac` 三片（61.3 MB 总量），
+可见设备的平面可直接 `cat` 拼接并核对 `c474493c…`，**不需要跨机读 `~/ispeech-artifacts`**。
