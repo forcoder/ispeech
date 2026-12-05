@@ -432,7 +432,7 @@ jobs:
 
 - **PR：[#45](https://github.com/forcoder/ispeech/pull/45)**，base `main`、head `agent/voca-476-r4`，
   `state=open` / `changed_files=1`（仅本文件）。由督导员于 2026-11-24 16:30Z 代建。
-  **2026-12-05 追加 §11.4 真机记录后 head 前进到提交 `be2b0f1`**（仍 base `main`，仍 open）。
+  **2026-12-05 追加 §11.4 真机记录后 head 前进到提交 `85fc3df`**（仍 base `main`，仍 open）。
 - **合并窗口只取 `agent/voca-476-r4`**。`origin/agent/voca-476`（`7c58832`）作废：它新增的是
   `## 10. 实测验证记录`，与本文件 §10（Vosk 源）编号冲突；两分支同时合入 `git merge-tree` rc=1。
 - **合入 `main` 属生产写入**，按项目规则 §二/§五 由人类在统一合并窗口执行，本单不自行合并。
