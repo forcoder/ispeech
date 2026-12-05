@@ -2139,7 +2139,12 @@ def check_phrase_learning() -> None:
     )
     check(
         "override fun onUpdateSelection(" in service
-        and "isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)" in service,
+        # VOCA-883 把「300ms + 光标位置」升级为「内容比对」判据，函数名随之改为
+        # shouldInterruptOnSelection；断言只认「覆写了 onUpdateSelection 且走自因过滤」这一实质。
+        and (
+            "isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)" in service
+            or "shouldInterruptOnSelection(" in service
+        ),
         "AC-3.4 光标分支：新增 onUpdateSelection 并走自因过滤",
         f"{rel(SERVICE)} 缺少 onUpdateSelection 覆写或自因过滤",
     )
