@@ -1,0 +1,38 @@
+{
+  "rows": [
+    {
+      "i": 1,
+      "pair": "klge+pwtq",
+      "expect": "klpw",
+      "panel_open": 1913,
+      "panel_closed": 1020,
+      "commits_expected": [],
+      "commits_any": [],
+      "dict_before": "# 用户词频 / 自造词（自动生成，可在设置页管理）\n",
+      "dict_after": "# 用户词频 / 自造词（自动生成，可在设置页管理）\nklge\t喂\t1\twb\npwtq\t窗\t1\twb\n",
+      "dict_has": false,
+      "field": "喂窗"
+    },
+    {
+      "i": 2,
+      "pair": "klge+lfqv",
+      "expect": "kllf",
+      "panel_open": 1913,
+      "panel_closed": 1020,
+      "commits_expected": [],
+      "commits_any": [],
+      "dict_before": "# 用户词频 / 自造词（自动生成，可在设置页管理）\n",
+      "dict_after": "# 用户词频 / 自造词（自动生成，可在设置页管理）\nklge\t喂\t1\twb\nlfqv\t园\t1\twb\n",
+      "dict_has": false,
+      "field": "喂园"
+    }
+  ],
+  "exp_commits": 0,
+  "dict_new": 0,
+  "panel_proven": true,
+  "phrase_key": [
+    453,
+    1460
+  ],
+  "verdict": "pass"
+}

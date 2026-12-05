@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "i": 1,
+      "pair": "klge+uyhn",
+      "expect": "kluy",
+      "interrupt": 1,
+      "interrupt_count": 0,
+      "exp_commit": false,
+      "any_commits": [],
+      "new_dict_lines": [
+        "klge\t喂\t1\twb",
+        "uyhn\t门\t1\twb"
+      ],
+      "dict_has": false,
+      "field": "门喂"
+    },
+    {
+      "i": 2,
+      "pair": "klge+pwtq",
+      "expect": "klpw",
+      "interrupt": 1,
+      "interrupt_count": 0,
+      "exp_commit": false,
+      "any_commits": [],
+      "new_dict_lines": [
+        "klge\t喂\t1\twb",
+        "pwtq\t窗\t1\twb"
+      ],
+      "dict_has": false,
+      "field": "窗喂"
+    },
+    {
+      "i": 3,
+      "pair": "klge+lgnh",
+      "expect": "kllg",
+      "interrupt": 1,
+      "interrupt_count": 0,
+      "exp_commit": false,
+      "any_commits": [],
+      "new_dict_lines": [
+        "klge\t喂\t1\twb",
+        "lgnh\t车\t1\twb"
+      ],
+      "dict_has": false,
+      "field": "车喂"
+    },
+    {
+      "i": 4,
+      "pair": "klge+temk",
+      "expect": "klte",
+      "interrupt": 1,
+      "interrupt_count": 0,
+      "exp_commit": false,
+      "any_commits": [],
+      "new_dict_lines": [
+        "klge\t喂\t1\twb",
+        "temk\t船\t1\twb"
+      ],
+      "dict_has": false,
+      "field": "船喂"
+    },
+    {
+      "i": 5,
+      "pair": "klge+stdj",
+      "expect": "klst",
+      "interrupt": 1,
+      "interrupt_count": 0,
+      "exp_commit": false,
+      "any_commits": [],
+      "new_dict_lines": [
+        "klge\t喂\t1\twb",
+        "stdj\t桥\t1\twb"
+      ],
+      "dict_has": false,
+      "field": "桥喂"
+    }
+  ],
+  "interrupt": 5,
+  "exp_commits": 0,
+  "dict_new": 0,
+  "total_new_lines": 10,
+  "verdict": "pass"
+}

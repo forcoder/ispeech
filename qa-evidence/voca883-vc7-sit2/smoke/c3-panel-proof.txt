@@ -1,0 +1,3 @@
+phrase_key=(453, 1460)
+ime_h_before=1020
+ime_h_after=1913

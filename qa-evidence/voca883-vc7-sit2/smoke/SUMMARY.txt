@@ -1,0 +1,5 @@
+AC1 r01..r10: expected-code phrase_learn commit 1/1 each => 10/10; reason=interrupt (unbanded) 0; dict row +1 each => 10/10; same pid 9656 across all 10; user_dict 1→22 lines
+AC2 r01..r05: reason=interrupt (unbanded) 5/5; expected-code commit 0/5; expected-code dict row 0/5 (only 2nd-char + reverse-phrase rows appear, i.e. previous hop was cleared)
+AC3 r01..r02: expected-code commit 0/2; expected-code dict row 0/2; panel open self-proven IME h 1020→1913→1020
+layer: SIT emulator (ro.kernel.qemu=1). Does NOT substitute a real device; real-device AC stays with VOCA-657.
+method: host = system "Create contact" name field; WUBI via DataStore input_method_mode=WUBI; each round resets to avoid cross-round pending pollution.

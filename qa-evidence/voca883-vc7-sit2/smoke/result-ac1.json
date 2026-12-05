@@ -1,0 +1,108 @@
+{
+  "rows": [
+    {
+      "i": 1,
+      "pair": "klge+qtal",
+      "expect": "klqt",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫"
+    },
+    {
+      "i": 2,
+      "pair": "klge+mmmm",
+      "expect": "klmm",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山"
+    },
+    {
+      "i": 3,
+      "pair": "klge+iiii",
+      "expect": "klii",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水"
+    },
+    {
+      "i": 4,
+      "pair": "klge+oooo",
+      "expect": "kloo",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水喂火"
+    },
+    {
+      "i": 5,
+      "pair": "klge+dgtg",
+      "expect": "kldg",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水喂火喂石"
+    },
+    {
+      "i": 6,
+      "pair": "klge+ffff",
+      "expect": "klff",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水喂火喂石喂土"
+    },
+    {
+      "i": 7,
+      "pair": "klge+ssss",
+      "expect": "klss",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水喂火喂石喂土喂木"
+    },
+    {
+      "i": 8,
+      "pair": "klge+qqqq",
+      "expect": "klqq",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水喂火喂石喂土喂木喂金"
+    },
+    {
+      "i": 9,
+      "pair": "klge+fghy",
+      "expect": "klfg",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水喂火喂石喂土喂木喂金喂雨"
+    },
+    {
+      "i": 10,
+      "pair": "klge+awxb",
+      "expect": "klaw",
+      "commit": true,
+      "interrupt": 0,
+      "interrupt_count": 0,
+      "dict_has": true,
+      "field": "喂猫喂山喂水喂火喂石喂土喂木喂金喂雨喂花"
+    }
+  ],
+  "commit": 10,
+  "interrupt": 0,
+  "dict_new": 10,
+  "verdict": "pass"
+}

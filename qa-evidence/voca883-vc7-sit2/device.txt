@@ -1,0 +1,13 @@
+serial              emulator-5570
+ro.serialno         EMULATOR37X2X12X0
+ro.product.model    sdk_gphone64_arm64
+ro.boot.qemu.avd_name voca883_sit
+ro.build.version.release 14
+ro.build.version.sdk     34
+ro.kernel.qemu      1
+layer               模拟器层（不顶替真机）
+host_utc            2026-12-05T04:50:12Z
+    versionCode=7 minSdk=26 targetSdk=34
+    versionName=1.5
+    lastUpdateTime=2026-12-05 12:30:32
+apk_sha256          1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b

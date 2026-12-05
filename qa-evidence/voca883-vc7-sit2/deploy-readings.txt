@@ -1,0 +1,82 @@
+host_utc  2026-12-05T04:26–04:50Z
+host      MStudio
+layer     SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
+serial    emulator-5570（本单专用实例，AVD voca883_sit，独立于他人实例）
+android   14 / sdk 34 / sdk_gphone64_arm64 / 1080x2340 @ 440dpi
+
+## 1) 交付物（来自质检 PASS 的 vc7 包，未重出包）
+$ shasum -a 256 ~/ispeech-artifacts/ispeech-sit-voca883-vc7-20261205-1131.apk
+1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b
+$ aapt2 dump badging <apk> | head -1
+package: name='com.ispeech.ime' versionCode='7' versionName='1.5'
+$ unzip -p <apk> 'classes*.dex' | strings | grep -c shouldInterruptOnSelection
+1
+
+## 2) 部署到 SIT（新建独立实例，避免与他人实例互相覆盖）
+$ avdmanager create avd -n voca883_sit -k 'system-images;android-34;google_apis;arm64-v8a' -d pixel_5
+$ emulator -avd voca883_sit -port 5570 -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+INFO | Boot completed in 27899 ms
+$ adb -s emulator-5570 install -r ispeech-sit-voca883-vc7-20261205-1131.apk
+Performing Streamed Install
+Success
+$ adb -s emulator-5570 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|lastUpdateTime='
+versionCode=7 minSdk=26 targetSdk=34
+versionName=1.5
+lastUpdateTime=2026-12-05 12:30:32
+$ adb -s emulator-5570 pull $(pm path com.ispeech.ime) base.apk && shasum -a 256 base.apk
+1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b   ← 与交付包逐字一致
+$ adb -s emulator-5570 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService
+com.ispeech.ime/com.ispeech.input.IspeechImeService（默认 IME）
+
+## 3) 版本显示门禁
+$ python3 tools/deploy/check_version_display.py -s emulator-5570
+PASS: 包管理器版本（emulator-5570）：versionName=1.5
+PASS: 主页展示版本 = 1.5（与包一致）
+PASS: 「关于智语」页展示版本 = 1.5（与包一致）
+SUMMARY: passed=3 failed=0 warned=0
+
+## 4) AC-3.4 复跑（vc7 交付包，emulator-5570）
+# 输入态 WUBI（DataStore input_method_mode=WUBI）+ 学习开关 true；
+# 宿主 = 系统「新建联系人」名字栏；每轮 logcat -c 后按用例取段。
+# 口径：只数不带 count= 的 reason=interrupt（带 count= 来自非单字上屏）。
+
+### AC-3.4① 同会话不清库连跑 10 组不同第二字（commit 10/10、interrupt 0、词库 +10）
+12-05 12:43:31.467  9656  9656 I IspeechIme: phrase_learn commit code=klqt text=喂猫
+12-05 12:44:33.611  9656  9656 I IspeechIme: phrase_learn commit code=klaw text=喂花
+# 10 轮同一 pid 9656；词库 klge 计数 1→10，新增 klqt/klmm/klii/kloo/kldg/klff/klss/klqq/klfg/klaw 各 1 行
+$ adb -s emulator-5570 shell cat /data/data/com.ispeech.ime/files/user_dict.txt | wc -l
+22
+
+### AC-3.4② 首字上屏后 MOVE_HOME 真移光标、等 0.9s（> SELF_WRITE_GRACE_MILLIS=300）再拼第二字
+12-05 ... D/IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=1      （5/5 轮）
+# 期望码 commit 0/5；词库新增的 2 行是「第二字单字 + 反向词组」（如 uykl 门喂），
+# 期望码 kluy/klpw/kllg/klte/klst 一律无新增 —— 即上一跳已被清掉、无从成词，符合 ② 的判据
+
+### AC-3.4③ 拼首字后切短语面板再切回（面板开合自证：IME 窗口 h 1020→1913→1020）
+# 短语键 (453,1460)；每轮独立 reset，避免上一轮 pending 与本轮首字拼成反向词组（工装污染）
+# 两轮：期望码 commit 0/2、期望码词库新增 0/2
+
+## 5) 真实 Chrome 巡检（chrome/patrol.json）
+$ node patrol.mjs   # channel=chrome headless，Google Chrome 158.0.8127.108
+/                        404   131B  HTML 非空
+/api/v1/health           404   131B  未实现
+/api/v1/platform/status  404   131B  未实现
+/api/auth/login          404   131B  未实现
+/api/sync/all            404   131B  未实现
+/api/ai/generate         405    30B  JSON "Method not allowed"（在线，GET 不允许）
+# 启动参数必须带 --disable-features=HttpsUpgrades,SafeBrowsing：默认配置下 Chrome 对本机
+# 明文 http 强行升级/https 并拦截（ERR_BLOCKED_BY_CLIENT），与站点无关（neverssl.com 同样被拦）。
+# 0 pageerror、0 白屏；4xx 均为后端未实现路由或方法预期，非本次发布引入。
+
+## 6) 界面巡检（settings/，模拟器层设置侧 5 页）
+设置首页  PASS  5 项菜单（引擎与词典 / 键盘与输入 / Quick Phrases / csBaby 账号与同步 / 输入统计），版本 v1.5
+键盘与输入 PASS  中文输入法（拼音 / 五笔 86）、键盘高度（46/52/58 dp）、候选数量、输入行为
+键盘与输入（下滚）PASS 候选 5/7/9、输入行为段完整
+引擎与词典 PASS  Dictionary Summary 165599 / 114116 / 75034 / 90565；规则开关 3 项
+Quick Phrases PASS 搜索框、Smart search 0 total、Local/Remote 文件、Import CSV、从远程同步、Save & Sync
+$ adb -s emulator-5570 shell logcat -d | grep -cE 'FATAL EXCEPTION|NullPointerException|ANR in'
+0
+
+## 7) 本次零配置变化
+仅使用 vc7 包内既有配置；未改环境变量 / 配置文件 / Feature Flag / 密钥 / 部署脚本变量。
+真机装机与真机 AC 归 VOCA-657（本机 adb 无真机枚举）。

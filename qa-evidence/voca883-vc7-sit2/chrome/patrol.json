@@ -1,0 +1,104 @@
+{
+  "base": "http://api.agentai0.com",
+  "ranAt": "2026-12-05T04:49:00.698Z",
+  "browser": "Google Chrome 158.0.8127.108 (channel chrome, headless)",
+  "rows": [
+    {
+      "name": "后端根",
+      "path": "/",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /"
+      ],
+      "shot": "/Users/cookie/multica_workspaces_cloud/vocation-d18f8ab6510e/voca-883-904d4d72959a/worktree/qa-evidence/voca883-vc7-sit2/chrome/shots/_.png"
+    },
+    {
+      "name": "健康检查",
+      "path": "/api/v1/health",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/v1/health"
+      ],
+      "shot": "/Users/cookie/multica_workspaces_cloud/vocation-d18f8ab6510e/voca-883-904d4d72959a/worktree/qa-evidence/voca883-vc7-sit2/chrome/shots/_api_v1_health.png"
+    },
+    {
+      "name": "平台状态",
+      "path": "/api/v1/platform/status",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/v1/platform/status"
+      ],
+      "shot": "/Users/cookie/multica_workspaces_cloud/vocation-d18f8ab6510e/voca-883-904d4d72959a/worktree/qa-evidence/voca883-vc7-sit2/chrome/shots/_api_v1_platform_status.png"
+    },
+    {
+      "name": "登录",
+      "path": "/api/auth/login",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/auth/login"
+      ],
+      "shot": "/Users/cookie/multica_workspaces_cloud/vocation-d18f8ab6510e/voca-883-904d4d72959a/worktree/qa-evidence/voca883-vc7-sit2/chrome/shots/_api_auth_login.png"
+    },
+    {
+      "name": "同步",
+      "path": "/api/sync/all",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/sync/all"
+      ],
+      "shot": "/Users/cookie/multica_workspaces_cloud/vocation-d18f8ab6510e/voca-883-904d4d72959a/worktree/qa-evidence/voca883-vc7-sit2/chrome/shots/_api_sync_all.png"
+    },
+    {
+      "name": "AI 生成",
+      "path": "/api/ai/generate",
+      "http": 405,
+      "bodyLen": 30,
+      "head": "{\"error\":\"Method not allowed\"}",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 405 (METHOD NOT ALLOWED)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "405 /api/ai/generate"
+      ],
+      "shot": "/Users/cookie/multica_workspaces_cloud/vocation-d18f8ab6510e/voca-883-904d4d72959a/worktree/qa-evidence/voca883-vc7-sit2/chrome/shots/_api_ai_generate.png"
+    }
+  ]
+}
