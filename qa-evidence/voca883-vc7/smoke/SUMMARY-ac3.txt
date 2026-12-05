@@ -1,0 +1,2 @@
+AC3 r1: panel_opened=False any_commit=0 dict_klqt before=0 after=0
+AC3 r2: panel_opened=False any_commit=0 dict_klqt before=0 after=0

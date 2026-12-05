@@ -1,0 +1,57 @@
+host_utc     2026-12-05T03:25–03:45Z
+host         MStudio
+device       emulator-5560 (emulator layer, does NOT substitute real device)
+ro.kernel.qemu 1
+model        sdk_gphone64_arm64 / sdk 34
+screen       1080x1920 @ 480 dpi
+
+## 1) 版本改动（唯一代码改动）
+$ grep -n 'versionCode\|versionName' app/build.gradle.kts
+38:        // versionCode 必须高于真机在装的版本（真机现为 6/1.6），否则 INSTALL_FAILED_ABORTED。
+40:        versionCode = 7
+41:        versionName = "1.5"
+
+## 2) 出包
+$ ./gradlew --offline --no-daemon -g $GRADLE_USER_HOME :app:assembleRelease
+BUILD SUCCESSFUL in 1m 19s
+
+## 3) 包自证
+$ aapt2 dump badging app-release.apk | head -1
+package: name='com.ispeech.ime' versionCode='7' versionName='1.5' ...
+
+$ unzip -p <apk> 'classes*.dex' | strings | grep -c shouldInterruptOnSelection
+1        # debug 变体为 2（多一个未收缩符号）；release 变体 1，≥1 满足判据
+
+$ unzip -p <apk> 'classes*.dex' | strings | grep -c phrase_learn
+5        # 与真机失败时的基线读数一致
+
+$ shasum -a 256 ispeech-sit-voca883-vc7-20261205-1131.apk
+1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b  ispeech-sit-voca883-vc7-20261205-1131.apk
+
+$ apksigner verify --print-certs <apk>
+Signer #1 certificate DN: CN=iSpeech Prototype, OU=iSpeech, O=iSpeech, L=Guangzhou, ST=Guangdong, C=CN
+Signer #1 certificate SHA-256 digest: 70b4f4a2be35ccd9a673d31d33a1e4bfc16a208e43bdd5d8bf5d1cab10cf2ac7
+# 与上一轮 vc5 交付包同一证书，故可对已装包 -r 覆盖升级
+
+## 4) 装 SIT（emulator-5560）
+$ adb -s emulator-5560 install -r ispeech-sit-voca883-vc7-20261205-1131.apk
+Performing Streamed Install
+Success
+
+$ adb -s emulator-5560 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|lastUpdateTime='
+      versionCode=7 minSdk=26 targetSdk=34
+      versionName=1.5
+      lastUpdateTime=2026-12-05 11:30:34
+
+$ adb -s emulator-5560 pull $(pm path com.ispeech.ime) /tmp/d.apk && shasum -a 256 /tmp/d.apk
+1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b   (=交付包)
+
+$ adb -s emulator-5560 shell settings get secure default_input_method
+com.ispeech.ime/com.ispeech.input.IspeechImeService
+
+## 5) 版本显示门禁
+$ python3 tools/deploy/check_version_display.py -s emulator-5560
+PASS: 包管理器版本（emulator-5560）：versionName=1.5
+PASS: 主页展示版本 = 1.5（与包一致）
+WARN: 未能从首页定位「关于智语」入口（该项未判定）
+SUMMARY: passed=2 failed=0 warned=1

@@ -1,0 +1,1 @@
+cat: /data/data/com.ispeech.ime/files/user_dict.txt: No such file or directory

@@ -1,0 +1,5 @@
+AC1 r1: commit=1 interrupt=0 dict klqt before=0 after=1
+AC1 r2: commit=1 interrupt=0 dict klqt before=0 after=0
+AC1 r3: commit=1 interrupt=0 dict klqt before=0 after=0
+AC2 r1: interrupt=1 any_commit=0 dict klqt before=0 after=0
+AC2 r2: interrupt=1 any_commit=0 dict klqt before=0 after=0

@@ -1,0 +1,124 @@
+{
+  "base": "http://api.agentai0.com",
+  "ranAt": "2026-12-05T03:39:33.976Z",
+  "browser": "Google Chrome (channel chrome, headless)",
+  "rows": [
+    {
+      "name": "后端根",
+      "path": "/",
+      "http": 404,
+      "title": "404 Not Found",
+      "bodyLen": 130,
+      "head": "Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "http4xx5xx": [
+        "404 /"
+      ],
+      "rendered": true,
+      "shot": ".tmp/patrol-run/shots/_.png"
+    },
+    {
+      "name": "健康检查",
+      "path": "/api/v1/health",
+      "http": 404,
+      "title": "404 Not Found",
+      "bodyLen": 130,
+      "head": "Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "http4xx5xx": [
+        "404 /api/v1/health"
+      ],
+      "rendered": true,
+      "shot": ".tmp/patrol-run/shots/_api_v1_health.png"
+    },
+    {
+      "name": "平台状态",
+      "path": "/api/v1/platform/status",
+      "http": 404,
+      "title": "404 Not Found",
+      "bodyLen": 130,
+      "head": "Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "http4xx5xx": [
+        "404 /api/v1/platform/status"
+      ],
+      "rendered": true,
+      "shot": ".tmp/patrol-run/shots/_api_v1_platform_status.png"
+    },
+    {
+      "name": "登录接口",
+      "path": "/api/auth/login",
+      "http": 404,
+      "title": "404 Not Found",
+      "bodyLen": 130,
+      "head": "Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "http4xx5xx": [
+        "404 /api/auth/login"
+      ],
+      "rendered": true,
+      "shot": ".tmp/patrol-run/shots/_api_auth_login.png"
+    },
+    {
+      "name": "规则同步接口",
+      "path": "/api/sync/all",
+      "http": 404,
+      "title": "404 Not Found",
+      "bodyLen": 130,
+      "head": "Not Found The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "http4xx5xx": [
+        "404 /api/sync/all"
+      ],
+      "rendered": true,
+      "shot": ".tmp/patrol-run/shots/_api_sync_all.png"
+    },
+    {
+      "name": "AI 生成接口",
+      "path": "/api/ai/generate",
+      "http": 405,
+      "title": "",
+      "bodyLen": 31,
+      "head": "{\"error\":\"Method not allowed\"} ",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 405 (METHOD NOT ALLOWED)"
+      ],
+      "http4xx5xx": [
+        "405 /api/ai/generate"
+      ],
+      "rendered": false,
+      "shot": ".tmp/patrol-run/shots/_api_ai_generate.png"
+    }
+  ],
+  "post": [
+    {
+      "path": "/api/auth/login",
+      "method": "POST",
+      "http": 404,
+      "snippet": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the"
+    },
+    {
+      "path": "/api/sync/all",
+      "method": "POST",
+      "http": 404,
+      "snippet": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the"
+    },
+    {
+      "path": "/api/ai/generate",
+      "method": "POST",
+      "http": 401,
+      "snippet": "{\"error\":\"Unauthorized\"}\n"
+    }
+  ]
+}
