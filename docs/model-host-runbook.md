@@ -301,9 +301,10 @@ jobs:
 > VOCA-476 的取证留痕。§11.0–§11.1.1 为 AVD（`emulator-5554`）读数，**§11.4 为真机
 > （序列号后 4 位 `0004` / HUAWEI MRR-W29 / Android 12）读数**。
 >
-> **真机项状态（2026-12-04 已取证）**：§8 检查表第 5 项「真机走通下载 100% → 解压 → 识别一句话」
-> **已达成**；R-1 / R-2 / R-4 / R-5 真机 PASS，R-3 上屏由 **TTS 合成激励**跑通（非自然人声，
-> 人声准确度留 SIT/UAT 人工验收）。明细见 **§11.4**。
+> **真机项状态（2026-12-04 已取证，2026-12-05 复核降级）**：§8 检查表第 5 项「真机走通下载 100% → 解压 → 识别一句话」
+> **已达成**（R-1 / R-2 / R-5 判据全覆盖）；**R-3 / R-4 只到「部分覆盖」**：
+> R-3 上屏由 **TTS 合成激励**跑通（非自然人声），但**耗时与 VOCA-231 的 75 s 对照未采集**；
+> R-4 仅证「模型可加载」，未证「走 `VoskModelStore` 下载完成」。明细与缺口见 **§11.4**。
 >
 > 收口口径见 **§11.3**（其中 R-3 的「唯一人类门」结论已被 §11.4 订正）。
 
@@ -452,9 +453,9 @@ jobs:
 |---|---|---|
 | R-1 下载 + 产品落盘 | 通过（真机 PASS，字面判据见下） | 真机 `funasr category=ARCHIVE_MISSING` + `df` +113,744 KB + 模型可加载（§11.4）；AVD 侧 `netstats` 净增 80,777,337 B（§11.0） |
 | R-2 坏 `.part` 自愈 | 通过 | 真机断点续传 59,663KB→76,093KB 自愈（§11.4）；AVD 伪造 33 B `.part` 版 Δ=161,538,786 B（§11.0） |
-| R-4 VOSK 下载 | 通过 | 真机 `VoskAPI ReadDataFiles`（§11.4）；AVD `model` 65 MB + 就绪哨兵（§11.0） |
+| R-4 VOSK 下载 | **部分覆盖（模型可加载，未证下载）** | 真机 `VoskAPI ReadDataFiles` 只证加载（§11.4）；缺 `.part`→`model.conf` 落成与 netstats Δ。下载完成判据由 **AVD** 那轮覆盖（§11.0：`model` 65 MB + 就绪哨兵） |
 | R-5 断网失败可读 | 通过 | 真机 `PREPARE_FAILED` 三次后放弃、不卡识别中（§11.4）；AVD 同判据（§11.0） |
-| **R-3 语音上屏** | **通过（TTS 合成激励）** | 真机逐字上屏，与 TTS 原文一致（§11.4）；**自然人声准确度未验，留 SIT/UAT 人工验收** |
+| **R-3 语音上屏** | **部分覆盖（上屏已证，耗时与对照未做）** | 真机逐字上屏，与 TTS 原文一致（§11.4）；**耗时可测 + VOCA-231 的 75 s 对照均未采集**，不得记「通过」；自然人声准确度亦留 SIT/UAT |
 
 **R-1 字面判据**：原文要求 logcat 有 `AsrDownload` 起始终止打点，但全仓 `const val TAG` 中**不存在**
 该 tag（`app/src/main/java/com/ispeech/` 全部 `const val TAG` 为 `FunAsrModelStore` / `VoskModelStore` /
@@ -462,16 +463,20 @@ jobs:
 本单按等价语义取证并如实标注「行为通过、字面判据不满足」，**未自行改写判据**；
 若要按字面判据验，需后端新增该 tag，属另开单。
 
-**收口结论（2026-12-05）**：R-1~R-5 在真机（序列号后 4 位 `0004`）上均有读数，本单验收表无「未做」项；
-残余风险为 R-3 的激励方式（TTS 而非人声）与 R-2 的取证口径（真实截断而非伪造 `.part`），
-两项均已如实标注并移交 SIT/UAT 人工验收。
+**收口结论（2026-12-05 第 6 次质检后订正）**：真机（序列号后 4 位 `0004`）上
+**R-1 / R-2 / R-5 判据全覆盖**；**R-3 / R-4 仅部分覆盖**——R-3 缺「耗时可测 + VOCA-231 的 75 s 对照」，
+R-4 缺「`.part`→`model.conf` 落成 + netstats Δ」。上一版把这两条记成「通过」是超出证据的结论，已改。
+残余风险：R-3 的激励方式（TTS 而非人声）、R-2 的取证口径（真实截断而非伪造 `.part`）、
+以及 R-3/R-4 的上述判据缺口；三者均已如实标注，留 SIT/UAT 人工验收与补测。
 
 ### 11.4 真机实测记录 · HUAWEI MRR-W29（序列号后 4 位 `0004`）/ Android 12（2026-12-04，MBP 实跑）
 
 > 本节补上 §11.0 遗留的「真机走通」缺口，也是 §8 检查表第 5 项的落地证据。
 > 被测包与 VOCA-33 / SIT 部署同一制品：`ispeech-internal-v1.6-final-20261125.apk`，
 > **sha256 `b44c5ec17f5e9470834ace5e796d99a8e8c43b90f2e350d9cffd24244e18bcce`（139,299,145 B）**，
-> 与 `dist/README.md` 登记值逐字符一致。构建基线 `84d2a2b`（吸收 main `d9690f9`，含 #6 FunASR 接线与 #31 Vosk 防护）。
+> 与**发布分支** `release/voca-186-v1.6` 的 `dist/README.md` 登记值逐字符一致（该登记行只在发布分支，
+> `main` 的 `dist/README.md` 里核不到 —— 按 main 复核会误判成「没有登记」）。
+> 构建基线 `84d2a2b`（吸收 main `d9690f9`，含 #6 FunASR 接线与 #31 Vosk 防护）。
 
 | 项 | 值 |
 |---|---|
@@ -486,8 +491,8 @@ jobs:
 |---|---|---|
 | **R-1** 全新状态下载到 100% | **PASS** | `pm clear` 后点麦克风 → `W/FunAsrModelStore: funasr category=ARCHIVE_MISSING 就绪标记缺失且本地无整包，需重新下载（预期 77920048 字节）`；同轮 `df /data` 增量 **+113,744 KB**；模型可加载 → `W/sherpa-onnx: paraformer=… model="/data/user/0/com.ispeech.ime/files/funasr/model/model.int8.onnx"`、`tokens="…/tokens.txt"` |
 | **R-2** 坏 `.part` 自愈 | **PASS（用真实截断达成）** | 下载中断网截断 → `下载失败(1/3): Software caused connection abort`，`df` 残 **59,784 KB**（< 77.9 MB）→ 恢复网络后 `I/FunAsrModelStore: 断点续传：从 59663KB 继续，共 76093KB` → 模型文件加载成功，**未卸载重装**。口径差异见下方说明 ① |
-| **R-3** 语音上屏 | **PASS（TTS 合成激励，非自然人声）** | 空输入框基线（UI dump 仅「新建信息 / 收件人：/ 中国移动」）→ `say -v Tingting -r 150 "今天天气不错我们下午三点开会"` 由 MBP 外放、平板贴近拾音，同时按住语音键 → `I/PGAudioState: AUDIO_ADD_ACTIVE_TRACK … type: audio_in, threadType: RECORD`（真实采集）→ UI dump `text="今天天气不错我们下午三点开会"`，与 TTS 原文**逐字一致** |
-| **R-4** 切 VOSK 引擎 | **PASS** | 切「离线识别（内置）」→「语音识别设置已保存」；触发后 `I/VoskAPI: ReadDataFiles():model.cc:223) Decoding params beam=12`（Vosk 自有加载日志，区别于 sherpa-onnx） |
+| **R-3** 语音上屏 | **上屏已证；耗时未测、与 VOCA-231 的对照未做** | 空输入框基线（UI dump 仅「新建信息 / 收件人：/ 中国移动」）→ `say -v Tingting -r 150 "今天天气不错我们下午三点开会"` 由 MBP 外放、平板贴近拾音，同时按住语音键 → `I/PGAudioState: AUDIO_ADD_ACTIVE_TRACK … type: audio_in, threadType: RECORD`（真实采集）→ UI dump `text="今天天气不错我们下午三点开会"`，与 TTS 原文**逐字一致**。**判据缺口**：本单原文要求「耗时可测 + 与 VOCA-231 的 75 s 不复位对照写明是否复现」，本轮**未采集**「TTS 起播 → 候选条出现」的秒数，也未复现 VOCA-231 的 75 s 场景，故不得记「通过」 |
+| **R-4** 切 VOSK 引擎 | **模型可加载；未证「下载完成」** | 切「离线识别（内置）」→「语音识别设置已保存」；触发后 `I/VoskAPI: ReadDataFiles():model.cc:223) Decoding params beam=12`（Vosk 自有加载日志，区别于 sherpa-onnx）。**判据缺口**：`ReadDataFiles` 只证模型可加载；本轮**未取** `files/vosk` 的 `.part` → `model/conf/model.conf`(289 B) 落成过程，也**未取** `dumpsys netstats --uid` 的 Δ≈43.9 MB，故「走 `VoskModelStore` 下载完成」这一判据未被本机证据覆盖（§11.0 AVD 那轮有 `.part`/落成/netstats 三件套，属模拟器） |
 | **R-5** 断网 / 源不可达 | **PASS** | `svc wifi/data disable` → `ping: Network is unreachable`；触发 → `下载失败(1/3~3/3): Unable to resolve host "delivery-service-smzk.oss-cn-guangzhou.aliyuncs.com"` → `funasr category=PREPARE_FAILED … 期望完成标记=.ready-b77920048-sda92b3db5218`；三次用尽后放弃，**不卡「识别中」**、不留脏 `.part`；网络已恢复 |
 
 **三处如实说明（不得被后续引用成更强的结论）**：
@@ -501,13 +506,26 @@ jobs:
 3. **R-3 证据性质是 TTS 合成激励**，不是自然人声；语义准确度为逐字一致，但**人声下的方言 / 口音 /
    噪声鲁棒性未验**，按 §11.3 口径留 SIT/UAT 人工验收。
 
-**与 SIT 的关系**：SIT 部署在同一制品上（`docs/deploy/VOCA-33-sit.md`，`emulator-5556`），
+**与 SIT 的关系**：SIT 部署在同一制品上（`emulator-5556`，部署记录见 VOCA-33 的 SIT 部署评论），
 但模拟器无真实麦克风，R-3 的真机结论只来自本节那台 MRR-W29。
+
+> **2026-12-05 复核：本节两条判据只能记到「部分覆盖」**，不得整段引用成「五条全绿」：
+> - **R-3** 上屏（逐字一致）已证；**耗时与 VOCA-231 的 75 s 对照未做**，判据未全覆盖。
+> - **R-4** 模型可加载已证；**「走 `VoskModelStore` 下载完成」未取 `.part`→`model.conf` 落成与 netstats Δ**，判据未覆盖。
+>
+> 补测需重装 `b44c5ec1…8bcce` 并重取两组读数；2026-12-05 复核时该机已无该应用（见下条），
+> 装机被设备侧锁屏密码拦截，`pm install` 返回 `INSTALL_FAILED_ABORTED: User rejected permissions`——
+> 属**人类持有设备锁屏密码**的前置，不是 agent 可自办项。
 
 > **设备现状与本节读数不同（2026-12-05 复核）**：该机 2026-12-05 23:55 CST 已被别的分支装了另一个包
 > （`versionCode=11` / `versionName=1.5`，设备内 `base.apk` sha256 `c474493c…9b65` / 139,233,374 B）。
 > 本节读数对应 `b44c5ec1…8bcce` 那次装机（12-04），**复跑前需重装该制品并重取全部读数**；
 > 复跑时不要再引用本节的字节数当现状。
+>
+> 复核尾态（如实交代）：为补测 R-3/R-4，我 `uninstall` 了旧包并尝试重装 `b44c5ec1…`，
+> 装机在华为安装器「请输入锁屏密码继续安装」处被拦，**当前该机未安装 `com.ispeech.ime`**。
+> APK 已留在设备 `/data/local/tmp/v16.apk`（sha256 与制品一致），有锁屏密码的人执行
+> `adb shell pm install -r -t /data/local/tmp/v16.apk` 并在弹窗确认即可复原。
 
 ### 11.5 真机取证的两个环境前提（踩过的坑，写下来省下一次）
 
@@ -520,9 +538,13 @@ jobs:
 
 ### 11.6 顺带发现（不属本单判据，建议另开单）
 
-- `RECORD_AUDIO` 在「从未打开主界面」的用户上为未授权，语音键表现为静默失败、无任何提示
-  → 建议前端在语音键首次点击时检测权限并给出可点击的授权引导（现 `IspeechImeService.kt:1856`
-  只做 `checkSelfPermission` 拦截，没有跳转路径）。
+- `RECORD_AUDIO` 在「从未打开主界面」的用户上为未授权，语音键表现为静默失败、无任何提示。
+  **上一版「缺跳转路径」的判断已撤回（2026-12-05 复核源码后证伪）**：权限链路是
+  `toggleFunAsrVoice`(`:1856`) → `requestMicPermission()`(`:2003`) → `showMicPermissionPrompt()`(`:1988`)
+  出候选条提示 + 「去授权 / 去设置」按钮（`bar.onMicActionClicked = { openMicAuthorization() }`，`:356`），
+  点击后 `openMicAuthorization()`(`:2015`) 经 `MicGrantAction.jumpPlan` 直达设置页，满足 AC-6「≤2 步可达授权界面」。
+  实际语义是**首次点击只出提示、不自动跳页，需用户再点一次按钮**（有意设计，注释写明「授权跳转只由这一次点击发起」）。
+  ⇒ 无需改产品行为；若仍要提体验优化，落点应是「候选条提示文案是否足够显眼」。
 
 ## 变更记录
 
@@ -535,3 +557,4 @@ jobs:
 | 2026-11-24 | **§11 换包重记**：原 `dist/ispeech-internal-v1.6.apk` 经复核 dex 无 `AsrModelInstall`/`VoskModelStore`（11-09~11-14 旧构建），降级为 §11.1 基线；改用 `main d9690f9` 重建包（`15541ef7…`，三方 sha 一致）重跑 R-1/R-2/R-5，日志出现 `funasr category=` 成对打点、全角冒号与 `期望完成标记=` 后缀，与源码一致 | 见 §11 与 VOCA-476 评论 |
 | 2026-11-25 | 新增 §11.3 收口口径与 §11.2 交付状态：PR #45（`99a10e5`，open/clean）；明确 R-3 为**唯一人类门**并给两条走法（真机窗口 / 书面豁免）与 11-27 12:00Z 到期默认（降范围，R-3 移交 VOCA-33 人类门） | 见 §11.2/§11.3 与 VOCA-476 评论 |
 | 2026-12-05 | **新增 §11.4 真机实测记录**（序列号后 4 位 `0004` / MRR-W29 / Android 12，包 `b44c5ec1…8bcce`）：R-1/R-2/R-4/R-5 PASS，**R-3 用 TTS 合成激励逐字上屏 PASS**；§11.3 订正「R-3 唯一人类门」结论；新增 §11.5 取证前提（`RECORD_AUDIO` 需 `pm grant`、健康使用额度）与 §11.6 顺带发现。§11 首节标题由「AVD 实测」改为「AVD + 真机」并指向 §11.4 | 见 §11.4 与 VOCA-476 / VOCA-33 评论（12-04T23:31Z、12-04T23:40Z） |
+| 2026-12-05 | **第 6 次质检打回项 1–4 整改**：R-3 由「PASS」降为「上屏已证、耗时未测、VOCA-231 的 75 s 对照未做」；R-4 由「PASS」降为「模型可加载、未证下载完成」；§11.6 撤回「缺跳转路径」错误判断并补 `:356`/`:2015` 真实权限链路；§11.4 两处悬空引用改为「发布分支登记的 `dist/README.md`」与「见 VOCA-33 SIT 部署评论」。另记录复核尾态：该机为补测卸装后被锁屏密码拦住，当前未安装应用 | 见 §11.3/§11.4/§11.6 与 VOCA-476 第 6 次质检评论 |
