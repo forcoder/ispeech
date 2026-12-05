@@ -155,3 +155,94 @@ tools/deploy/check_version_display.py -s emulator-5554
 1. 无真机：`adb devices` 只有 `emulator-5554`；MStudio 的 HUAWEI `MRR-W29` 未开 USB 调试。
 2. 微信 / 钉钉本体未装，不能直观测「选人框弹出」，以「上屏码位 U+0040」作等价判据。
 3. `# % & *` 键面无直接按键，仅有静态断言 + 单测证据；要「手指点到」级证据需先补键面（新需求）。
+
+## 8. SIT 部署轮巡检（2026-12-05 15:00–15:25 +08:00）
+
+> 本轮是**发布执行轮**：从交付分支 `agent/sre/voca-873` @ `f051e0f` 重新出包、装到 SIT 巡检机、
+> 用真键盘点按取证。上一节的产物与本节同源（同一分支、同一 sha256）。
+
+### 8.1 出包与装包
+
+```
+$ git rev-parse HEAD
+f051e0f972601f4c6a35ee032a57bcac5fa4ff9d           # = origin/agent/sre/voca-873
+
+$ JAVA_HOME=/opt/homebrew/opt/openjdk@21 ./gradlew --offline assembleDebug
+BUILD SUCCESSFUL in 21s / 37 actionable tasks
+
+$ shasum -a 256 app/build/outputs/apk/debug/app-debug.apk
+c6001429ec946a0569df3ee846ba16159b36a9419ff58af7b62f25965e6f40f2  app-debug.apk  (145,877,943 B)
+  ↑ 与 §7.1 登记的 debug 包哈希逐字节一致
+
+$ adb -s emulator-5560 install -r app-debug.apk
+Success
+$ dumpsys package com.ispeech.ime | grep -E 'versionName|versionCode'
+versionCode=5  versionName=1.5
+$ settings get secure default_input_method
+com.ispeech.ime/com.ispeech.input.IspeechImeService
+```
+
+SIT 巡检机：`emulator-5560` / `sdk_gphone64_arm64` / Android 14 (API 34) / 1080×2400 @440dpi，
+AVD `voca873sit`（本轮新建的干净 AVD，`files/datastore` 初始不存在 = 走默认设置）。
+
+### 8.2 端到端逐项（点真键盘 → 读输入框码位）
+
+| # | 设置态 | 操作 | 输入框实际 | 码位 | 结论 |
+|---|---|---|---|---|---|
+| A2 | 中文标点开 / 全角关（默认） | 字母页底行 `，` | `，` | U+FF0C | **PASS** |
+| A1 | 同上 | 数字页第 2 行 `@` | `@` | U+0040 | **PASS** |
+| A3 | 同上 | 数字页第 2 行 `¥` | `¥` | U+00A5 | **PASS** |
+| B1 | 中文标点开 / 全角开 | 数字页 `@` | `＠` | U+FF20 | **PASS** |
+| B2 | 同上 | 数字页 `¥` | `¥` | U+00A5 | **PASS（`￥` 未被引入）** |
+
+- 全角开关落盘：`run-as com.ispeech.ime cat files/datastore/ispeech_settings.preferences_pb`
+  → 开 `0a10 0a0a full_width 1202 0801`（true）；复原后 `… 1202 0800`（false）。
+- 关键结论：中文标点开启时 `@` 上屏半角 U+0040（微信/钉钉选人框的触发条件），
+  显式开「全角」仍得到 U+FF20，两个开关的解耦未被本次改动破坏。
+
+### 8.3 逐页巡检（元素 / 菜单 / 控制台）
+
+键盘的「菜单」= 工具栏 8 键 + 页码条。用截图像素统计逐页确认（工具栏 8 个独立内容块，
+x ≈ 73/206/340/469/606/732/871/1005，无缺失）：
+
+| 页面 | 渲染 | 按键行 | 工具栏 | 底行 | 结论 |
+|---|---|---|---|---|---|
+| 字母页 | 正常 | 3 + 底行 | 8 键齐全 | 符/123/，/空格/。/中英/换行 | PASS |
+| 数字页 | 正常 | 3 + 底行 | 8 键齐全 | ABC/9键/空格/换行 | PASS |
+| 符号1 | 正常 | 3 + 底行 | 8 键齐全 | 123/ABC/空格/换行 | PASS |
+| 符号2 | 正常 | 多页符号 | 8 键齐全 | 123/ABC/空格/换行 | PASS |
+| 设置·键盘与输入 | 正常渲染，开关全在 | — | — | — | PASS |
+
+- 白屏判据：键盘窗口高度 0 或键行缺失。本轮 4 页均为完整 4 行 + 8 键工具栏，无白屏。
+- 控制台：`adb logcat -d | grep -E 'FATAL EXCEPTION|E AndroidRuntime|ANR in'` → **0 条**。
+- 接口 4xx/5xx：本单为纯本地标点映射，无网络请求，不适用。
+- 图片资源：键面为 Canvas 文字渲染，无加载失败。
+
+### 8.4 门禁（本轮同 commit 复跑）
+
+```
+tools/verify/check_input_logic.py   → SUMMARY: passed=63  failed=0 warned=0
+tools/verify/check_static.py        → SUMMARY: passed=6   failed=0 warned=0
+tools/verify/check_keyboard_ui.py   → SUMMARY: passed=19  failed=0 warned=0
+tools/verify/check_crosscut.py      → SUMMARY: passed=192 failed=0 warned=0
+./gradlew :app:testDebugUnitTest --tests com.ispeech.data.PunctuationConverterTest
+                                    → tests="8" skipped="0" failures="0" errors="0"
+tools/deploy/check_version_display.py -s emulator-5560
+                                    → SUMMARY: passed=3 failed=0 warned=0（包/主页/关于 均 1.5）
+```
+
+### 8.5 本轮截图（1080×2400，真机点按）
+
+`VOCA-873-deploy-01-letters-page.png` / `-02-A-comma-halfwidth.png` / `-03-numbers-page.png` /
+`-04-A-at-halfwidth.png` / `-05-A-yen.png` / `-06-symbol1.png` / `-07-symbol2.png` /
+`-08-settings-fullwidth-on.png` / `-09-B-at-fullwidth.png` / `-10-B-yen-fullwidth.png`
+
+截图来源标注：§1–§6 的 8 张为第一轮 1080×2340 设备所摄；§7 与 §8 为第二轮及本轮
+1080×2400 AVD 所摄，命名以 `-deploy-` 区分。
+
+### 8.6 仍未覆盖
+
+1. 无真机：`adb devices` 只有 `emulator-5560`；MStudio 的 HUAWEI `MRR-W29` 未开 USB 调试。
+   华为 EMUI 上「@ 弹选人框」需 qiaozhou 在 SIT 人工验收时补一次（本单唯一的真机缺口）。
+2. 微信 / 钉钉本体未装，以「上屏码位 U+0040」作等价判据。
+3. `# % & *` 键面无直接按键，仅有静态断言 + 单测证据。

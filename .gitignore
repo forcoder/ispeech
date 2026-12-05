@@ -56,3 +56,5 @@ dist/emulator-*.log
 # Python 静态检查脚本的字节码缓存（tools/verify 会被反复执行）
 __pycache__/
 *.pyc
+.avd/
+.tmp/
