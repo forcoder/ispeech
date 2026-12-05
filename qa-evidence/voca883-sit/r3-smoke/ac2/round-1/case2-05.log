@@ -1,0 +1,2 @@
+12-05 09:15:43.587 I/IspeechIme(13467): phrase_learn commit code=tekl text=船喂
+12-05 09:15:45.695 D/IspeechIme(13467): phrase_learn skipped reason=interrupt pos=0 prev=2

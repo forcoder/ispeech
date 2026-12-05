@@ -1,0 +1,54 @@
+host_utc     2026-12-05T01:14:29Z
+host         MStudio
+device       emulator-5560 (emulator layer, does NOT substitute real device)
+ro.kernel.qemu 1
+model        sdk_gphone64_arm64
+sdk          34
+screen       Physical size: 320x640 Override size: 1080x1920 
+density      Physical density: 160 Override density: 480 
+
+## 命令原文 + 输出（本轮交接时在 MStudio 实跑）
+
+### 1) 装包（SIT 模拟器重建后全新安装交付包）
+$ adb -s emulator-5560 install -r ~/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+Performing Streamed Install
+Success
+
+### 2) dumpsys package
+$ adb -s emulator-5560 shell dumpsys package com.ispeech.ime | grep -E "versionCode=|versionName=|lastUpdateTime="
+      versionCode=5 minSdk=26 targetSdk=34
+      versionName=1.5
+      lastUpdateTime=2026-12-05 09:01:19
+
+### 3) 回拉设备 base.apk 算 sha256（自证设备上就是交付包）
+$ adb -s emulator-5560 pull $(pm path) /tmp/deployed883sit.apk && shasum -a 256
+b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c  /tmp/deployed883sit.apk
+$ shasum -a 256 ~/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+  b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c  /Users/cookie/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+
+### 4) dex 符号（修复是否在设备包内）
+$ unzip -p <apk> classes3.dex | strings | grep -c shouldInterruptOnSelection
+  1
+
+### 5) IME 生效
+$ adb -s emulator-5560 shell settings get secure default_input_method
+  com.ispeech.ime/com.ispeech.input.IspeechImeService
+
+### 6) 版本显示门禁
+$ python3 tools/deploy/check_version_display.py -s emulator-5560
+  PASS: 包管理器版本（emulator-5560）：versionName=1.5
+  PASS: 主页展示版本 = 1.5（与包一致）
+  PASS: 「关于智语」页展示版本 = 1.5（与包一致）
+  SUMMARY: passed=3 failed=0 warned=0
+
+## SIT 实例复现方式（若本 run 退出后实例被回收）
+
+```
+export ANDROID_SDK_ROOT=/opt/homebrew/share/android-commandlinetools
+export ANDROID_AVD_HOME=/tmp/voca883-avd-home
+emulator -avd voca883_sit -port 5560 -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+adb -s emulator-5560 shell wm size 1080x1920 && adb -s emulator-5560 shell wm density 480
+adb -s emulator-5560 install -r ~/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+adb -s emulator-5560 shell ime enable com.ispeech.ime/com.ispeech.input.IspeechImeService
+adb -s emulator-5560 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService
+```
