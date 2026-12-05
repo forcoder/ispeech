@@ -43,6 +43,7 @@ import com.ispeech.engine.CommitSource
 import com.ispeech.engine.LookupCandidate
 import com.ispeech.engine.LookupEngine
 import com.ispeech.engine.LookupKind
+import com.ispeech.engine.PhraseLearnGate
 import com.ispeech.engine.PhraseLearningDecision
 import com.ispeech.engine.PhraseLearningTracker
 import com.ispeech.engine.PhraseSkipReason
@@ -51,6 +52,7 @@ import com.ispeech.engine.QuickEntry
 import com.ispeech.engine.QuickLocator
 import com.ispeech.engine.WubiEngine
 import com.ispeech.engine.isSelfCausedSelectionChange
+import com.ispeech.engine.phraseLearnGate
 import com.ispeech.input.keyboard.KeyAction
 import com.ispeech.input.keyboard.KeyDef
 import com.ispeech.input.keyboard.KeyboardLayoutKind
@@ -478,12 +480,16 @@ class IspeechImeService : InputMethodService() {
     private fun observeSettings() {
         serviceScope.launch {
             SettingsStore.keyboardSettingsFlow(this@IspeechImeService).collect { latest ->
+                // settings 是本服务读取学习开关的唯一来源：订阅若因副作用抛异常而中断，
+                // 之后关掉开关也不会再刷新、写库判定就被绕过（VOCA-885），副作用必须就地兜住。
                 settings = latest
-                softKeyboard?.keyHeightDp = latest.keyHeightDp
-                softKeyboard?.vibrate = latest.vibrate
-                candidateView?.vibrate = latest.vibrate
-                if (panel == Panel.SETTINGS) settingsPanel?.submit(latest, asr, chineseInputMethod)
-                refreshCandidates()
+                runCatching {
+                    softKeyboard?.keyHeightDp = latest.keyHeightDp
+                    softKeyboard?.vibrate = latest.vibrate
+                    candidateView?.vibrate = latest.vibrate
+                    if (panel == Panel.SETTINGS) settingsPanel?.submit(latest, asr, chineseInputMethod)
+                    refreshCandidates()
+                }.onFailure { Log.w(TAG, "应用键盘设置失败，已忽略以保订阅存活", it) }
             }
         }
         serviceScope.launch {
@@ -1203,14 +1209,24 @@ class IspeechImeService : InputMethodService() {
      * 写盘必须走 `Dispatchers.IO`：这是 AC-3.11「连续 10 次学习无 ANR」的实现前提。
      */
     private fun learnPhrase(decision: PhraseLearningDecision) {
-        if (!settings.learning) {
-            Log.d(TAG, "phrase_learn skipped reason=disabled")
-            return
-        }
-        Log.i(TAG, "phrase_learn commit code=${decision.code} text=${decision.text}")
-        val store: UserDictStore = AppContainer.userDict(this)
+        // settings 只是 DataStore 订阅的最新快照，订阅断掉或写盘在途时会滞后成「开」：
+        // 写库这一刻必须重读持久化开关再决定，否则用户刚关掉的开关会被绕过（VOCA-885）。
+        val cached = settings
         serviceScope.launch(Dispatchers.IO) {
-            store.record(decision.code, decision.text, UserDictMode.WUBI)
+            val persisted = runCatching {
+                SettingsStore.keyboardSettingsFlow(this@IspeechImeService).first()
+            }.getOrNull()
+            if (phraseLearnGate(cached.learning, persisted?.learning) == PhraseLearnGate.SKIP_DISABLED) {
+                Log.d(
+                    TAG,
+                    "phrase_learn skipped reason=disabled " +
+                        "cached=${cached.learning} persisted=${persisted?.learning}",
+                )
+                return@launch
+            }
+            Log.i(TAG, "phrase_learn commit code=${decision.code} text=${decision.text}")
+            AppContainer.userDict(this@IspeechImeService)
+                .record(decision.code, decision.text, UserDictMode.WUBI)
         }
     }
 

@@ -1,0 +1,86 @@
+host_utc   2026-12-05T05:07–05:17Z (13:07–13:17 CST)
+host       MStudio
+layer      SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
+serial     emulator-5572（本单专用 AVD voca885_sit，独立于 emulator-5562/5570/其他）
+android    14 / sdk 34 / sdk_gphone64_arm64 / 1080x2340
+
+## 1) 交付包
+$ git log --oneline -1            # 分支 agent/sre/voca-885
+b862c9d fix(phrase): 学习开关写库以持久化值为准，堵住缓存滞后绕过（VOCA-885）
+$ shasum -a 256 ~/ispeech-artifacts/ispeech-sit-voca885-vc9-20261205-1307.apk
+2bb17822ffbe9c3cbb1ffda3e2dd46dfc7c5fb70bf392a9024d19952a6207993
+$ aapt2 dump badging <apk> | head -1
+package: name='com.ispeech.ime' versionCode='9' versionName='1.5'
+$ unzip -p <apk> 'classes*.dex' | strings | grep -c "persisted="
+1                                # 修复后的 skip 日志字段在包里
+
+## 2) 部署到 SIT（独立实例）
+$ emulator -avd voca885_sit -port 5572 -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+INFO | Boot completed in 23783 ms
+$ adb -s emulator-5572 install -r .../ispeech-sit-voca885-vc9-20261205-1307.apk
+Performing Streamed Install
+Success
+$ adb -s emulator-5572 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|lastUpdateTime='
+versionCode=9 minSdk=26 targetSdk=34
+versionName=1.5
+lastUpdateTime=2026-12-05 13:07:58
+$ adb -s emulator-5572 pull <pm path> base.apk && shasum -a 256 base.apk
+2bb17822ffbe9c3cbb1ffda3e2dd46dfc7c5fb70bf392a9024d19952a6207993   ← 与交付包逐字一致
+$ adb -s emulator-5572 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService
+$ adb -s emulator-5572 shell settings get secure default_input_method
+com.ispeech.ime/com.ispeech.input.IspeechImeService
+
+## 3) 版本显示门禁
+$ python3 tools/deploy/check_version_display.py -s emulator-5572
+SUMMARY: passed=3 failed=0 warned=0   # 包管理器 / 主页 / 关于页均 1.5
+
+## 4) AC-3.8 正反两例（qa-evidence/voca885-sit/smoke/，run_ac38.sh）
+# 设备侧读持久化开关（DataStore preferences_pb）自证：
+#   learning = 0/1 写在 files/datastore/ispeech_settings.preferences_pb
+# 输入态 WUBI（input_method_mode=WUBI）；宿主 = 系统「新建联系人」名字栏；每例 pm clear 后单独复现。
+
+### 反例（learning=false）→ PASS
+prefs  0a0e 0a08 6c65 6172 6e69 6e67 1202 0800 = learning=false
+logcat 12-05 13:11:02.233 D/IspeechIme( 6076): phrase_learn skipped reason=disabled cached=false persisted=false
+dict   before 1 行 → after 1 行（header-only，无 klge/qtal/klqt）
+
+### 正例（learning=true）→ PASS（功能未被关死）
+prefs  0a0e 0a08 6c65 6172 6e69 6e67 1202 0801 = learning=true
+logcat 12-05 13:11:17.636 I/IspeechIme( 6377): phrase_learn commit code=klqt text=喂猫
+dict   1 行 → 4 行：klge 喂 / qtal 猫 / klqt 喂猫
+
+# UI 侧开关（设置 → 键盘与输入 → 用户词频学习）也已实测：点一次后
+# xxd preferences_pb = 1202 0800；再点一次 = 1202 0801，开关与持久化一致。
+# 日志缓存值也随之为 false：13:09:58 D/IspeechIme( 4928): phrase_learn skipped reason=disabled cached=false persisted=false
+
+## 5) 真实 Chrome 巡检（qa-evidence/voca885-sit/chrome/patrol.json，Google Chrome 158.0.8127.108）
+$ python3 patrol.py     # channel=chrome headless，无 --disable-features
+/                        404 131B   0 pageerror
+/api/v1/health           404 131B   0 pageerror
+/api/v1/platform/status  404 131B   0 pageerror
+/api/auth/login          404 131B   0 pageerror
+/api/sync/all            404 131B   0 pageerror
+/api/ai/generate         405  31B   0 pageerror  {"error":"Method not allowed"}
+# 4xx 全为后端未实现路由 / 方法预期，与本次改动无关（本单只动本地学习判定）；
+# 与 VOCA-883/884 同后端、同读数，非本次发布会引入。
+# 注意：带 --disable-features=HttpsUpgrades,SafeBrowsing 时本机 Chrome 对该域名一律
+# ERR_BLOCKED_BY_CLIENT（neverssl.com 同样被拦），故本轮用默认参数跑，curl 同 URL 读数一致。
+
+## 6) 界面巡检（qa-evidence/voca885-sit/settings/，模拟器层 8 页）
+主页          PASS  7 项菜单（引擎与词典 / 键盘与输入 / Quick Phrases / csBaby / 输入统计 / Theme / About），版本 v1.5
+键盘与输入    PASS  中文输入法（拼音/五笔）、键盘高度 3 档、候选数量 5/7/9
+键盘与输入·下滚 PASS  用户词频学习 / 拼音混输 / 模糊音 / 繁体输出 / 空格长按 / 用户词库
+引擎与词典    PASS  Dictionary Summary 165599 / 114116 / 75034 / 90565，规则开关 3 项
+Quick Phrases PASS  Import CSV / 从远程同步 / Save & Sync
+输入统计      PASS  今日/累计字数、上屏次数、候选命中率
+About         PASS  Version 1.5 + Dictionary Summary
+$ adb -s emulator-5572 shell "logcat -d | grep -cE 'FATAL EXCEPTION|NullPointerException|ANR in'"
+0
+
+## 7) 本次零环境配置变化
+仅 App 内 Kotlin 代码 + versionCode 常量 + 静态检查脚本断言；未改环境变量、配置文件、
+Feature Flag、密钥、证书、部署脚本变量、第三方参数。
+
+## 8) 真机层（不在本单）
+`adb devices -l` 只有 emulator-5572；`ioreg -p IOUSB -l -w 0 | grep -ciE 'HUAWEI|ALN-AL00|MRR-W29'` = 0，
+真机 UDTGK22212000004 当前未接入。真机 AC-3.8 复跑归 VOCA-657（测试工程师 MBP）。
