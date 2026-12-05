@@ -55,3 +55,115 @@ PASS: 包管理器版本（emulator-5560）：versionName=1.5
 PASS: 主页展示版本 = 1.5（与包一致）
 WARN: 未能从首页定位「关于智语」入口（该项未判定）
 SUMMARY: passed=2 failed=0 warned=1
+
+## 6) AC-3.4 复跑日志原文（vc7 构建，emulator-5560；层=模拟器，不顶替真机）
+
+# 过滤命令（每轮清 logcat 后按用例抓取）
+$ adb -s emulator-5560 logcat -c
+$ adb -s emulator-5560 logcat -d -s IspeechIme | grep -E 'phrase_learn'
+$ adb -s emulator-5560 shell cat /data/data/com.ispeech.ime/files/user_dict.txt
+
+# AC-3.4① 连拼两字、不动光标（smoke/c1-r*.log，逐字原文）
+12-05 11:34:28.821 I/IspeechIme( 4424): phrase_learn commit code=klqt text=喂猫
+12-05 11:34:42.255 I/IspeechIme( 4730): phrase_learn commit code=klmm text=喂山
+12-05 11:34:55.590 I/IspeechIme( 5022): phrase_learn commit code=klii text=喂水
+
+# AC-3.4① 词库落盘（smoke/user_dict-c1-after-r0*.txt，逐轮原文）
+# r01 after
+# 用户词频 / 自造词（自动生成，可在设置页管理）
+klge	喂	1	wb
+qtal	猫	1	wb
+klqt	喂猫	1	wb
+# r02 after
+# 用户词频 / 自造词（自动生成，可在设置页管理）
+klge	喂	1	wb
+mmmm	山	1	wb
+klmm	喂山	1	wb
+# r03 after
+# 用户词频 / 自造词（自动生成，可在设置页管理）
+klge	喂	1	wb
+iiii	水	1	wb
+klii	喂水	1	wb
+
+# 口径更正（本轮实读，不改判据）：c1-before-r01/r02/r03 三份原文均为
+#   cat: /data/data/com.ispeech.ime/files/user_dict.txt: No such file or directory
+# 即 r02/r03 是在词库文件已不存在（被清空/重装）的状态下起跑的 ⇒
+#   本轮 c1 的 3 轮**不是**「同会话不清库连续跑」，不能据此宣称覆盖了「词库增长后的去重与写盘路径」。
+#   同会话 10 次不清库的形态由 r3-smoke 轮（qa-evidence/voca883-sit/r3-smoke/ac1/，
+#   user_dict 1→22 行同一 pid 10574）覆盖；真机轮仍须按 VOCA-657 的「同会话不清库」口径重跑。
+
+# AC-3.4② 首字后 MOVE_HOME 真移光标、等 0.9s（> SELF_WRITE_GRACE_MILLIS=300）再拼第二字
+# （smoke/c2-r*.log，逐字原文；任何 commit 为 0）
+12-05 11:35:08.075 D/IspeechIme( 5280): phrase_learn skipped reason=interrupt pos=0 prev=1
+12-05 11:35:22.376 D/IspeechIme( 5542): phrase_learn skipped reason=interrupt pos=0 prev=1
+
+# AC-3.4② 词库无新增（smoke/user_dict-c2-after-r01.txt 原文，只有首字「喂」，无「喂猫」）
+# 用户词频 / 自造词（自动生成，可在设置页管理）
+klge	喂	1	wb
+qtal	猫	1	wb
+
+# smoke/SUMMARY.txt 原文
+AC1 r1: commit=1 interrupt=0 dict klqt before=0 after=1
+AC1 r2: commit=1 interrupt=0 dict klqt before=0 after=0
+AC1 r3: commit=1 interrupt=0 dict klqt before=0 after=0
+AC2 r1: interrupt=1 any_commit=0 dict klqt before=0 after=0
+AC2 r2: interrupt=1 any_commit=0 dict klqt before=0 after=0
+
+# AC-3.4③（切短语面板再切回）：本轮未取到读数
+#   工具栏「短语」键坐标探测未命中 → panel_opened=False；空留痕已在 a9608cc 剔除，
+#   判据不变，r2/r3 两轮旧证据（qa-evidence/voca883-sit/r3-smoke/ac3/）对同一逻辑代码仍成立。
+#   需在真机复跑时一并补，归 VOCA-657。
+
+## 7) 真实 Chrome 巡检原文（chrome/patrol.json）
+
+$ node .tmp/patrol-run/patrol.js   # base=http://api.agentai0.com channel=chrome headless
+ranAt        2026-12-05T03:39:33.976Z
+browser      Google Chrome (channel chrome, headless)
+口径          本仓库 0 个 .html / 0 处 WebView，SIT 为 Android 模拟器实例，无可逐页巡检站点；
+              故 Chrome 只覆盖唯一联网面 BuildConfig.API_BASE_URL=http://api.agentai0.com
+
+path                        http        rendered  consoleErrors  结论
+/                           404         true      2             后端根不可浏览（非产品面）
+/api/v1/health              404         true      1             未实现（README 未承诺）
+/api/v1/platform/status     404         true      1             未实现
+/api/auth/login             404         true      1             未实现
+/api/sync/all               404         true      1             未实现
+/api/ai/generate            405         false     1             在线：GET 405 / POST 401，属预期
+
+# 逐页截图（chrome/shots/）：_.png、_api_ai_generate.png、_api_auth_login.png、
+#   _api_sync_all.png、_api_v1_health.png、_api_v1_platform_status.png
+# 判定：无白屏、无 JS pageerror；4xx 全部来自后端未实现路由或方法/鉴权预期行为，
+#   非本次发布引入，不判发布失败（风险已登记：README §228–232 契约与实测不符，建议另开单）。
+
+## 8) 推库自证（质检打回项 1 的验收命令）
+
+质检 FAIL 的根因是 vc7 的 commit 与证据**未推远端**，现补推 `agent/sre/voca-883`，
+本机（MStudio）实跑：
+
+$ git ls-remote origin refs/heads/agent/sre/voca-883
+a9608cc82f1bac47a90ef37123f07f507ee0f9fa	refs/heads/agent/sre/voca-883
+
+$ git clone --quiet --filter=blob:none --no-checkout --depth 1 \
+    --single-branch --branch agent/sre/voca-883 <repo> _verify883
+$ git -C _verify883 rev-parse HEAD
+a9608cc82f1bac47a90ef37123f07f507ee0f9fa      # = 交付 commit，可从零克隆拿到
+
+$ git -C _verify883 sparse-checkout set app/build.gradle.kts qa-evidence/voca883-vc7 && git -C _verify883 checkout
+$ grep -n 'versionCode =\|versionName =' _verify883/app/build.gradle.kts
+40:        versionCode = 7
+41:        versionName = "1.5"
+$ find _verify883/qa-evidence/voca883-vc7 -type f | wc -l
+35                                            # 证据目录随分支可获取
+
+$ git diff --name-only d26408e..HEAD | grep -v '^qa-evidence/'
+app/build.gradle.kts                          # 唯一代码改动（vc 5→7），与交付声明一致
+$ git diff --stat d26408e..HEAD -- app gradle settings.gradle.kts build.gradle.kts tools
+                                              # 空：除 app/build.gradle.kts 外无代码改动
+
+# 交付包本机复核（与服务地址无关，直接对文件）
+$ aapt2 dump badging ispeech-sit-voca883-vc7-20261205-1131.apk | head -1
+package: name='com.ispeech.ime' versionCode='7' versionName='1.5' ...
+$ shasum -a 256 ispeech-sit-voca883-vc7-20261205-1131.apk
+1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b
+$ unzip -p <apk> 'classes*.dex' | strings | grep -c shouldInterruptOnSelection
+1

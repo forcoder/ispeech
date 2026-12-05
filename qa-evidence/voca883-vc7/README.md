@@ -43,11 +43,18 @@
 
 * `c1-r01..03.log` — AC-3.4① 连拼两字、不动光标：**commit 3/3、`reason=interrupt` 0**；
   对应词库条目逐轮落盘（`klqt 喂猫` / `klmm 喂山` / `klii 喂水`，见 `smoke/user_dict-c1-*`）。
+  **口径更正（本轮实读）**：`c1-before-r01/r02/r03` 三份原文均为
+  `No such file or directory` ⇒ 这 3 轮**不是**同会话不清库连续跑，不能据它宣称覆盖了
+  「词库增长后的去重与写盘路径」；该形态由 `qa-evidence/voca883-sit/r3-smoke/ac1/`
+  （同一 pid 10574、词库 1→22 行）覆盖，真机轮仍须按 VOCA-657「同会话不清库」口径重跑。
 * `c2-r01..02.log` — AC-3.4② 首字后 MOVE_HOME 真移光标、等 0.9s 再拼第二字：
   **`reason=interrupt` 2/2、任何 commit 0**，词库 `klqt` 零新增。
 * AC-3.4③（切短语面板再切回）：本轮**未取得面板打开读数** —— 工具栏「短语」键在本轮
   坐标探测中未命中，`panel_opened=False`，该用例本轮不计入结论；判据未变，
   r2/r3 两轮在上一交付包上的 3/3、2/2 通过仍成立（见 `qa-evidence/voca883-sit-r2/`）。
+  **补充**：`voca883-sit/r3-smoke/ac3/` 的 `case3-0*.log` 均为 1 字节空文件，
+  只能作「面板已打开（截图在）」的旁证，不能作「无 commit 日志」的判据；
+  该用例须在真机复跑时重新取证。
 
 ## 发布巡检
 
@@ -96,3 +103,34 @@
    建议单开 issue 给后端核对契约（本单不改）。
 3. **AC-3.4③ 本轮未取读数**（面板键未命中）；判据与既有证据不变，需在真机复跑时一并补。
 4. 本次**零环境配置变化**（仅版本号常量），无配置项增删改。
+
+## `source=word_candidate` 归因（质检打回项 3 的去向）
+
+真机 `01a24441` 报的失败形态是：
+
+```text
+D IspeechIme: phrase_learn skipped reason=interrupt count=3 source=word_candidate first=件 second=阿
+```
+
+本仓库代码对该形态有确定解释，**不是光标误判**：
+
+| 事实 | 依据 |
+|---|---|
+| `source` 由 `sourceOf()` 判定，只有 `kind==WUBI && 码点数==1` 才是 `single_char` | `IspeechImeService.kt:1169-1174` |
+| `WUBI` 只在 `WubiEngine.candidates()` 里由 `!entry.isPhrase` 产出 | `WubiEngine.kt:237` |
+| `entry.isPhrase` 来自码表第 4 列 `p`；`wubi86.dict` 中「件」「阿」两字均为 `s`（单字） | `WubiEngine.kt:63`；`awk '$2=="件"\|$2=="阿"'` 实测 |
+| 任何 `source != SINGLE_CHAR` 的上屏都会 `skipIfPending(INTERRUPT)` 并清掉上一跳 | `PhraseLearningTracker.kt:onCommit` |
+
+⇒ 真机那次点中的候选**不是** `WUBI` 档单字，而是 `WUBIPHRASE` / `PINYIN` 等其它档位
+（该机默认拼音态，`kind=PINYIN` 一律归 `word_candidate`）。即：
+
+- 883 原定根因（两次单字上屏被 `onUpdateSelection` 误判成中断）**在本轮真机上未复现**；
+- 卡住 AC-3.4① 的是**用例没点中首屏单字候选**（或该码首屏本就被词组占满），
+  属 VOCA-657 用例选取问题 + 缺一条 `candidate.kind` 原始档位日志，**不是本单学习链路缺陷**。
+
+**去向**：已单开 **VOCA-884**（id `01a2445d-f8d4-7539-b97e-06080b000aa2`，
+「词组学习日志缺原始候选档位：source=word_candidate 无法归因到 WUBIPHRASE/PINYIN」），
+派给前端工程师，只加 `candidate_kind=` 日志、不改行为；VOCA-657 真机复跑时按该日志
+把用例收紧到「必须点到 `kind=wubi` 的单字候选」。本单**不改代码**——
+因为改了就得重出包、sha 对拍全部作废，而质检要的正是 vc7 包的 sha 对拍；
+加日志属另一单的取证增强，不塞进本次交付。
