@@ -12,7 +12,10 @@
 | `ac3-panel-open.png` | AC-3：首字后点「短语」键，IME 面板 top 从 1429 抬到 585（面板自证真的打开） |
 | `ac3-panel-switch.log` | AC-3：返回键关面板再拼第二字，**空**（无 commit、无 skipped） |
 | `ac3-final-field.png` | AC-3 结束输入框仍只有首字，未成词 |
-| `case3-0*` | 交接工装 `scripts/qa/voca657/device_6cases.py --cases 3` 的两次独立面板开合取证 |
+
+> **本目录为已被质检 FAIL 的首轮证据，保留仅作追溯，读数不可作为验收依据。**
+> 有效证据见 `qa-evidence/voca883-sit-r2/`。此处曾引用 `case3-0*`，该文件从未入库（`git ls-files` 0 命中），
+> 已删除该引用；AC-3 的实文件证据见 `voca883-sit-r2/ac3/`。
 
 ## 词库侧证据（设置 → 键盘与输入 → 用户词库）
 AC-1 后 `喂猫` 计数 ×13（AC-1 前 ×9）；AC-3 前后均 ×13，**无新增**。

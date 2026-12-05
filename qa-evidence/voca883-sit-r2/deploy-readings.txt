@@ -1,0 +1,26 @@
+host_utc    2026-12-05T00:29:12Z
+device      emulator-5554 (emulator layer, does NOT substitute real device)
+ro.kernel.qemu 1
+model       sdk_gphone64_arm64
+sdk         34
+--- dumpsys package com.ispeech.ime
+    versionCode=5 minSdk=26 targetSdk=34
+    versionName=1.5
+    lastUpdateTime=2026-12-05 08:16:40
+      firstInstallTime=2026-12-05 08:16:40
+--- pm path
+package:/data/app/~~h6j_qmWKFS97ck-yZZWzhQ==/com.ispeech.ime-B7QhmUHrApo4krhSmHZg3A==/base.apk
+--- device base.apk sha256 (pulled)
+b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c  /tmp/deployed883.apk
+--- local artifact sha256
+b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c  /Users/cookie/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+--- on-device base.apk dex symbol count (from pulled apk)
+classes.dex: 0
+classes2.dex: 0
+classes3.dex: 1
+## 部署后复核（交接时刻读数，2026-12-05T00:29Z 之后 pm clear + ime enable/set）
+versionName/Code:  versionCode=5 minSdk=26 targetSdk=34  versionName=1.5 
+lastUpdateTime :  lastUpdateTime=2026-12-05 08:16:40
+device sha256  : b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c
+default IME    : com.ispeech.ime/com.ispeech.input.IspeechImeService
+user_dict      : # 用户词频 / 自造词（自动生成，可在设置页管理）|

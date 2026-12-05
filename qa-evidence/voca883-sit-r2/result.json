@@ -1,0 +1,53 @@
+{
+  "ac2": {
+    "verdict": "pass",
+    "rows": [
+      {
+        "i": 1,
+        "interrupt": 1,
+        "any_commit": false,
+        "dict_before": 0,
+        "dict_after": 0,
+        "dict_after_raw": []
+      },
+      {
+        "i": 2,
+        "interrupt": 1,
+        "any_commit": false,
+        "dict_before": 0,
+        "dict_after": 0,
+        "dict_after_raw": []
+      },
+      {
+        "i": 3,
+        "interrupt": 1,
+        "any_commit": false,
+        "dict_before": 0,
+        "dict_after": 0,
+        "dict_after_raw": []
+      }
+    ]
+  },
+  "ac3": {
+    "verdict": "pass",
+    "panel_found": true,
+    "rows": [
+      {
+        "i": 1,
+        "panel_opened": true,
+        "ime": "1020→1917",
+        "any_commit": false,
+        "dict_before": 0,
+        "dict_after": 0
+      },
+      {
+        "i": 2,
+        "panel_opened": true,
+        "ime": "1020→1917",
+        "any_commit": false,
+        "dict_before": 0,
+        "dict_after": 0
+      }
+    ]
+  }
+}
