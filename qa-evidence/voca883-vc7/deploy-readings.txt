@@ -167,3 +167,40 @@ $ shasum -a 256 ispeech-sit-voca883-vc7-20261205-1131.apk
 1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b
 $ unzip -p <apk> 'classes*.dex' | strings | grep -c shouldInterruptOnSelection
 1
+
+## 9) JVM 单测与 main 基线对拍（AC-4 / 打回项 2 的门禁部分）
+
+环境：MStudio 本机，JDK 17，Gradle 8.4 `--offline --no-daemon`；
+`-Pkotlin.compiler.execution.strategy=in-process` 与 `-Djava.io.tmpdir=<workdir>/.tmp`
+是本机沙箱所需（默认 kotlin daemon 与本机 /var/folders 不可写会直接崩）。
+
+$ git clone --branch main git@github.com:forcoder/ispeech.git _base883   # 基线
+$ git -C _base883 rev-parse --short HEAD
+fd1d686
+
+$ ./gradlew --offline --no-daemon -g <ghome> :app:testDebugUnitTest   # main @ fd1d686
+$ python3 <聚合> _base883/app/build/test-results/testDebugUnitTest
+main   : total=218 failed={'AgentDispatcherTest': 1}
+
+$ ./gradlew … :app:testDebugUnitTest                                   # 本分支 @ b64ba91
+branch : total=222 failed={'AgentDispatcherTest': 1}
+new failures on branch: []        # 零新增失败
+newly passing: []
+
+# AgentDispatcherTest 的失败原因（main 上同型，不计回归）：
+java.lang.RuntimeException: Delegate runner
+  androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner for AndroidJUnit4 could not be found.
+
+# 本单新增的用例确实在分支上且全绿（main 上只有 1 例，分支 5 例）
+main   SelectionSelfCausedTest tests=1 failures=0
+branch SelectionSelfCausedTest tests=5 failures=0
+  - VOCA-883 两次单字上屏之间迟到的自因回调不得清掉上一跳   pass
+  - VOCA-883 用户真的移动光标仍必须中断                     pass
+  - VOCA-883 迟到的回调若带选区仍按他因处理                 pass
+  - selection 中断判定表逐行成立                            pass
+  - 自因判定表逐行成立                                      pass
+PhraseLearningTrackerTest tests=17 failures=0（含 AC3-1/2/3/4/5/9 全 pass）
+
+# 说明：本轮的 45 个失败是本机沙箱不可写 /var/folders 导致（junit 临时文件），
+# 加 -Djava.io.tmpdir 后同一命令只剩 AgentDispatcherTest 1 个已知失败；
+# 两次运行同一代码、同一命令，仅 tmpdir 不同，不是放宽判据。
