@@ -80,3 +80,36 @@ $ adb -s emulator-5570 shell logcat -d | grep -cE 'FATAL EXCEPTION|NullPointerEx
 ## 7) 本次零配置变化
 仅使用 vc7 包内既有配置；未改环境变量 / 配置文件 / Feature Flag / 密钥 / 部署脚本变量。
 真机装机与真机 AC 归 VOCA-657（本机 adb 无真机枚举）。
+
+## 8) 验收入口复原（2026-12-05T05:0x–05:1xZ，SRE 复核轮）
+
+交接时（04:50Z）承诺给人类的入口是 `emulator-5570`。05:07Z 复核发现该实例与 AVD 均已不存在
+（`adb devices` 空表、`~/.android/avd/` 无 `voca883_sit`），即人类照 README 无法复验。本轮已复原并复验：
+
+$ avdmanager create avd -n voca883_sit -k 'system-images;android-34;google_apis;arm64-v8a' --force
+$ emulator -avd voca883_sit -port 5570 -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+INFO | Boot completed in 23003 ms
+
+$ adb -s emulator-5570 install -r ispeech-sit-voca883-vc7-20261205-1131.apk
+Performing Streamed Install
+Success
+$ adb -s emulator-5570 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|lastUpdateTime='
+    versionCode=7 minSdk=26 targetSdk=34
+    versionName=1.5
+    lastUpdateTime=2026-12-05 13:10:20
+$ adb -s emulator-5570 shell sha256sum <device base.apk>
+1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b   # = 交付包，逐字一致
+
+$ adb -s emulator-5570 shell ime enable/set com.ispeech.ime/com.ispeech.input.IspeechImeService
+$ adb -s emulator-5570 shell settings get secure default_input_method
+com.ispeech.ime/com.ispeech.input.IspeechImeService
+
+$ python3 tools/deploy/check_version_display.py -s emulator-5570
+SUMMARY: passed=3 failed=0 warned=0
+
+$ adb -s emulator-5570 logcat -d | grep -cE 'FATAL EXCEPTION|NullPointerException|ANR in'
+2
+# 归属核验：两条分别来自 pid 1475(dlpn)、1516(GmsPipelineLogger)，均为系统进程；
+# 本应用 pid 4849 命中数 = 0。
+
+复核结论：交付包 identity 未变（vc7 / 1.5 / sha 一致），SIT 层仍 PASS。

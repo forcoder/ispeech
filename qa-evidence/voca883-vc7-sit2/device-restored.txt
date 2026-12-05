@@ -1,0 +1,7 @@
+host_utc   2026-12-05T05:12:05Z
+serial     emulator-5570
+avd        voca883_sit
+qemu       1
+boot       1
+apk_sha256_device 1b53fcefb24457504c166f46b5334733000523a9a123311a22e453ad3666ba0b
+default_ime com.ispeech.ime/com.ispeech.input.IspeechImeService
