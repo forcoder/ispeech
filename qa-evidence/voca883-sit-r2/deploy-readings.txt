@@ -1,26 +1,61 @@
 host_utc    2026-12-05T00:29:12Z
+host        MStudio
 device      emulator-5554 (emulator layer, does NOT substitute real device)
 ro.kernel.qemu 1
 model       sdk_gphone64_arm64
 sdk         34
---- dumpsys package com.ispeech.ime
+
+## 命令原文 + 输出（均在本机 MStudio 实跑）
+
+### 1) 装包（签名与首轮不同，-r 装不上，必须先卸载）
+$ adb -s emulator-5554 uninstall com.ispeech.ime
+Success
+$ adb -s emulator-5554 install -r ~/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+Performing Streamed Install
+Success
+
+### 2) dumpsys package com.ispeech.ime
+$ adb -s emulator-5554 shell dumpsys package com.ispeech.ime | grep -E "versionCode|versionName|lastUpdateTime|firstInstallTime"
     versionCode=5 minSdk=26 targetSdk=34
     versionName=1.5
     lastUpdateTime=2026-12-05 08:16:40
       firstInstallTime=2026-12-05 08:16:40
---- pm path
+
+### 3) pm path
+$ adb -s emulator-5554 shell pm path com.ispeech.ime
 package:/data/app/~~h6j_qmWKFS97ck-yZZWzhQ==/com.ispeech.ime-B7QhmUHrApo4krhSmHZg3A==/base.apk
---- device base.apk sha256 (pulled)
+
+### 4) 从设备回拉 base.apk 并算 sha256（自证设备上跑的就是交付包）
+$ adb -s emulator-5554 pull $(adb -s emulator-5554 shell pm path com.ispeech.ime | sed 's/package://') /tmp/deployed883.apk
+$ shasum -a 256 /tmp/deployed883.apk
 b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c  /tmp/deployed883.apk
---- local artifact sha256
+
+### 5) 交付包本机 sha256（与上面一致 = 设备上就是这个包）
+$ shasum -a 256 ~/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
 b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c  /Users/cookie/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
---- on-device base.apk dex symbol count (from pulled apk)
-classes.dex: 0
-classes2.dex: 0
-classes3.dex: 1
+
+### 6) 回拉包内 dex 符号计数（修复是否真在设备上）
+$ unzip -p /tmp/deployed883.apk classes.dex  | strings | grep -c shouldInterruptOnSelection
+0
+$ unzip -p /tmp/deployed883.apk classes2.dex | strings | grep -c shouldInterruptOnSelection
+0
+$ unzip -p /tmp/deployed883.apk classes3.dex | strings | grep -c shouldInterruptOnSelection
+1
+（首轮设备上是 0 = 包被同机其它 run 覆盖成未含修复的 1.6 构建）
+
 ## 部署后复核（交接时刻读数，2026-12-05T00:29Z 之后 pm clear + ime enable/set）
 versionName/Code:  versionCode=5 minSdk=26 targetSdk=34  versionName=1.5 
 lastUpdateTime :  lastUpdateTime=2026-12-05 08:16:40
 device sha256  : b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c
 default IME    : com.ispeech.ime/com.ispeech.input.IspeechImeService
 user_dict      : # 用户词频 / 自造词（自动生成，可在设置页管理）|
+
+## 2026-12-05 本轮复核实跑（交接时再核一次，防止设备侧在此期间被覆盖）
+$ adb devices -l
+List of devices attached
+（空表：本轮 SIT 模拟器已下线，真机亦不在线 ⇒ 无法再回拉比对；上一节 00:29Z 的回拉读数是最后一次可达读数）
+
+$ shasum -a 256 ~/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+b6f0c267f5b47d3f4a7c67ee0779f16f4fce602364d4a80e252b4d99db842c3c  /Users/cookie/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk
+$ unzip -p ~/ispeech-artifacts/ispeech-sit-voca883-20261204-2341.apk classes3.dex | strings | grep -c shouldInterruptOnSelection
+1
