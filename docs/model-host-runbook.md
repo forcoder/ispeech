@@ -296,9 +296,9 @@ jobs:
 > 未做（属外部资源变更，需人类拍板后由 SRE 执行）：把该 zip 镜像到 `delivery-service-smzk`
 > 以摆脱境外单源；`check_model_host.py` 目前只探测 FunASR 的 `asrModelUrl`，不覆盖本条。
 
-## 11. 实测验证记录（AVD 见 §11.0–§11.1 / 真机见 §11.4）
+## 11. 实测验证记录（AVD 见 §11.0–§11.1.1 / 真机见 §11.4）
 
-> VOCA-476 的取证留痕。§11.0–§11.1 为 AVD（`emulator-5554`）读数，**§11.4 为真机
+> VOCA-476 的取证留痕。§11.0–§11.1.1 为 AVD（`emulator-5554`）读数，**§11.4 为真机
 > （`UDTGK22212000004` / HUAWEI MRR-W29 / Android 12）读数**。
 >
 > **真机项状态（2026-12-04 已取证）**：§8 检查表第 5 项「真机走通下载 100% → 解压 → 识别一句话」
@@ -486,7 +486,7 @@ jobs:
 | **R-4** 切 VOSK 引擎 | **PASS** | 切「离线识别（内置）」→「语音识别设置已保存」；触发后 `I/VoskAPI: ReadDataFiles():model.cc:223) Decoding params beam=12`（Vosk 自有加载日志，区别于 sherpa-onnx） |
 | **R-5** 断网 / 源不可达 | **PASS** | `svc wifi/data disable` → `ping: Network is unreachable`；触发 → `下载失败(1/3~3/3): Unable to resolve host "delivery-service-smzk.oss-cn-guangzhou.aliyuncs.com"` → `funasr category=PREPARE_FAILED … 期望完成标记=.ready-b77920048-sda92b3db5218`；三次用尽后放弃，**不卡「识别中」**、不留脏 `.part`；网络已恢复 |
 
-**两处如实说明（不得被后续引用成更强的结论）**：
+**三处如实说明（不得被后续引用成更强的结论）**：
 
 1. **R-2 未做「篡改包内容 + 前后 sha256 比对」版**：设备非 `debuggable`，`adb root` 被拒
    （`adbd cannot run as root in production builds`），`/data/user/0/com.ispeech.ime/files` 无写权限，
