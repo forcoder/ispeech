@@ -11,6 +11,7 @@ import com.ispeech.settings.store.KeyboardSettings
 import com.ispeech.settings.store.KeyboardSize
 import com.ispeech.settings.store.SettingsStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -83,7 +84,10 @@ class KeyboardViewModel(application: Application) : AndroidViewModel(application
 
     fun setLearning(enabled: Boolean) {
         _settings.value = _settings.value.copy(learning = enabled)
-        viewModelScope.launch { SettingsStore.setLearning(app, enabled) }
+        // 这是本次改动唯一的落盘点：点完立刻退出本页也不能把写盘取消掉。
+        // viewModelScope 随页面销毁取消，DataStore 1.0 的写被取消会连待写值一起丢，
+        // 文件留在 0 字节 / 缺键状态 —— 正是真机 vc10「设置页显示关、日志却 commit」的现场。
+        viewModelScope.launch(NonCancellable) { SettingsStore.setLearning(app, enabled) }
     }
 
     fun setPinyinMixed(enabled: Boolean) {

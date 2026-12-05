@@ -43,6 +43,7 @@ import com.ispeech.engine.CommitSource
 import com.ispeech.engine.LookupCandidate
 import com.ispeech.engine.LookupEngine
 import com.ispeech.engine.LookupKind
+import com.ispeech.engine.PhraseLearnGate
 import com.ispeech.engine.PhraseLearningDecision
 import com.ispeech.engine.PhraseLearningTracker
 import com.ispeech.engine.PhraseSkipReason
@@ -50,7 +51,9 @@ import com.ispeech.engine.PinyinEngine
 import com.ispeech.engine.QuickEntry
 import com.ispeech.engine.QuickLocator
 import com.ispeech.engine.WubiEngine
-import com.ispeech.engine.isSelfCausedSelectionChange
+import com.ispeech.engine.phraseLearnGate
+import com.ispeech.engine.phraseLearnGateLog
+import com.ispeech.engine.shouldInterruptOnSelection
 import com.ispeech.input.keyboard.KeyAction
 import com.ispeech.input.keyboard.KeyDef
 import com.ispeech.input.keyboard.KeyboardLayoutKind
@@ -61,6 +64,7 @@ import com.ispeech.settings.store.AsrSettings
 import com.ispeech.settings.store.ChineseInputMethod
 import com.ispeech.settings.store.KeyboardSettings
 import com.ispeech.settings.store.SettingsStore
+import com.ispeech.settings.store.readPersistedLearning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -478,12 +482,17 @@ class IspeechImeService : InputMethodService() {
     private fun observeSettings() {
         serviceScope.launch {
             SettingsStore.keyboardSettingsFlow(this@IspeechImeService).collect { latest ->
+                // settings 是本服务读学习开关的缓存来源：订阅若因副作用抛异常而中断，
+                // 之后关掉开关也不会再刷新，写库判定就退化到陈旧值（VOCA-885）。
+                // 副作用必须就地兜住，保住订阅本身。
                 settings = latest
-                softKeyboard?.keyHeightDp = latest.keyHeightDp
-                softKeyboard?.vibrate = latest.vibrate
-                candidateView?.vibrate = latest.vibrate
-                if (panel == Panel.SETTINGS) settingsPanel?.submit(latest, asr, chineseInputMethod)
-                refreshCandidates()
+                runCatching {
+                    softKeyboard?.keyHeightDp = latest.keyHeightDp
+                    softKeyboard?.vibrate = latest.vibrate
+                    candidateView?.vibrate = latest.vibrate
+                    if (panel == Panel.SETTINGS) settingsPanel?.submit(latest, asr, chineseInputMethod)
+                    refreshCandidates()
+                }.onFailure { Log.w(TAG, "应用键盘设置失败，已忽略以保订阅存活", it) }
             }
         }
         serviceScope.launch {
@@ -1190,7 +1199,12 @@ class IspeechImeService : InputMethodService() {
         if (skipped.reason == PhraseSkipReason.UNDECIDABLE) {
             Log.w(TAG, "phrase_learn undecidable first=${skipped.first} second=${skipped.second} count=$count")
         } else {
-            Log.d(TAG, "phrase_learn skipped reason=${skipped.reason.name.lowercase()} count=$count")
+            // source 用于区分「真中断」（标点/单词候选/面板）与上屏链路异常（VOCA-883 复盘口径）
+            Log.d(
+                TAG,
+                "phrase_learn skipped reason=${skipped.reason.name.lowercase()} count=$count " +
+                    "source=${source.name.lowercase()} first=${skipped.first} second=${skipped.second}",
+            )
         }
     }
 
@@ -1201,15 +1215,23 @@ class IspeechImeService : InputMethodService() {
      * 学习开关只在「决定写库」这一刻检查——开关语义是「要不要落盘」，不是「要不要识别」，
      * 在事件入口短路会让切换瞬间的状态不自洽（ADR-0001 §1 失败分支）。
      * 写盘必须走 `Dispatchers.IO`：这是 AC-3.11「连续 10 次学习无 ANR」的实现前提。
+     *
+     * 判定不能只看 [settings] 这层内存快照：它是 DataStore 订阅的缓存，可能滞后，也可能
+     * 因为设置文件被写坏而被默认值填成「开」（真机 vc10 现场：`preferences_pb` 变 0 字节，
+     * 设置页显示关、日志却 commit）。所以写库前必须从磁盘读一次真实值再判定（VOCA-885）。
      */
     private fun learnPhrase(decision: PhraseLearningDecision) {
-        if (!settings.learning) {
-            Log.d(TAG, "phrase_learn skipped reason=disabled")
-            return
-        }
-        Log.i(TAG, "phrase_learn commit code=${decision.code} text=${decision.text}")
+        val cached = settings
         val store: UserDictStore = AppContainer.userDict(this)
         serviceScope.launch(Dispatchers.IO) {
+            val persisted = readPersistedLearning(this@IspeechImeService)
+            val gate = phraseLearnGate(cached.learning, persisted)
+            val gateText = phraseLearnGateLog(cached.learning, persisted, gate)
+            if (gate == PhraseLearnGate.SKIP_DISABLED) {
+                Log.d(TAG, "phrase_learn skipped reason=disabled $gateText")
+                return@launch
+            }
+            Log.i(TAG, "phrase_learn commit code=${decision.code} text=${decision.text} $gateText")
             store.record(decision.code, decision.text, UserDictMode.WUBI)
         }
     }
@@ -1219,7 +1241,7 @@ class IspeechImeService : InputMethodService() {
      *
      * 本服务每次 commit / setComposingText 都会触发一次回调，所以不能「收到回调就中断」，
      * 必须用 [lastKnownCursor] 区分自因与他因；判定本身抽在纯函数
-     * [isSelfCausedSelectionChange] 里，可 JVM 表驱动单测。
+     * [shouldInterruptOnSelection] 里，可 JVM 表驱动单测。
      */
     override fun onUpdateSelection(
         oldSelStart: Int,
@@ -1238,11 +1260,24 @@ class IspeechImeService : InputMethodService() {
         val composing = candidatesStart >= 0
         val withinSelfWrite =
             android.os.SystemClock.uptimeMillis() - selfWriteAt <= SELF_WRITE_GRACE_MILLIS
-        if (!composing && !withinSelfWrite &&
-            !isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)
+        // 真机回调常迟于宽限窗，且组合区（`klge`）折成一个汉字后光标相比基线是后退的，
+        // 只比时间/位置会把每次正常上屏都判成「用户移动光标」（VOCA-883）。再按内容认一次：
+        // 无选区且光标前文本正是最近一次自写上屏的原文，就是自己的上屏，与回调时间无关。
+        val cursorFollowsLastCommit = !composing && newSelStart == newSelEnd &&
+            lastCommit.isNotEmpty() && runCatching {
+                currentInputConnection?.getTextBeforeCursor(lastCommit.length, 0)?.toString() == lastCommit
+            }.getOrDefault(false)
+        if (shouldInterruptOnSelection(
+                composing = composing,
+                withinSelfWriteGrace = withinSelfWrite,
+                newSelStart = newSelStart,
+                lastKnownCursor = lastKnownCursor,
+                tolerance = selectionTolerance,
+                cursorFollowsLastCommit = cursorFollowsLastCommit,
+            )
         ) {
             phraseTracker.onInterrupt()
-            Log.d(TAG, "phrase_learn skipped reason=interrupt")
+            Log.d(TAG, "phrase_learn skipped reason=interrupt pos=$newSelStart prev=$lastKnownCursor")
         }
         lastKnownCursor = newSelStart
     }

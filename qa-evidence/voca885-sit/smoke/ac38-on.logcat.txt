@@ -1,0 +1,1 @@
+12-05 13:11:17.636 I/IspeechIme( 6377): phrase_learn commit code=klqt text=喂猫
