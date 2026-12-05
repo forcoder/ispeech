@@ -1123,7 +1123,7 @@ class IspeechImeService : InputMethodService() {
             return
         }
         learn(top)
-        commit(top.insertText, source = sourceOf(top))
+        commit(top.insertText, source = sourceOf(top), candidateKind = top.kind)
     }
 
     /** 上屏文本，清空组合状态；[allowAssociation] 为真时接着给联想候选 */
@@ -1131,10 +1131,11 @@ class IspeechImeService : InputMethodService() {
         text: String,
         allowAssociation: Boolean = true,
         source: CommitSource = CommitSource.WORD_CANDIDATE,
+        candidateKind: LookupKind? = null,
     ) {
         if (text.isEmpty()) return
         // 只有「单字候选上屏」可能参与词组学习；两跳之间出现任何其它上屏都算中断
-        onPhraseCommit(text, source)
+        onPhraseCommit(text, source, candidateKind)
         markSelfWrite()
         val out = convertHan(text)
         currentInputConnection?.commitText(out, 1)
@@ -1289,7 +1290,7 @@ class IspeechImeService : InputMethodService() {
     // ──────────────────────────────────────────────
 
     /** 把一次上屏喂给 tracker；成词则由 [learnPhrase] 写库。判定逻辑全在 tracker 内。 */
-    private fun onPhraseCommit(text: String, source: CommitSource) {
+    private fun onPhraseCommit(text: String, source: CommitSource, candidateKind: LookupKind?) {
         val decision = phraseTracker.onCommit(text, source)
         if (decision != null) {
             learnPhrase(decision)
@@ -1297,15 +1298,23 @@ class IspeechImeService : InputMethodService() {
         }
         val skipped = phraseTracker.lastSkip ?: return
         val count = phraseSkips.merge(skipped.reason, 1, Int::plus) ?: 1
+        // 原始候选档位：source 只区分到「单字 / 词候选」，非候选上屏（标点 / 语音 / 编码）记 unknown
+        val kind = candidateKind?.name?.lowercase() ?: "unknown"
+        val len = codePointLength(text)
         // 推导不出是 ADR §9 A3 风险的早期信号（推导规则与词库口径漂移），用 WARN
         if (skipped.reason == PhraseSkipReason.UNDECIDABLE) {
-            Log.w(TAG, "phrase_learn undecidable first=${skipped.first} second=${skipped.second} count=$count")
+            Log.w(
+                TAG,
+                "phrase_learn undecidable first=${skipped.first} second=${skipped.second} " +
+                    "count=$count candidate_kind=$kind len=$len",
+            )
         } else {
             // source 用于区分「真中断」（标点/单词候选/面板）与上屏链路异常（VOCA-883 复盘口径）
             Log.d(
                 TAG,
                 "phrase_learn skipped reason=${skipped.reason.name.lowercase()} count=$count " +
-                    "source=${source.name.lowercase()} first=${skipped.first} second=${skipped.second}",
+                    "source=${source.name.lowercase()} candidate_kind=$kind len=$len " +
+                    "first=${skipped.first} second=${skipped.second}",
             )
         }
     }
@@ -1502,7 +1511,12 @@ class IspeechImeService : InputMethodService() {
         if (!wasAssociation) {
             learn(candidate)
             val source = sourceOf(candidate)
-            commit(candidate.insertText, allowAssociation = false, source = source)
+            commit(
+                candidate.insertText,
+                allowAssociation = false,
+                source = source,
+                candidateKind = candidate.kind,
+            )
             return
         }
         // 联想词按已上屏的末字查出来，开头就是这个字，整词上屏会把它重复一遍：
@@ -1517,7 +1531,12 @@ class IspeechImeService : InputMethodService() {
             renderCandidateView()
             return
         }
-        commit(text, allowAssociation = false, source = CommitSource.ASSOCIATION)
+        commit(
+            text,
+            allowAssociation = false,
+            source = CommitSource.ASSOCIATION,
+            candidateKind = candidate.kind,
+        )
     }
 
     /** 组合码带下划线，等价于 macOS 版的 marked text 样式 */
