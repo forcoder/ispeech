@@ -53,6 +53,7 @@ import com.ispeech.engine.QuickLocator
 import com.ispeech.engine.WubiEngine
 import com.ispeech.engine.isSelfCausedSelectionChange
 import com.ispeech.engine.phraseLearnGate
+import com.ispeech.engine.phraseLearnGateLog
 import com.ispeech.input.keyboard.KeyAction
 import com.ispeech.input.keyboard.KeyDef
 import com.ispeech.input.keyboard.KeyboardLayoutKind
@@ -63,6 +64,7 @@ import com.ispeech.settings.store.AsrSettings
 import com.ispeech.settings.store.ChineseInputMethod
 import com.ispeech.settings.store.KeyboardSettings
 import com.ispeech.settings.store.SettingsStore
+import com.ispeech.settings.store.readPersistedLearning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -480,8 +482,9 @@ class IspeechImeService : InputMethodService() {
     private fun observeSettings() {
         serviceScope.launch {
             SettingsStore.keyboardSettingsFlow(this@IspeechImeService).collect { latest ->
-                // settings 是本服务读取学习开关的唯一来源：订阅若因副作用抛异常而中断，
-                // 之后关掉开关也不会再刷新、写库判定就被绕过（VOCA-885），副作用必须就地兜住。
+                // settings 是本服务读学习开关的缓存来源：订阅若因副作用抛异常而中断，
+                // 之后关掉开关也不会再刷新，写库判定就退化到陈旧值（VOCA-885）。
+                // 副作用必须就地兜住，保住订阅本身。
                 settings = latest
                 runCatching {
                     softKeyboard?.keyHeightDp = latest.keyHeightDp
@@ -1207,26 +1210,24 @@ class IspeechImeService : InputMethodService() {
      * 学习开关只在「决定写库」这一刻检查——开关语义是「要不要落盘」，不是「要不要识别」，
      * 在事件入口短路会让切换瞬间的状态不自洽（ADR-0001 §1 失败分支）。
      * 写盘必须走 `Dispatchers.IO`：这是 AC-3.11「连续 10 次学习无 ANR」的实现前提。
+     *
+     * 判定不能只看 [settings] 这层内存快照：它是 DataStore 订阅的缓存，可能滞后，也可能
+     * 因为设置文件被写坏而被默认值填成「开」（真机 vc10 现场：`preferences_pb` 变 0 字节，
+     * 设置页显示关、日志却 commit）。所以写库前必须从磁盘读一次真实值再判定（VOCA-885）。
      */
     private fun learnPhrase(decision: PhraseLearningDecision) {
-        // settings 只是 DataStore 订阅的最新快照，订阅断掉或写盘在途时会滞后成「开」：
-        // 写库这一刻必须重读持久化开关再决定，否则用户刚关掉的开关会被绕过（VOCA-885）。
         val cached = settings
+        val store: UserDictStore = AppContainer.userDict(this)
         serviceScope.launch(Dispatchers.IO) {
-            val persisted = runCatching {
-                SettingsStore.keyboardSettingsFlow(this@IspeechImeService).first()
-            }.getOrNull()
-            if (phraseLearnGate(cached.learning, persisted?.learning) == PhraseLearnGate.SKIP_DISABLED) {
-                Log.d(
-                    TAG,
-                    "phrase_learn skipped reason=disabled " +
-                        "cached=${cached.learning} persisted=${persisted?.learning}",
-                )
+            val persisted = readPersistedLearning(this@IspeechImeService)
+            val gate = phraseLearnGate(cached.learning, persisted)
+            val gateText = phraseLearnGateLog(cached.learning, persisted, gate)
+            if (gate == PhraseLearnGate.SKIP_DISABLED) {
+                Log.d(TAG, "phrase_learn skipped reason=disabled $gateText")
                 return@launch
             }
-            Log.i(TAG, "phrase_learn commit code=${decision.code} text=${decision.text}")
-            AppContainer.userDict(this@IspeechImeService)
-                .record(decision.code, decision.text, UserDictMode.WUBI)
+            Log.i(TAG, "phrase_learn commit code=${decision.code} text=${decision.text} $gateText")
+            store.record(decision.code, decision.text, UserDictMode.WUBI)
         }
     }
 
