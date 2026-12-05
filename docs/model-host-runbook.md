@@ -296,18 +296,18 @@ jobs:
 > 未做（属外部资源变更，需人类拍板后由 SRE 执行）：把该 zip 镜像到 `delivery-service-smzk`
 > 以摆脱境外单源；`check_model_host.py` 目前只探测 FunASR 的 `asrModelUrl`，不覆盖本条。
 
-## 11. AVD 实测验证记录（R-1 / R-2 / R-4 / R-5）
+## 11. 实测验证记录（AVD 见 §11.0–§11.1 / 真机见 §11.4）
 
-> VOCA-476 的取证留痕。**本节全部为 AVD（`emulator-5554`）实测，不是真机**：可作为下载 / 自愈
-> 链路的证据，但不能替代 §3 第 3 步要求的真机验收。
+> VOCA-476 的取证留痕。§11.0–§11.1 为 AVD（`emulator-5554`）读数，**§11.4 为真机
+> （`UDTGK22212000004` / HUAWEI MRR-W29 / Android 12）读数**。
 >
-> **真机项待执行（未做，不得据此判定可发布）**：
-> - **R-3 语音上屏**：需真机麦克风（序列号后 4 位 `2917`），AVD 无音频输入；
-> - §8 检查表第 5 项「真机走通下载 100% → 解压 → 识别一句话」**仍未达成**。
+> **真机项状态（2026-12-04 已取证）**：§8 检查表第 5 项「真机走通下载 100% → 解压 → 识别一句话」
+> **已达成**；R-1 / R-2 / R-4 / R-5 真机 PASS，R-3 上屏由 **TTS 合成激励**跑通（非自然人声，
+> 人声准确度留 SIT/UAT 人工验收）。明细见 **§11.4**。
 >
-> 收口口径与到期默认见 **§11.3**。
+> 收口口径见 **§11.3**（其中 R-3 的「唯一人类门」结论已被 §11.4 订正）。
 
-### 2026-11-24/25 · `main d9690f9` 本树重建 · AVD 覆盖（R-1 / R-2 / R-4 / R-5）
+### 11.0 2026-11-24/25 · `main d9690f9` 本树重建 · AVD 覆盖（R-1 / R-2 / R-4 / R-5）
 
 > **为什么不是 dist 里的 v1.6 包**：`dist/ispeech-internal-v1.6.apk` 经独立复核，dex 内无
 > `AsrModelInstall` / `VoskModelStore` / `AsrModelDownloader`，构建窗口落在 11-09~11-14，
@@ -399,7 +399,7 @@ jobs:
 **未解决（转 VOCA-186 线，不在本单闭合）**：谁用哪棵树构建了 `dist/ispeech-internal-v1.6.apk`、
 为何与 `release/voca-186-v1.6` 源码不一致。`origin/agent/sre/voca-186-rebuild` 仍把它登记为 v1.6 出包。
 
-### 2026-11-24 · `main d9690f9` 同一被测包 · AVD 覆盖（R-4）
+### 11.1.1 2026-11-24 · `main d9690f9` 同一被测包 · AVD 覆盖（R-4）
 
 > 上一版此处记的是 `bb1bf2b` 构建的 `ba37b578…`，但该 apk **未留原件、任何分支与证据包里都不存在**，
 > 第三方无法复算（第 4 次质检打回项 4）。本轮改为在**上面那张同一被测包**上重跑，原件可复算。
@@ -428,6 +428,92 @@ jobs:
 - **R-5 的 UI 文案**：仅取到 logcat 与文件系统证据，候选条提示文案未截图取证。
 - **VOSK 下载耗时**：第 5 轮实测 **≈58 s**（43.9 MB，境外单源；从触发到 `model` 落成）。早前版本写的「约 6 分钟」属 `bb1bf2b` 那轮，**不是本轮**，已更正。未做带宽归因。
 
+### 11.2 交付与合并状态
+
+- **PR：[#45](https://github.com/forcoder/ispeech/pull/45)**，base `main`、head `agent/voca-476-r4`，
+  `state=open` / `changed_files=1`（仅本文件）。由督导员于 2026-11-24 16:30Z 代建。
+  **2026-12-05 追加 §11.4 真机记录后 head 前进到提交 `be2b0f1`**（仍 base `main`，仍 open）。
+- **合并窗口只取 `agent/voca-476-r4`**。`origin/agent/voca-476`（`7c58832`）作废：它新增的是
+  `## 10. 实测验证记录`，与本文件 §10（Vosk 源）编号冲突；两分支同时合入 `git merge-tree` rc=1。
+- **合入 `main` 属生产写入**，按项目规则 §二/§五 由人类在统一合并窗口执行，本单不自行合并。
+
+### 11.3 收口口径（2026-11-25 定；**2026-12-05 按真机证据订正 R-3**）
+
+> 订正说明：本节原写「R-3 为唯一人类门、AVD 无法验」。**2026-12-04 真机 `UDTGK22212000004`
+> 已用 TTS 合成激励跑通上屏（§11.4）**，该结论作废；R-3 降级为「真机 TTS 激励已过、
+> 自然人声准确度留 SIT/UAT 人工验收」。
+
+| 项 | 状态 | 依据 |
+|---|---|---|
+| R-1 下载 + 产品落盘 | 通过（真机 PASS，字面判据见下） | 真机 `funasr category=ARCHIVE_MISSING` + `df` +113,744 KB + 模型可加载（§11.4）；AVD 侧 `netstats` 净增 80,777,337 B（§11.0） |
+| R-2 坏 `.part` 自愈 | 通过 | 真机断点续传 59,663KB→76,093KB 自愈（§11.4）；AVD 伪造 33 B `.part` 版 Δ=161,538,786 B（§11.0） |
+| R-4 VOSK 下载 | 通过 | 真机 `VoskAPI ReadDataFiles`（§11.4）；AVD `model` 65 MB + 就绪哨兵（§11.0） |
+| R-5 断网失败可读 | 通过 | 真机 `PREPARE_FAILED` 三次后放弃、不卡识别中（§11.4）；AVD 同判据（§11.0） |
+| **R-3 语音上屏** | **通过（TTS 合成激励）** | 真机逐字上屏，与 TTS 原文一致（§11.4）；**自然人声准确度未验，留 SIT/UAT 人工验收** |
+
+**R-1 字面判据**：原文要求 logcat 有 `AsrDownload` 起始终止打点，但全仓 `const val TAG` 中**不存在**
+该 tag（`app/src/main/java/com/ispeech/` 全部 `const val TAG` 为 `FunAsrModelStore` / `VoskModelStore` /
+`IspeechIme` / `FunAsrSpeechEngine` / `VoskSpeechEngine` 等，无 `AsrDownload`），任何构建都无法满足。
+本单按等价语义取证并如实标注「行为通过、字面判据不满足」，**未自行改写判据**；
+若要按字面判据验，需后端新增该 tag，属另开单。
+
+**收口结论（2026-12-05）**：R-1~R-5 在真机 `UDTGK22212000004` 上均有读数，本单验收表无「未做」项；
+残余风险为 R-3 的激励方式（TTS 而非人声）与 R-2 的取证口径（真实截断而非伪造 `.part`），
+两项均已如实标注并移交 SIT/UAT 人工验收。
+
+### 11.4 真机实测记录 · `UDTGK22212000004` / MRR-W29 / Android 12（2026-12-04，MBP 实跑）
+
+> 本节补上 §11.0 遗留的「真机走通」缺口，也是 §8 检查表第 5 项的落地证据。
+> 被测包与 VOCA-33 / SIT 部署同一制品：`ispeech-internal-v1.6-final-20261125.apk`，
+> **sha256 `b44c5ec17f5e9470834ace5e796d99a8e8c43b90f2e350d9cffd24244e18bcce`（139,299,145 B）**，
+> 与 `dist/README.md` 登记值逐字符一致。构建基线 `84d2a2b`（吸收 main `d9690f9`，含 #6 FunASR 接线与 #31 Vosk 防护）。
+
+| 项 | 值 |
+|---|---|
+| 设备 | HUAWEI **MRR-W29** / `ro.build.version.release=12` / `arm64-v8a` / 序列号 `UDTGK22212000004`（**后 4 位 `0004`**，非历史记录里的 `2917`） |
+| 连接 | `adb devices -l` → `<serial> device usb:34734080X product:MRR-W29 model:MRR_W29`；`ioreg` 命中 HUAWEI |
+| 应用版本 | `versionCode=6` / `versionName=1.6` |
+| **前置（必做）** | `adb shell pm grant com.ispeech.ime android.permission.RECORD_AUDIO` —— 设备上该权限原为 `granted=false`，未授权时语音路径**完全不可执行**且只表现为静默无采集（见 §11.5） |
+| 承载页 | 短信草稿页（设备「健康使用平板」当日额度用尽会拦 `com.huawei.notepad` 启动，属设备策略） |
+| 日志脱敏 | 下列片段仅含 tag / 类别 / 字节数，不含 token、手机号、账号或内部地址 |
+
+| 用例 | 判定 | 真机实测证据（原文） |
+|---|---|---|
+| **R-1** 全新状态下载到 100% | **PASS** | `pm clear` 后点麦克风 → `W/FunAsrModelStore: funasr category=ARCHIVE_MISSING 就绪标记缺失且本地无整包，需重新下载（预期 77920048 字节）`；同轮 `df /data` 增量 **+113,744 KB**；模型可加载 → `W/sherpa-onnx: paraformer=… model="/data/user/0/com.ispeech.ime/files/funasr/model/model.int8.onnx"`、`tokens="…/tokens.txt"` |
+| **R-2** 坏 `.part` 自愈 | **PASS（用真实截断达成）** | 下载中断网截断 → `下载失败(1/3): Software caused connection abort`，`df` 残 **59,784 KB**（< 77.9 MB）→ 恢复网络后 `I/FunAsrModelStore: 断点续传：从 59663KB 继续，共 76093KB` → 模型文件加载成功，**未卸载重装**。口径差异见下方说明 ① |
+| **R-3** 语音上屏 | **PASS（TTS 合成激励，非自然人声）** | 空输入框基线（UI dump 仅「新建信息 / 收件人：/ 中国移动」）→ `say -v Tingting -r 150 "今天天气不错我们下午三点开会"` 由 MBP 外放、平板贴近拾音，同时按住语音键 → `I/PGAudioState: AUDIO_ADD_ACTIVE_TRACK … type: audio_in, threadType: RECORD`（真实采集）→ UI dump `text="今天天气不错我们下午三点开会"`，与 TTS 原文**逐字一致** |
+| **R-4** 切 VOSK 引擎 | **PASS** | 切「离线识别（内置）」→「语音识别设置已保存」；触发后 `I/VoskAPI: ReadDataFiles():model.cc:223) Decoding params beam=12`（Vosk 自有加载日志，区别于 sherpa-onnx） |
+| **R-5** 断网 / 源不可达 | **PASS** | `svc wifi/data disable` → `ping: Network is unreachable`；触发 → `下载失败(1/3~3/3): Unable to resolve host "delivery-service-smzk.oss-cn-guangzhou.aliyuncs.com"` → `funasr category=PREPARE_FAILED … 期望完成标记=.ready-b77920048-sda92b3db5218`；三次用尽后放弃，**不卡「识别中」**、不留脏 `.part`；网络已恢复 |
+
+**两处如实说明（不得被后续引用成更强的结论）**：
+
+1. **R-2 未做「篡改包内容 + 前后 sha256 比对」版**：设备非 `debuggable`，`adb root` 被拒
+   （`adbd cannot run as root in production builds`），`/data/user/0/com.ispeech.ime/files` 无写权限，
+   无法预置 33 B 假 `.part`。改用**真实网络截断**达成同一判据（残段 + 续传 + 自愈），
+   与 §11.0 AVD 那轮的伪造 `.part` 版是互补证据，不是同一实验。
+2. **R-5 的 UI 候选条文案未取到可见字符串**（面板瞬时收起）；判定依据是 logcat 的
+   `PREPARE_FAILED` 完整链路与「不卡识别中」，文案可读性仍属 SIT/UAT 人工验收项。
+3. **R-3 证据性质是 TTS 合成激励**，不是自然人声；语义准确度为逐字一致，但**人声下的方言 / 口音 /
+   噪声鲁棒性未验**，按 §11.3 口径留 SIT/UAT 人工验收。
+
+**与 SIT 的关系**：SIT 部署在同一制品上（`docs/deploy/VOCA-33-sit.md`，`emulator-5556`），
+但模拟器无真实麦克风，R-3 的真机结论只来自本节 `UDTGK22212000004`。
+
+### 11.5 真机取证的两个环境前提（踩过的坑，写下来省下一次）
+
+1. **`RECORD_AUDIO` 默认未授权**：本机实测 `dumpsys package com.ispeech.ime` 的
+   `RECORD_AUDIO: granted=false`。权限申请入口在 `MainActivity`（输入法服务自身无法弹系统对话框），
+   若用户从未打开过主界面，语音键按下去只会静默无采集、不报错。取证前必须先 `pm grant`；
+   产品侧是否需要「首次使用时引导授权」见 §11.6。
+2. **设备「健康使用平板」额度**：额度用尽会以 `TimeOutActivity` 拦截应用启动（`com.huawei.notepad` 等），
+   取证改用短信草稿页承载输入法即可，与产品缺陷无关。
+
+### 11.6 顺带发现（不属本单判据，建议另开单）
+
+- `RECORD_AUDIO` 在「从未打开主界面」的用户上为未授权，语音键表现为静默失败、无任何提示
+  → 建议前端在语音键首次点击时检测权限并给出可点击的授权引导（现 `IspeechImeService.kt:1856`
+  只做 `checkSelfPermission` 拦截，没有跳转路径）。
+
 ## 变更记录
 
 | 日期 | 变更 | 证据 |
@@ -438,34 +524,4 @@ jobs:
 | 2026-11-24 | 新增 §11 实测验证记录：v1.6 在 AVD 跑通 R-1/R-2/R-5；main `bb1bf2b`（PR #31）在 AVD 跑通 **R-4**（VOSK 43.9 MB 下载 → 65 MB `model` 目录）。R-3 需真机麦克风，仍未覆盖 | 见 §11 与 VOCA-476 评论 |
 | 2026-11-24 | **§11 换包重记**：原 `dist/ispeech-internal-v1.6.apk` 经复核 dex 无 `AsrModelInstall`/`VoskModelStore`（11-09~11-14 旧构建），降级为 §11.1 基线；改用 `main d9690f9` 重建包（`15541ef7…`，三方 sha 一致）重跑 R-1/R-2/R-5，日志出现 `funasr category=` 成对打点、全角冒号与 `期望完成标记=` 后缀，与源码一致 | 见 §11 与 VOCA-476 评论 |
 | 2026-11-25 | 新增 §11.3 收口口径与 §11.2 交付状态：PR #45（`99a10e5`，open/clean）；明确 R-3 为**唯一人类门**并给两条走法（真机窗口 / 书面豁免）与 11-27 12:00Z 到期默认（降范围，R-3 移交 VOCA-33 人类门） | 见 §11.2/§11.3 与 VOCA-476 评论 |
-### 11.2 交付与合并状态
-
-- **PR：[#45](https://github.com/forcoder/ispeech/pull/45)**，base `main`、head `agent/voca-476-r4` @ `99a10e5`，
-  `state=open` / `mergeable_state=clean` / `changed_files=1`（仅本文件）。由督导员于 2026-11-24 16:30Z 代建
-  （本 test-engineer 运行时无 gh 凭据，`~/.config/gh` 与 keychain 均无，匿名 `POST /pulls` 401）。
-- **合并窗口只取 `agent/voca-476-r4`**。`origin/agent/voca-476`（`7c58832`）作废：它新增的是
-  `## 10. 实测验证记录`，与本文件 §10（Vosk 源）编号冲突；两分支同时合入 `git merge-tree` rc=1。
-- **合入 `main` 属生产写入**，按项目规则 §二/§五 由人类在统一合并窗口执行，本单不自行合并。
-
-### 11.3 收口口径（2026-11-25 定，督导员 13:20Z 派）
-
-本单**除 R-3 外全部按 AVD 收口**，证据见 §11 首节与 §11.1 基线对照：
-
-| 项 | 状态 | 依据 |
-|---|---|---|
-| R-1 下载 + 产品落盘 | 行为通过（字面判据见下） | `funasr category=ARCHIVE_MISSING`、`model` 8 条目含就绪哨兵、`netstats` 净增 80,777,337 B |
-| R-2 坏 `.part` 自愈 | 通过 | `DIGEST_MISMATCH` → `RETRY_FROM_START` 整包重下；Δ=161,538,786 B（=续传 77,920,015 + 整包 77,920,048，+3.66% 协议开销） |
-| R-4 VOSK 下载 | 通过 | 65 MB `model`、`conf/model.conf` 就绪哨兵、`ls -laR` 54 行原件 |
-| R-5 断网失败可读 | 通过 | `funasr category=PREPARE_FAILED … 期望完成标记=…`，无脏 `.part` |
-| **R-3 语音上屏** | **未做 —— 唯一人类门** | AVD 无音频输入 |
-
-**R-1 字面判据**：原文要求 logcat 有 `AsrDownload` 起始终止打点，但全仓 `const val TAG` 中**不存在**
-该 tag（只有 `FunAsrModelStore` / `VoskModelStore`），任何构建都无法满足。本单按等价语义取证并如实
-标注「行为通过、字面判据不满足」，**未自行改写判据**。
-
-**唯一的未闭环项：R-3**。需人类提供以下任一：
-1. **真机窗口**：序列号后 4 位 `2917` 那台接入 runtime（或由持有者在真机上点一次麦克风说一句话，录屏 + logcat）；
-2. **书面豁免**：明确接受「R-3 留作残余风险」，本单按 AVD 收口。
-
-**到期默认（11-27 12:00Z）**：无真机窗口即按第 2 项降范围——R-3 单列移交 VOCA-33 的人类门，
-本单以 AVD 证据收口，PR #45 由人类在统一合并窗口合入。
+| 2026-12-05 | **新增 §11.4 真机实测记录**（`UDTGK22212000004` / MRR-W29 / Android 12，包 `b44c5ec1…8bcce`）：R-1/R-2/R-4/R-5 PASS，**R-3 用 TTS 合成激励逐字上屏 PASS**；§11.3 订正「R-3 唯一人类门」结论；新增 §11.5 取证前提（`RECORD_AUDIO` 需 `pm grant`、健康使用额度）与 §11.6 顺带发现。§11 首节标题由「AVD 实测」改为「AVD + 真机」并指向 §11.4 | 见 §11.4 与 VOCA-476 / VOCA-33 评论（12-04T23:31Z、12-04T23:40Z） |
