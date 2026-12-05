@@ -87,3 +87,71 @@ PASS: chineseMap 未包含 ['@', '#', '$', '%', '&', '*']，中文标点开启�
 - 判定口径：HTTP/网络不适用；改判「按键 → 输入框码位」与「页面是否渲染出 4 行按键 + 完整工具栏」。
 - 白屏判据：键盘窗口高度 0 或截图按键行数 0；本轮 5 页均为 4 行 × 完整工具栏。
 - 截图均为 1080×2340 全屏；未包含 token / 手机号 / 内部地址。
+## 7. 复核补记（2026-12-05 14:20–14:45 +08:00，独立复跑）
+
+上一轮质检打回「证据不可达 / 分支证伪」。本节为在**同一交付分支 `agent/sre/voca-873` 已推送**后，
+用**全新 AVD（`voca873_sit`，1080×2400 / Android 14 / API 34）**从零复现的结果。
+
+### 7.1 分支与产物可取证
+
+```
+$ git ls-remote origin | grep voca-873
+55388c8...  refs/heads/agent/a/voca-873
+3a0ad97...  refs/heads/agent/sre/voca-873     ← 本交付分支，已推送
+```
+
+构建环境：JDK 21（`/opt/homebrew/opt/openjdk@21`）+ Android SDK 34（`/opt/homebrew/share/android-commandlinetools`）。
+
+```
+$ ./gradlew --offline -Pkotlin.compiler.execution.strategy=in-process assembleDebug assembleRelease
+BUILD SUCCESSFUL in 39s（84 actionable tasks）
+
+$ shasum -a 256 app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk
+c6001429ec946a0569df3ee846ba16159b36a9419ff58af7b62f25965e6f40f2  app/build/outputs/apk/debug/app-debug.apk
+191aba915608fb7adbed6e6be0ae1191470798389c17fe1534af834f87241776  app/build/outputs/apk/release/app-release.apk
+```
+
+debug 包大小 **145,877,943 B**，与 §1 记录一致（versionName 1.5 / versionCode 5）。
+产物不入库（`.gitignore` 显式排除 `dist/app-debug.apk`，debug 包 139 MB 超 GitHub 单文件 100 MB 硬限），
+按仓库既有口径以「构建命令 + sha256 + 产物机器」登记。
+
+### 7.2 端到端复跑（点真键盘 → 读输入框码位）
+
+| # | 设置态 | 页面 / 按键 | 输入框实际 | 码位 | 结论 |
+|---|---|---|---|---|---|
+| A1 | 中文标点开 / 全角关（默认值） | 数字页 `@` | `@` | U+0040 | **PASS** |
+| A2 | 同上 | 字母页底行 `，` | `，` | U+FF0C | **PASS** |
+| B1 | 中文标点开 / 全角开 | 数字页 `@` | `＠` | U+FF20 | **PASS** |
+
+- 默认值核对：`KeyboardSettings.chinesePunctuation = true` / `fullWidth = false`，
+  且复跑前 `files/datastore` 不存在，确认走的是默认态（非人为预置）。
+- 全角态由设置页「全角输出」开关打开，落盘证据：
+  `run-as com.ispeech.ime cat files/datastore/ispeech_settings.preferences_pb` →
+  `0a10 0a0a 6675 6c6c 5f77 6964 7468 1202 0801`（`full_width` = true）。
+
+### 7.3 门禁复跑（原文）
+
+```
+tools/verify/check_input_logic.py   → SUMMARY: passed=63 failed=0 warned=0
+tools/verify/check_static.py        → SUMMARY: passed=6  failed=0 warned=0
+tools/verify/check_keyboard_ui.py   → SUMMARY: passed=19 failed=0 warned=0
+tools/verify/check_crosscut.py      → SUMMARY: passed=192 failed=0 warned=0
+./gradlew :app:testDebugUnitTest --tests com.ispeech.data.PunctuationConverterTest
+                                    → tests="8" skipped="0" failures="0" errors="0"
+tools/deploy/check_version_display.py -s emulator-5554
+                                    → SUMMARY: passed=3 failed=0 warned=0
+```
+
+### 7.4 崩溃与菜单基线
+
+- `adb logcat -d | grep -E 'FATAL EXCEPTION|E AndroidRuntime'` → **0 条**；
+  `grep -iE 'ANR in'` → **0 条**。
+- 工具栏 8 键齐全（截图取色统计得 8 个独立内容块，x≈73/205/338/469/607/734/873/1006）：
+  `⌨ / 符 / ☺ / 短语 / 剪贴 / AI / 🎤 / ⚙`，无缺失。
+- 页码条：字母页、数字页隐藏（单页）；符号页显示 `符号1 1/8`、`符号2 2/8`，可翻页。
+
+### 7.5 仍未覆盖
+
+1. 无真机：`adb devices` 只有 `emulator-5554`；MStudio 的 HUAWEI `MRR-W29` 未开 USB 调试。
+2. 微信 / 钉钉本体未装，不能直观测「选人框弹出」，以「上屏码位 U+0040」作等价判据。
+3. `# % & *` 键面无直接按键，仅有静态断言 + 单测证据；要「手指点到」级证据需先补键面（新需求）。
