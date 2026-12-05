@@ -2149,13 +2149,16 @@ def check_phrase_learning() -> None:
         "AC-3.11 词组写盘走 Dispatchers.IO",
         f"{rel(SERVICE)} learnPhrase 未走 IO 线程（主线程会 ANR）",
     )
+    # VOCA-885：写库判定不再只看内存快照 settings.learning，而是写库那一刻重读持久化值
+    # （缓存滞后 / 订阅中断时快照仍为「开」，会把用户刚关掉的开关绕过）。
     check(
-        "if (!settings.learning)" in phrase_region,
-        "AC-3.8 复用「用户词频学习」开关，未新增设置项",
-        f"{rel(SERVICE)} learnPhrase 未检查 settings.learning",
+        "phraseLearnGate(cached.learning, persisted?.learning)" in phrase_region
+        and "SettingsStore.keyboardSettingsFlow(this@IspeechImeService).first()" in phrase_region,
+        "AC-3.8 写库以持久化「用户词频学习」为准（读失败才回退缓存）",
+        f"{rel(SERVICE)} learnPhrase 未按持久化学习开关判定",
     )
     check(
-        "store.record(decision.code, decision.text, UserDictMode.WUBI)" in phrase_region,
+        ".record(decision.code, decision.text, UserDictMode.WUBI)" in phrase_region,
         "词组写入 wb 用户词库（复用 record，格式不变）",
         f"{rel(SERVICE)} 词组未写入 wb 库",
     )
