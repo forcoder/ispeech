@@ -1,0 +1,151 @@
+--------- beginning of main
+12-05 14:21:13.529 D/EGL_emulation(20746): app_time_stats: avg=499.25ms min=495.74ms max=501.45ms count=3
+12-05 14:21:14.318 I/MediaProvider( 1723): Deleted 1 0 0 0 0 0 0 items on external_primary due to com.android.shell
+12-05 14:21:14.331 I/NetworkScheduler.Stats( 1498): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 2123 [CONTEXT service_id=218 ]
+12-05 14:21:14.333 I/NetworkScheduler.Stats( 1498): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 5 uptime_millis: 5 exec_start_elapsed_seconds: 2123 [CONTEXT service_id=218 ]
+12-05 14:21:14.373 D/AndroidRuntime(22291): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:21:14.376 I/AndroidRuntime(22291): Using default boot image
+12-05 14:21:14.376 I/AndroidRuntime(22291): Leaving lock profiling enabled
+12-05 14:21:14.377 I/app_process(22291): Core platform API reporting enabled, enforcing=false
+12-05 14:21:14.378 I/app_process(22291): Using CollectorTypeCC GC.
+12-05 14:21:14.408 D/nativeloader(22291): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:21:14.413 D/app_process(22291): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 14:21:14.413 D/app_process(22291): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-05 14:21:14.417 W/app_process(22291): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-05 14:21:14.417 W/app_process(22291): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-05 14:21:14.428 W/main    (22291): type=1400 audit(0.0:1456): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 14:21:14.428 W/libc    (22291): Access denied finding property "ro.product.name_for_attestation"
+12-05 14:21:14.429 W/libc    (22291): Access denied finding property "ro.product.brand_for_attestation"
+12-05 14:21:14.429 W/libc    (22291): Access denied finding property "ro.product.model_for_attestation"
+12-05 14:21:14.428 W/main    (22291): type=1400 audit(0.0:1457): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 14:21:14.428 W/main    (22291): type=1400 audit(0.0:1458): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-05 14:21:14.429 D/AndroidRuntime(22291): Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:21:14.432 D/UiAutomationConnection(22291): Created on user UserHandle{0}
+12-05 14:21:14.432 I/UiAutomation(22291): Initialized for user 0 on display 0
+12-05 14:21:14.432 W/UiAutomation(22291): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+--------- beginning of system
+12-05 14:21:14.433 D/AccessibilityManagerService(  537): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-05 14:21:14.433 I/UiAutomationManager(  537): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-05 14:21:14.434 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-05 14:21:14.434 E/IPCThreadState(  537): Binder transaction failure: 1097588/29201/-28
+12-05 14:21:14.434 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:14.434 E/IPCThreadState(  537): Binder transaction failure: 1097589/29201/-28
+12-05 14:21:14.434 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:14.434 E/IPCThreadState(  537): Binder transaction failure: 1097601/29201/-28
+12-05 14:21:14.434 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:14.434 E/IPCThreadState(  537): Binder transaction failure: 1097602/29201/-28
+12-05 14:21:14.434 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:14.435 E/IPCThreadState(  537): Binder transaction failure: 1097626/29201/-28
+12-05 14:21:14.435 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:14.435 I/A       ( 1825): NGA disabled due to not being eligible.
+12-05 14:21:14.435 I/AiAiEcho( 1714): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-05 14:21:14.435 I/AiAiEcho( 1714): Predicting[0]: 
+12-05 14:21:14.435 I/AiAiEcho( 1714): EchoTargets: 
+12-05 14:21:14.435 I/AiAiEcho( 1714): Filtered by AiAi flag check: 
+12-05 14:21:14.436 I/AiAiEcho( 1714): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 14:21:14.436 I/AiAiEcho( 1714): Predicting[0]: 
+12-05 14:21:14.436 I/AiAiEcho( 1714): EchoTargets: 
+12-05 14:21:14.436 I/AiAiEcho( 1714): Filtered by AiAi flag check: 
+12-05 14:21:14.436 I/AiAiEcho( 1714): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 14:21:14.436 I/AiAiEcho( 1714): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-05 14:21:14.436 I/AiAiEcho( 1714): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-05 14:21:14.436 E/IPCThreadState(  537): Binder transaction failure: 1097632/29201/-28
+12-05 14:21:14.436 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+--------- beginning of kernel
+12-05 14:21:14.448 W/binder_debug(  537): 50 callbacks suppressed
+12-05 14:21:14.448 I/binder  (  537): cannot allocate buffer: no space left
+12-05 14:21:14.448 I/binder  (  537): 537:537 transaction async to 4044:0 failed 1097588/29201/-28, size 132-0 line 3406
+12-05 14:21:14.448 I/binder  (  537): cannot allocate buffer: no space left
+12-05 14:21:14.448 I/binder  (  537): 537:537 transaction async to 883:0 failed 1097589/29201/-28, size 132-0 line 3406
+12-05 14:21:14.448 I/binder  (  537): cannot allocate buffer: no space left
+12-05 14:21:14.448 I/binder  (  537): 537:537 transaction async to 4044:0 failed 1097601/29201/-28, size 132-0 line 3406
+12-05 14:21:14.448 I/binder  (  537): cannot allocate buffer: no space left
+12-05 14:21:14.448 I/binder  (  537): 537:537 transaction async to 883:0 failed 1097602/29201/-28, size 132-0 line 3406
+12-05 14:21:14.449 I/binder  (  537): cannot allocate buffer: no space left
+12-05 14:21:14.449 I/binder  (  537): 537:537 transaction async to 4044:0 failed 1097626/29201/-28, size 136-0 line 3406
+12-05 14:21:14.437 V/UiAutomation(22291): Init UiAutomation@e5fbf01[id=481, displayId=0, flags=0]
+12-05 14:21:14.439 D/BatterySaverPolicy(  537): accessibility changed to true, updating policy.
+12-05 14:21:14.439 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-05 14:21:14.440 I/AiAiEcho( 1714): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-05 14:21:14.440 E/IPCThreadState(  537): Binder transaction failure: 1097712/29201/-28
+12-05 14:21:14.440 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:14.440 I/AiAiEcho( 1714): Predicting[0]: 
+12-05 14:21:14.440 I/AiAiEcho( 1714): EchoTargets: 
+12-05 14:21:14.440 I/AiAiEcho( 1714): Filtered by AiAi flag check: 
+12-05 14:21:14.440 E/IPCThreadState(  537): Binder transaction failure: 1097714/29201/-28
+12-05 14:21:14.440 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:14.440 I/AiAiEcho( 1714): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 14:21:14.440 I/AiAiEcho( 1714): Predicting[0]: 
+12-05 14:21:14.440 I/AiAiEcho( 1714): EchoTargets: 
+12-05 14:21:14.440 I/AiAiEcho( 1714): Filtered by AiAi flag check: 
+12-05 14:21:14.440 I/AiAiEcho( 1714): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 14:21:14.440 I/AiAiEcho( 1714): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-05 14:21:14.440 I/AiAiEcho( 1714): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-05 14:21:14.440 E/IPCThreadState(  537): Binder transaction failure: 1097733/29201/-28
+12-05 14:21:14.440 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:14.440 E/IPCThreadState(  537): Binder transaction failure: 1097735/29201/-28
+12-05 14:21:14.440 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:14.442 W/PageIndicator(  882): Total number of pages invalid: 0. Assuming 1 page.
+12-05 14:21:14.442 W/PageIndicator(  882): Total number of pages invalid: 0. Assuming 1 page.
+12-05 14:21:15.044 D/EGL_emulation(20746): app_time_stats: avg=504.94ms min=499.04ms max=515.93ms count=3
+12-05 14:21:15.242 D/StatusBarIconController(  882): ignoring old pipeline callback because the new wifi icon is enabled
+12-05 14:21:15.287 D/android.hardware.audio@7.1-impl.ranchu(  352): threadLoop: entering standby, frames: 19279360
+12-05 14:21:15.438 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-05 14:21:15.439 E/IPCThreadState(  537): Binder transaction failure: 1097849/29201/-28
+12-05 14:21:15.439 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:15.439 E/IPCThreadState(  537): Binder transaction failure: 1097852/29201/-28
+12-05 14:21:15.439 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:15.439 E/IPCThreadState(  537): Binder transaction failure: 1097864/29201/-28
+12-05 14:21:15.439 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:15.439 E/IPCThreadState(  537): Binder transaction failure: 1097865/29201/-28
+12-05 14:21:15.439 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:15.441 W/MediaProvider( 1723): isAppCloneUserPair for user 0: false
+12-05 14:21:15.456 I/NetworkScheduler.Stats( 1498): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 2125 [CONTEXT service_id=218 ]
+12-05 14:21:15.458 I/NetworkScheduler.Stats( 1498): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 2125 [CONTEXT service_id=218 ]
+12-05 14:21:15.497 I/AccessibilityNodeInfoDumper(22291): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@dee2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 312 - 0, 312); boundsInWindow: Rect(0, 312 - 0, 312); packageName: com.google.android.contacts; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-05 14:21:15.502 I/AccessibilityNodeInfoDumper(22291): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3594b; boundsInParent: Rect(0, 0 - 66, 66); boundsInScreen: Rect(44, 1283 - 110, 1252); boundsInWindow: Rect(44, 1283 - 110, 1252); packageName: com.google.android.contacts; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.google.android.contacts:id/kind_icon; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-05 14:21:15.503 I/AccessibilityNodeInfoDumper(22291): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@418be; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1447 - 1080, 1252); boundsInWindow: Rect(0, 1447 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-05 14:21:15.503 I/AccessibilityNodeInfoDumper(22291): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4895c; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1860 - 1080, 1252); boundsInWindow: Rect(0, 1860 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-05 14:21:15.503 I/AccessibilityNodeInfoDumper(22291): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5db36; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 2273 - 1080, 1252); boundsInWindow: Rect(0, 2273 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-05 14:21:15.503 I/AccessibilityNodeInfoDumper(22291): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ede6; boundsInParent: Rect(0, 0 - 1080, 154); boundsInScreen: Rect(0, 2686 - 1080, 1252); boundsInWindow: Rect(0, 2686 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.TextView; text: More fields; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.google.android.contacts:id/more_fields; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-05 14:21:15.504 W/AccessibilityNodeInfoDumper(22291): Fetch time: 63ms
+12-05 14:21:15.510 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-05 14:21:15.510 I/AiAiEcho( 1714): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-05 14:21:15.510 D/AccessibilityManagerService(  537): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-05 14:21:15.510 E/IPCThreadState(  537): Binder transaction failure: 1098367/29201/-28
+12-05 14:21:15.510 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:15.511 E/IPCThreadState(  537): Binder transaction failure: 1098368/29201/-28
+12-05 14:21:15.511 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:15.511 E/IPCThreadState(  537): Binder transaction failure: 1098380/29201/-28
+12-05 14:21:15.511 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:15.511 E/IPCThreadState(  537): Binder transaction failure: 1098381/29201/-28
+12-05 14:21:15.511 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 132)
+12-05 14:21:15.511 I/AiAiEcho( 1714): Predicting[0]: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): EchoTargets: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): Filtered by AiAi flag check: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): Predicting[0]: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): EchoTargets: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): Filtered by AiAi flag check: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-05 14:21:15.511 I/AiAiEcho( 1714): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-05 14:21:15.511 I/AiAiEcho( 1714): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-05 14:21:15.511 W/PageIndicator(  882): Total number of pages invalid: 0. Assuming 1 page.
+12-05 14:21:15.511 I/A       ( 1825): NGA disabled due to not being eligible.
+12-05 14:21:15.512 D/AndroidRuntime(22291): Shutting down VM
+12-05 14:21:15.515 E/IPCThreadState(  537): Binder transaction failure: 1098433/29201/-28
+12-05 14:21:15.515 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:15.515 E/IPCThreadState(  537): Binder transaction failure: 1098437/29201/-28
+12-05 14:21:15.515 E/JavaBinder(  537): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 136)
+12-05 14:21:15.515 D/BatterySaverPolicy(  537): accessibility changed to false, updating policy.
+12-05 14:21:16.044 D/EGL_emulation(20746): app_time_stats: avg=500.21ms min=480.08ms max=520.35ms count=2
+12-05 14:21:16.376 D/TaplEvents( 1156): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=826.0, y[0]=2117.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=2125927, downTime=2125927, deviceId=-1, source=0x1002, displayId=0, eventId=-229903112 }
+12-05 14:21:16.381 D/TaplEvents( 1156): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=826.0, y[0]=2117.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=2125927, downTime=2125927, deviceId=-1, source=0x1002, displayId=0, eventId=-923699220 }
+12-05 14:21:16.382 W/InputManager-JNI(  537): Input channel object '7ecedb9 PopupWindow:c57a199 (client)' was disposed without first being removed with the input manager!
+12-05 14:21:16.413 D/audioserver(  382): FGS Logger Transaction failed
+12-05 14:21:16.413 D/audioserver(  382): -129
+12-05 14:21:16.415 D/EGL_emulation(19991): app_time_stats: avg=2070.20ms min=26.15ms max=4114.25ms count=2
+12-05 14:21:16.415 D/AudioFlinger(  382): mixer(0xb4000073e3add930) throttle end: throttle time(34)
+12-05 14:21:16.575 D/audioserver(  382): FGS Logger Transaction failed
+12-05 14:21:16.576 D/audioserver(  382): -129
+12-05 14:21:17.064 D/EGL_emulation(20746): app_time_stats: avg=509.67ms min=503.73ms max=515.61ms count=2

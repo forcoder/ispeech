@@ -1,0 +1,54 @@
+host_utc  2026-12-05T06:18:25Z
+host      MStudio
+layer     SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
+serial    emulator-5574（本单专用 AVD voca872_sit，独立于他人实例）
+android   14 / sdk 34 / arm64-v8a / Physical size: 1080x2340
+
+## 1) 交付包（debug，本任务分支 agent/sre/voca-872 出包）
+$ adb -s emulator-5574 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName='
+      versionCode=10 minSdk=26 targetSdk=34
+      versionName=1.5
+$ adb -s emulator-5574 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService  → com.ispeech.ime/com.ispeech.input.IspeechImeService
+
+## 2) 字母页 / 数字页底行（本次未改动，作回归对照）
+letter     : (single page, no page bar)
+letter 底行: 符 / 123 / ， / 空格 / 。 / 拼/英 / 换行
+numbers    : (single page, no page bar)
+numbers 底行: ABC / 9键 / 空格 / 换行
+
+## 3) 符号1：底行应为 123 / ABC / 空格 / ⌫ / 换行
+page       : 符号1  1/8  点此翻页
+符号1 底行 : 123 / ABC / 空格 / ⌫ / 换行
+
+## 4) 符号1 功能：上屏「，」→ 点 ⌫ → 删除
+before     : First name | Last name | Company
+typed ，   : ， | Last name | Company
+after ⌫    : First name | Last name | Company
+
+## 5) 符号2：底行同上；功能「＋×÷」→ 连点 ⌫ 三次 → 清空
+page       : 符号2  2/8  点此翻页
+符号2 底行 : 123 / ABC / 空格 / ⌫ / 换行
+typed ＋×÷ : ＋×÷ | Last name | Company
+⌫ #1      : ＋× | Last name | Company
+⌫ #2      : ＋ | Last name | Company
+⌫ #3      : First name | Last name | Company
+空栏再 ⌫   : First name | Last name | Company
+
+## 6) 符号布局全 8 页底行巡检（符号1 / 符号2 + 更多符号 6 页）
+p1  符号2  2/8  点此翻页  | 底行: 123 / ABC / 空格 / ⌫ / 换行
+p2  数学  3/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
+p3  箭头  4/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
+p4  货币  5/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
+p5  单位  6/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
+p6  希腊  7/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
+p7  线框  8/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
+p8  符号1  1/8  点此翻页  | 底行: 123 / ABC / 空格 / ⌫ / 换行
+
+## 7) 稳定性（冒烟全程 logcat）
+FATAL EXCEPTION / ANR 计数: 0
+
+## 8) 版本显示门禁
+PASS: 包管理器版本（emulator-5574）：versionName=1.5
+PASS: 主页展示版本 = 1.5（与包一致）
+PASS: 「关于智语」页展示版本 = 1.5（与包一致）
+SUMMARY: passed=3 failed=0 warned=0
