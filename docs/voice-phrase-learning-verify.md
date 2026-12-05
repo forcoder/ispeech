@@ -57,8 +57,8 @@ adb logcat -s IspeechIme:D IspeechIme:I IspeechIme:W UserDictStore:I | grep -E "
 
 | 日志文本 | tag / 级别 | 发射点 | 触发条件 |
 |---|---|---|---|
-| `phrase_learn commit code=… text=…` | `IspeechIme` / I | `IspeechImeService.kt:1143` | tracker 判成词，**且**「用户词频学习」开关开着 |
-| `phrase_learn skipped reason=disabled` | `IspeechIme` / D | `:1140` | 判成词但开关关闭（见 §4） |
+| `phrase_learn commit code=… text=… cached=… persisted=… gate=write` | `IspeechIme` / I | `IspeechImeService.learnPhrase` | tracker 判成词，**且**写库那一刻从磁盘读回的学习开关为「开」（见 §4） |
+| `phrase_learn skipped reason=disabled cached=… persisted=… gate=skip_disabled` | `IspeechIme` / D | 同上 | 判成词但磁盘上明确是关，或磁盘读不出来（`persisted=corrupted`，fail-closed） |
 | `phrase_learn skipped reason=interrupt` | `IspeechIme` / D | `:1178` | **只有** `onUpdateSelection` 判出「他因光标移动」这一条路径会打，且受下方 300 ms 宽限窗约束 |
 | `phrase_learn skipped reason=window / existing / repeat / clock_backwards count=…` | `IspeechIme` / D | `:1126` | 第二字上屏时 tracker 给出跳过原因（需要那时仍有上一跳可凑；来源非单字，或码点长度 ≠ 1） |
 | `phrase_learn undecidable first=… second=… count=…` | `IspeechIme` / W | `:1124` | 同上，原因为编码推导失败 |
@@ -263,8 +263,19 @@ python3 /tmp/cand_seq.py ./cand_before.xml
 1. 设置 → 键盘 → 关掉「用户词频学习」；
 2. 按 §1 ① 方式拼「喂」「猫」。
 
-**期望**：日志出现 `phrase_learn skipped reason=disabled`，`user_dict.txt` 无新增。
+**期望**：日志出现 `phrase_learn skipped reason=disabled cached=… persisted=… gate=skip_disabled`，`user_dict.txt` 无新增。
 打开开关后再拼一次，应能学到（证明只是不落盘，不是判定失效）。
+
+**三值怎么读（VOCA-885 起）**：判定在写库那一刻**从磁盘重读**设置文件，不再只看内存快照。
+
+| 日志里的 `persisted` | 含义 | 该做什么 |
+|---|---|---|
+| `false` | 磁盘上明确写着关 | 正常 skip，符合 AC-3.8 |
+| `true` | 磁盘上明确写着开 | 若此时设置页显示关，说明这次落盘没成功，查设置页写入链路 |
+| `corrupted` | 设置文件读不出来（如 0 字节） | 用户的选择已丢，按 fail-closed 不写库；同时是缺陷现场，需记录 |
+| `no_key` / `absent_file` | 用户从没改过该键 / 全新安装 | 回退缓存默认值，正常 |
+
+`cached` 与 `persisted` 不一致时，优先信 `persisted`：缓存只是 DataStore 的内存快照，可能滞后。
 
 ## 5. AC-3.10：设置页治理
 

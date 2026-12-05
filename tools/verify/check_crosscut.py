@@ -2149,15 +2149,34 @@ def check_phrase_learning() -> None:
         "AC-3.11 词组写盘走 Dispatchers.IO",
         f"{rel(SERVICE)} learnPhrase 未走 IO 线程（主线程会 ANR）",
     )
+    # VOCA-885：写库判定必须从**磁盘**读开关，不能只看内存快照 settings.learning。
+    # 首版把 `keyboardSettingsFlow().first()` 当「重读持久化」，但它在 DataStore 1.0 上命中的
+    # 是 MutableStateFlow 缓存（不碰磁盘），且缺键回默认 true —— 真机 vc10 因此仍 commit。
     check(
-        "if (!settings.learning)" in phrase_region,
-        "AC-3.8 复用「用户词频学习」开关，未新增设置项",
-        f"{rel(SERVICE)} learnPhrase 未检查 settings.learning",
+        "readPersistedLearning(" in phrase_region
+        and "phraseLearnGate(cached.learning, persisted)" in phrase_region,
+        "AC-3.8 写库以磁盘读回的学习开关为准（不再只看内存快照）",
+        f"{rel(SERVICE)} learnPhrase 未按磁盘持久化值判定学习开关",
+    )
+    check(
+        "phraseLearnGateLog(cached.learning, persisted, gate)" in phrase_region
+        and "phrase_learn commit" in phrase_region
+        and "reason=disabled" in phrase_region,
+        "AC-3.8 commit / skip 两条日志都带 cached/persisted/gate 三值",
+        f"{rel(SERVICE)} learnPhrase 的三值诊断日志不完整（真机无法定位）",
     )
     check(
         "store.record(decision.code, decision.text, UserDictMode.WUBI)" in phrase_region,
         "词组写入 wb 用户词库（复用 record，格式不变）",
         f"{rel(SERVICE)} 词组未写入 wb 库",
+    )
+    # 判定函数本身：磁盘明确关必须压过缓存开；损坏（0 字节）必须 fail-closed。
+    gate_file = read(JAVA / "engine" / "PhraseLearnGate.kt")
+    check(
+        "PersistedLearning.Corrupted -> false" in gate_file
+        and "is PersistedLearning.Value -> persisted.learning" in gate_file,
+        "AC-3.8 判定：磁盘值优先，读不到证据（文件损坏）时不写库",
+        f"{rel(JAVA / 'engine' / 'PhraseLearnGate.kt')} 判定未区分磁盘值与损坏态",
     )
 
 
