@@ -90,7 +90,7 @@ fresh_host() {
 say "host_utc  $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 say "host      MStudio"
 say "layer     SIT = Android 模拟器实例（ro.kernel.qemu=$(adbx shell getprop ro.kernel.qemu | tr -d '\r')），不顶替真机"
-say "serial    ${S}（本单专用 AVD voca872_sit，独立于他人实例）"
+say "serial    ${S}（本单专用 AVD $(adbx shell getprop ro.boot.qemu.avd_name | tr -d '\r')，独立于他人实例）"
 say "android   $(adbx shell getprop ro.build.version.release | tr -d '\r') / sdk $(adbx shell getprop ro.build.version.sdk | tr -d '\r') / $(adbx shell getprop ro.product.cpu.abi | tr -d '\r') / $(adbx shell wm size | tr -d '\r')"
 say ""
 

@@ -19,7 +19,7 @@
 | 落点 | `~/ispeech-artifacts/ispeech-sit-voca872-vc10-20261205-1346.apk`（仓库外，按 ADR-0003 D2） |
 | sha256 | `52d619ce35dfbb3f8441402910ecd7a1bcb21267aa2c440d8349bb464af4cc9a` |
 | versionCode / versionName | `10` / `1.5`（5 → 10，覆盖 SIT 上一交付 vc9 与真机 vc6；本页仅 SIT 用） |
-| SIT 实例 | `emulator-5574`（AVD `voca872_sit`，android-34 google_apis arm64-v8a，pixel_5，1080×2340） |
+| SIT 实例 | `emulator-5574`（AVD `voca872_sit`，android-34 google_apis arm64-v8a，pixel_5，1080×2340；07:00Z 复跑实例 AVD 名为 `voca872sit2`，见下节） |
 
 ## 结论
 
@@ -75,3 +75,20 @@ cd qa-evidence/voca872-sit/chrome && python3 patrol.py > patrol.json
 
 装回上一交付包：`adb -s emulator-5574 install -r ~/ispeech-artifacts/ispeech-sit-voca885-vc9-20261205-1307.apk`（回到 vc9）。
 代码回滚：revert `9e500cb`。
+## 质检 PASS 后复跑（2026-12-05 14:57–15:06 CST / 06:57–07:06Z）
+
+质检裁决 PASS-WITH-CAVEAT，把「APK 字节 / 模拟器在装态本机不可复测」列为无法核实项。
+本轮 SRE 在同一 commit `e7b3620` 上重跑一遍，补上这两项的现场证据，并刷新全部截图与读数：
+
+| 复跑项 | 结果 |
+|---|---|
+| 实例 | 新建 AVD `voca872sit2`（同 android-34 google_apis arm64-v8a / pixel_5），起在 `emulator-5574`；原 `voca872_sit` AVD 残留 `multiinstance.lock` 导致启动即 `snapshot operation pending`，故克隆同配置重建实例，包与脚本未变 |
+| 安装 | `adb -s emulator-5574 install -r ~/ispeech-artifacts/ispeech-sit-voca872-vc10-20261205-1346.apk` → `Success`；`versionCode=10 versionName=1.5` |
+| APK 字节 | 设备回拉 `base.apk` sha256 `52d619ce…af4cc9a`，与交付包逐字一致 |
+| 冒烟 | `run_voca872_sit.sh` 全量重跑：符号1/符号2 底行 `123 / ABC / 空格 / ⌫ / 换行`，`，`→⌫→空，`＋×÷`→⌫×3→空，8 页底行均含 ⌫，字母/数字页未变 |
+| 静态门禁 | `check_input_logic` 40/0、`check_t9` 87/0（1 既有 WARN）、`check_static` 6/0 |
+| 版本显示 | `check_version_display` passed=3 failed=0 |
+| 稳定性 | logcat `FATAL EXCEPTION` / `ANR in` 计数 0 |
+| Chrome 巡检 | Chrome 158.0.8127.108 实时重跑六端点，6/6 `pageerror=0`；404/405 为后端既有未实现路由 |
+
+冒烟脚本的实例标注改为读设备 `ro.boot.qemu.avd_name`，不再写死 AVD 名，避免换实例后读数与实际不符。

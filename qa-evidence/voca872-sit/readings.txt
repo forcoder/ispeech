@@ -1,7 +1,7 @@
-host_utc  2026-12-05T06:18:25Z
+host_utc  2026-12-05T07:02:32Z
 host      MStudio
 layer     SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
-serial    emulator-5574（本单专用 AVD voca872_sit，独立于他人实例）
+serial    emulator-5574（本单专用 AVD voca872sit2，独立于他人实例）
 android   14 / sdk 34 / arm64-v8a / Physical size: 1080x2340
 
 ## 1) 交付包（debug，本任务分支 agent/sre/voca-872 出包）
