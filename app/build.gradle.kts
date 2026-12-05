@@ -35,7 +35,9 @@ android {
         applicationId = "com.ispeech.ime"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
+        // versionCode 必须高于真机上已装的包，否则 INSTALL_FAILED_ABORTED 直接拒装。
+        // 真机现装 vc10（885+883 合并自建包），本单交付要覆盖上去 → 11（VOCA-885）。
+        versionCode = 11
         versionName = "1.5"
 
         // 仪器化测试跑在真机/模拟器上：VOCA-627 的搜索框「不抢焦点 / 不吞触摸」
