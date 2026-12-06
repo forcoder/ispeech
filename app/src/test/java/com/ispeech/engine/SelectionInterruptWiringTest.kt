@@ -18,12 +18,16 @@ import org.junit.Test
  * 注意：VOCA-883（`fe98748`）有一个同职责的 `shouldInterruptOnSelection`（多一条内容判据），
  * 本基线不含它；本类只覆盖 883 之前的三条判据，合入 883 时在该表里补「内容判据」一列即可。
  *
- * 变异实验（2026-12-06 实测，每个变异单独跑本类）：
+ * 变异实验（2026-12-06 本机实测，每个变异单独跑本类，`./gradlew :app:testDebugUnitTest
+ * --tests com.ispeech.engine.SelectionInterruptWiringTest`）：**3/4 变红，第 4 个是等价改写、全绿**。
  * - 删 `applySelectionChange` 里的 `tracker.onInterrupt()` → `移开光标后下一跳不得成词` 红
  *   （只红这一条：接线表的入参里没有 tracker，这正是要补行为用例的原因）；
  * - 去掉 `if (composing) return false` → `接线表逐行成立` 红；
  * - 去掉 `if (withinSelfWrite) return false` → `接线表逐行成立` + `宽限窗内连拼仍成词` 红；
- * - 把宽限窗挪到位置判据之后 → 同上两条红。
+ * - 把 `withinSelfWrite` 挪到位置判据之后、但保留它仍支配「中断」返回 → **全绿**。这不是漏网：
+ *   该写法与原写法对任何输入都同真值（等价改写），黑盒用例按定义区分不了，也不该区分。
+ *   真实顺序缺陷的形态是「位置判据先 return true、宽限窗被绕过」，实测红 2 条。
+ * 因此本类锁的是判据的**支配关系**，不是语句书写顺序。
  */
 class SelectionInterruptWiringTest {
 
