@@ -143,3 +143,65 @@ cd qa-evidence/voca872-sit/chrome && python3 patrol.py > patrol.json
 
 `adb -s emulator-5574 install -r ~/ispeech-artifacts/ispeech-sit-voca872-vc10-20261205-1346.apk` 前需先
 `adb uninstall com.ispeech.ime`（vc10 是 debug 证书，与 release 证书不兼容）；代码回滚 revert `e3991f5`。
+
+## 质检 FAIL 后重出 vc12（2026-12-06 19:08–19:15 CST / 11:08–11:15Z）
+
+质检 12-06 10:51Z 判 FAIL，三条打回项逐条整改后重出 vc12：
+
+1. **符号页 3/8–8/8 仍是字形回删键** —— 这 6 页经 `T9Layouts.moreSymbolPages()` 追加，底行是
+   `T9Layouts.bottomRow()` 的字面量，没有 `iconRes`，所以在缺 U+232B 的 ROM 上仍然空白。
+   现改为复用 `T9Layouts.backspaceKey()`（统一带 `R.drawable.ic_backspace`），底行五键序不变。
+   T9 数字页右上角（`backspaceKey()`，1.2f）与标点页也一并走矢量键面。
+2. **渲染门禁无判别力** —— 旧 `check_icon_render.py` 只看深色像素 ≥2%，而 vc10 的坏样本
+   （`TextView` 字形）实测 **2.08%**，比阈值还高，等于对真机故障零判别力。现改成
+   结构性断言 `class == android.widget.ImageView` + 像素 ≥1% 双证，并在页脚打印 class；
+   用 vc10 坏样本对照已由 PASS 翻转为 FAIL（见下方「负样本对照」）。
+3. **安装与设备回拉 sha256 的真实输出没进 readings** —— 脚本第 1 节改为：打印本地 `shasum -a 256`、
+   `adb install -r -d` 原文、`pm path`、设备 `exec-out cat <base.apk> | shasum -a 256`，
+   并自动比对两串给出 `包一致性 : PASS/FAIL`。整段原文留在 `readings.txt`。
+
+| 项 | 值 |
+|---|---|
+| 分支 / commit | `agent/sre/voca-872` @ 本轮提交（在 `980f39c` 之上） |
+| 包 | `ispeech-sit-voca872-vc12-release-20261206-1108.apk`（139,229,938 B，release + 原型自签证书） |
+| 落点 | `~/ispeech-artifacts/ispeech-sit-voca872-vc12-release-20261206-1108.apk` |
+| sha256 | `b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689` |
+| versionCode / versionName | `12` / `1.5`（11 → 12；vc11 已被 VOCA-65/885 占用） |
+| 设备 | `emulator-5574`（AVD `voca872_sit`） |
+
+### 结论
+
+| 用例 | 判定 | 读数 |
+|---|---|---|
+| 符号 8 页底行 + 键面 | **pass 8/8** | 每页层级节点 `class=android.widget.ImageView content-desc=⌫`；键面深色像素 4.57% |
+| 符号1 / 符号2 功能 | pass | `，` → ⌫ 删空；`＋×÷` → ⌫×3 逐字删空，空栏再删不越删 |
+| **3/8「数学」功能（原故障页）** | **pass** | 上屏 `∑∏` → ⌫#1 `∑` → ⌫#2 空 → 空栏再 ⌫ 不越删 |
+| 回归：字母 / 数字页 | pass | 底行与基线一致，未动 |
+| 包一致性 | pass | 交付包与设备在装 `base.apk` sha256 同为 `b3cf01a3…37e689` |
+| 静态门禁 | pass | `check_input_logic` 40/0、`check_t9` 87/0（1 既有 WARN）、`check_static` 6/0、`check_keyboard_ui` 19/0、`check_crosscut` 192/0 |
+| 版本显示门禁 | pass | passed=3 failed=0 |
+| 稳定性 | pass | 冒烟全程 `FATAL EXCEPTION` / `ANR in` 计数 0 |
+| 真实 Chrome 巡检 | pass（后端态同基线） | Chrome 158.0.8127.108 六端点 `pageerror=0`；404/405 与基线一致 |
+
+### 负样本对照（证明门禁有判别力）
+
+```
+$ python3 qa-evidence/voca872-sit/check_icon_render.py <vc10 旧截图> <vc10 旧层级>
+FAIL: 回删键键面 class=android.widget.TextView（要求 android.widget.ImageView；字形渲染 —— 真机缺字体即空白） bounds=(752, 2046, 900, 2189) 深色像素 2.08%（要求 ≥1%）
+```
+
+同一份坏样本在旧阈值下是 PASS —— 这就是打回项 2 说的问题。
+
+### 风险
+
+1. **仍是模拟器层，非真机**：本轮 `adb devices` 只有 `emulator-5574`，无 USB 真机枚举。
+   本单的根因（缺 U+232B 字形）在模拟器字体里不存在，所以「真机空白」无法在模拟器上结构性复现；
+   本轮改用「键面必须是矢量 ImageView + 图标已入包」的结构性判据替代，不再依赖模拟器字形差异。
+   **真机复装验收仍待 MStudio 侧开 USB 调试授权后由装机专员执行**，不要用模拟器读数顶替。
+2. vc11 被 VOCA-65/885 占用、vc12 已被本单占用，后续交付从 13 起。
+3. 若真机装 vc12 后键面仍空白，则问题在图标着色/绘制（如 tint 与键底色相同），需带机型 + 截图回帖再定位。
+
+### 回滚
+
+代码回滚 revert 本轮提交即可（回到 `980f39c` 的 vc11 状态）。环境侧回滚安装上一个 SIT 包需先
+`adb uninstall com.ispeech.ime`（vc10 是 debug 证书，与 release 证书不兼容）。

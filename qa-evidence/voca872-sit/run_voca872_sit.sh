@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VOCA-872 SIT 冒烟：符号1 / 符号2 底行回删键。
+# VOCA-872 SIT 冒烟：符号页 1/8–8/8 底行回删键（矢量键面 + 逐个可删）。
 # 层：Android 模拟器实例（ro.kernel.qemu=1），不顶替真机。
 # 键位坐标一律由 probe.py 从 uiautomator 层级里按「键面文字 / content-desc」实时解析：
 # 各布局页行数不同，工具栏与底行的 y 会随之移动，写死像素必然错位。
@@ -9,6 +9,8 @@ PKG=com.ispeech.ime
 IME=$PKG/com.ispeech.input.IspeechImeService
 D=$(cd "$(dirname "$0")" && pwd)
 OUT=$D/readings.txt
+# 交付包：默认取本单最新 vc12 release 包，可用 VOCA872_APK 覆盖
+APK=${VOCA872_APK:-$HOME/ispeech-artifacts/ispeech-sit-voca872-vc12-release.apk}
 
 adbx() { adb -s "$S" "$@" 2>&1 | grep -v '^$'; }
 say() { echo "$@" | tee -a "$OUT"; }
@@ -94,9 +96,31 @@ say "serial    ${S}（本单专用 AVD $(adbx shell getprop ro.boot.qemu.avd_nam
 say "android   $(adbx shell getprop ro.build.version.release | tr -d '\r') / sdk $(adbx shell getprop ro.build.version.sdk | tr -d '\r') / $(adbx shell getprop ro.product.cpu.abi | tr -d '\r') / $(adbx shell wm size | tr -d '\r')"
 say ""
 
-say "## 1) 交付包（release 签名，本任务分支 agent/sre/voca-872 出包）"
-say "\$ adb -s ${S} shell dumpsys package ${PKG} | grep -E 'versionCode=|versionName='"
-adbx shell dumpsys package "$PKG" | grep -E 'versionCode=|versionName=' | sed 's/^/  /' | tee -a "$OUT"
+say "## 1) 交付包：装的是哪一包（本地 sha256 vs 设备回拉 base.apk sha256）"
+say "\$ shasum -a 256 \$APK"
+say "  $(shasum -a 256 "$APK" 2>&1)"
+say "\$ adb -s ${S} install -r -d \$APK"
+adbx install -r -d "$APK" | sed 's/^/  /' | tee -a "$OUT"
+say "\$ adb -s ${S} shell pm path ${PKG}"
+PKG_PATH=$(adbx shell pm path "$PKG" | tr -d '\r' | sed -n 's/^package://p' | head -1)
+say "  ${PKG_PATH}"
+say "\$ adb -s ${S} exec-out cat ${PKG_PATH} | shasum -a 256"
+adb -s "$S" exec-out cat "$PKG_PATH" 2>/dev/null | shasum -a 256 | sed 's/^/  /' | tee -a "$OUT"
+say "\$ adb -s ${S} shell dumpsys package ${PKG} | grep -E 'versionCode=|versionName=|firstInstallTime='"
+adbx shell dumpsys package "$PKG" | grep -E 'versionCode=|versionName=|firstInstallTime=' | sed 's/^/  /' | tee -a "$OUT"
+adb -s "$S" exec-out cat "$PKG_PATH" 2>/dev/null > "$D/installed-base.apk"
+if [ -s "$D/installed-base.apk" ]; then
+  LOCAL_SHA=$(shasum -a 256 "$APK" | cut -d' ' -f1)
+  DEV_SHA=$(shasum -a 256 "$D/installed-base.apk" | cut -d' ' -f1)
+  if [ "$LOCAL_SHA" = "$DEV_SHA" ]; then
+    say "包一致性   : PASS（交付包与设备在装字节 sha256 一致 ${LOCAL_SHA}）"
+  else
+    say "包一致性   : FAIL（交付包 ${LOCAL_SHA} ≠ 设备 ${DEV_SHA}）"
+  fi
+  rm -f "$D/installed-base.apk"
+else
+  say "包一致性   : FAIL（设备回拉 base.apk 为空）"
+fi
 adbx shell "ime enable $IME" >/dev/null
 adbx shell "ime set $IME" >/dev/null
 CUR_IME=$(adbx shell settings get secure default_input_method | tr -d '\r')
@@ -156,13 +180,20 @@ tap_key "⌫"
 say "空栏再 ⌫   : $(probe f6 fields)"
 say ""
 
-say "## 6) 符号布局全 8 页底行巡检（符号1 / 符号2 + 更多符号 6 页）"
+say "## 6) 符号布局全 8 页：底行键序 + 回删键面渲染门禁（逐页截图 + 层级）"
+# 质检打回项 1 的判别点：3/8–8/8（更多符号）曾走 T9Layouts.bottomRow 的字面量，
+# 缺 iconRes → 真机同样空白。这里逐页跑结构性门禁，不再只看符号1/符号2 两页。
 i=1
 : > "$D/pages/symbol-pages.txt"
 while : ; do
   t=$(probe "pp$i" title | tr -d '\r')
   b=$(probe "pb$i" bottom | tr -d '\r')
-  echo "p${i}  ${t}  | 底行: ${b}" | tee -a "$D/pages/symbol-pages.txt" | tee -a "$OUT"
+  shot "pages/symbol-all-p${i}.png"
+  savedump "pages/symbol-all-p${i}.xml"
+  gate=$(python3 "$D/check_icon_render.py" "$D/pages/symbol-all-p${i}.png" \
+           "$D/pages/symbol-all-p${i}.xml" 2>/dev/null | cut -d: -f1)
+  echo "p${i}  ${t}  | 底行: ${b}  | 键面: ${gate}" \
+    | tee -a "$D/pages/symbol-pages.txt" | tee -a "$OUT"
   nxt=$(probe "pn$i" find "点此翻页")
   [ -z "$nxt" ] && break
   adbx shell input tap $nxt >/dev/null
@@ -170,6 +201,26 @@ while : ; do
   i=$((i+1))
   [ $i -gt 8 ] && break
 done
+say "键面门禁汇总: $(grep -c '键面: PASS' "$D/pages/symbol-pages.txt")/$(grep -c '键面:' "$D/pages/symbol-pages.txt") 页 PASS"
+say ""
+
+say "## 6b) 3/8「数学」页功能复验：上屏 ∑∏ → 连点 ⌫ 逐字删空（原故障页，质检打回项 1 的判别样本）"
+fresh_host
+tap_key "符"
+# 符号1(1/8) → 符号2(2/8) → 数学(3/8)：每次「点此翻页」前进一页
+tap_key "点此翻页"
+say "当前页     : $(probe m0 title)"
+tap_key "点此翻页"
+say "当前页     : $(probe m0b title)"
+tap_key "∑"; tap_key "∏"
+say "typed ∑∏   : $(probe m1 fields)"
+tap_key "⌫"
+say "⌫ #1       : $(probe m2 fields)"
+tap_key "⌫"
+say "⌫ #2       : $(probe m3 fields)"
+tap_key "⌫"
+say "空栏再 ⌫   : $(probe m4 fields)"
+shot pages/symbol-math-deleted.png; savedump pages/symbol-math-deleted.xml
 say ""
 
 say "## 7) 稳定性（冒烟全程 logcat）"

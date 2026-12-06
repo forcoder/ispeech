@@ -1,13 +1,24 @@
-host_utc  2026-12-06T10:30:13Z
+host_utc  2026-12-06T11:18:20Z
 host      MStudio
 layer     SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
 serial    emulator-5574（本单专用 AVD voca872_sit，独立于他人实例）
 android   14 / sdk 34 / arm64-v8a / Physical size: 1080x2340
 
-## 1) 交付包（release 签名，本任务分支 agent/sre/voca-872 出包）
-$ adb -s emulator-5574 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName='
-      versionCode=11 minSdk=26 targetSdk=34
+## 1) 交付包：装的是哪一包（本地 sha256 vs 设备回拉 base.apk sha256）
+$ shasum -a 256 $APK
+  b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  /Users/cookie/ispeech-artifacts/ispeech-sit-voca872-vc12-release-20261206-1108.apk
+$ adb -s emulator-5574 install -r -d $APK
+  Performing Streamed Install
+  Success
+$ adb -s emulator-5574 shell pm path com.ispeech.ime
+  /data/app/~~HkrOlcHxjkwY11npl0YnDQ==/com.ispeech.ime-AlYCVBDqxsxy-3X2p4dexQ==/base.apk
+$ adb -s emulator-5574 exec-out cat /data/app/~~HkrOlcHxjkwY11npl0YnDQ==/com.ispeech.ime-AlYCVBDqxsxy-3X2p4dexQ==/base.apk | shasum -a 256
+  b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  -
+$ adb -s emulator-5574 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|firstInstallTime='
+      versionCode=12 minSdk=26 targetSdk=34
       versionName=1.5
+        firstInstallTime=2026-12-06 18:26:16
+包一致性   : PASS（交付包与设备在装字节 sha256 一致 b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689）
 $ adb -s emulator-5574 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService  → com.ispeech.ime/com.ispeech.input.IspeechImeService
 
 ## 2) 字母页 / 数字页底行（本次未改动，作回归对照）
@@ -19,7 +30,7 @@ numbers 底行: ABC / 9键 / 空格 / 换行
 ## 3) 符号1：底行应为 123 / ABC / 空格 / ⌫ / 换行
 page       : 符号1  1/8  点此翻页
 符号1 底行 : 123 / ABC / 空格 / ⌫ / 换行
-键面渲染  : PASS: 回删键键面（android.widget.ImageView）bounds=(752, 2046, 900, 2189) 深色像素 968/21164 = 4.57%（阈值 ≥2%）
+键面渲染  : PASS: 回删键键面 class=android.widget.ImageView（要求 android.widget.ImageView；矢量图标） bounds=(752, 2046, 900, 2189) 深色像素 4.57%（要求 ≥1%）
 
 ## 4) 符号1 功能：上屏「，」→ 点 ⌫ → 删除
 before     : First name | Last name | Company
@@ -29,22 +40,31 @@ after ⌫    : First name | Last name | Company
 ## 5) 符号2：底行同上；功能「＋×÷」→ 连点 ⌫ 三次 → 清空
 page       : 符号2  2/8  点此翻页
 符号2 底行 : 123 / ABC / 空格 / ⌫ / 换行
-键面渲染  : PASS: 回删键键面（android.widget.ImageView）bounds=(752, 2046, 900, 2189) 深色像素 968/21164 = 4.57%（阈值 ≥2%）
+键面渲染  : PASS: 回删键键面 class=android.widget.ImageView（要求 android.widget.ImageView；矢量图标） bounds=(752, 2046, 900, 2189) 深色像素 4.57%（要求 ≥1%）
 typed ＋×÷ : ＋×÷ | Last name | Company
 ⌫ #1      : ＋× | Last name | Company
 ⌫ #2      : ＋ | Last name | Company
 ⌫ #3      : First name | Last name | Company
 空栏再 ⌫   : First name | Last name | Company
 
-## 6) 符号布局全 8 页底行巡检（符号1 / 符号2 + 更多符号 6 页）
-p1  符号2  2/8  点此翻页  | 底行: 123 / ABC / 空格 / ⌫ / 换行
-p2  数学  3/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
-p3  箭头  4/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
-p4  货币  5/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
-p5  单位  6/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
-p6  希腊  7/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
-p7  线框  8/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行
-p8  符号1  1/8  点此翻页  | 底行: 123 / ABC / 空格 / ⌫ / 换行
+## 6) 符号布局全 8 页：底行键序 + 回删键面渲染门禁（逐页截图 + 层级）
+p1  符号2  2/8  点此翻页  | 底行: 123 / ABC / 空格 / ⌫ / 换行  | 键面: PASS
+p2  数学  3/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行  | 键面: PASS
+p3  箭头  4/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行  | 键面: PASS
+p4  货币  5/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行  | 键面: PASS
+p5  单位  6/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行  | 键面: PASS
+p6  希腊  7/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行  | 键面: PASS
+p7  线框  8/8  点此翻页  | 底行: ABC / 123 / 空格 / ⌫ / 换行  | 键面: PASS
+p8  符号1  1/8  点此翻页  | 底行: 123 / ABC / 空格 / ⌫ / 换行  | 键面: PASS
+键面门禁汇总: 8/8 页 PASS
+
+## 6b) 3/8「数学」页功能复验：上屏 ∑∏ → 连点 ⌫ 逐字删空（原故障页，质检打回项 1 的判别样本）
+当前页     : 符号2  2/8  点此翻页
+当前页     : 数学  3/8  点此翻页
+typed ∑∏   : ∑∏ | Last name
+⌫ #1       : ∑ | Last name
+⌫ #2       : First name | Last name
+空栏再 ⌫   : First name | Last name
 
 ## 7) 稳定性（冒烟全程 logcat）
 FATAL EXCEPTION / ANR 计数: 0
