@@ -1,26 +1,26 @@
-host_utc  2026-12-06T11:56:51Z
+host_utc  2026-12-06T12:30:49Z
 host      MStudio
 layer     SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
-serial    emulator-5574（本单专用 AVD voca872_sit，独立于他人实例）
+serial    emulator-5554（本单专用 AVD voca872_sit，独立于他人实例）
 android   14 / sdk 34 / arm64-v8a / Physical size: 1080x2340
 
 ## 1) 交付包：装的是哪一包（本地 sha256 vs 设备回拉 base.apk sha256）
-$ adb -s emulator-5574 logcat -c   （冒烟前清空，第 7 节统计覆盖 1–6b 全程）
+$ adb -s emulator-5554 logcat -c   （冒烟前清空，第 7 节统计覆盖 1–6b 全程）
 $ shasum -a 256 $APK
-  b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  /Users/cookie/ispeech-artifacts/ispeech-sit-voca872-vc12-release.apk
-$ adb -s emulator-5574 install -r -d $APK
+  b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  /Users/cookie/ispeech-artifacts/ispeech-sit-voca872-vc12-release-20261206-1108.apk
+$ adb -s emulator-5554 install -r -d $APK
   Performing Streamed Install
   Success
-$ adb -s emulator-5574 shell pm path com.ispeech.ime
-  /data/app/~~3Iw5zaHG3mi57FSVN0nwpQ==/com.ispeech.ime-KqzLELZoPouW_4kgFMOvaA==/base.apk
-$ adb -s emulator-5574 exec-out cat /data/app/~~3Iw5zaHG3mi57FSVN0nwpQ==/com.ispeech.ime-KqzLELZoPouW_4kgFMOvaA==/base.apk | shasum -a 256
+$ adb -s emulator-5554 shell pm path com.ispeech.ime
+  /data/app/~~jyOhqKaR1UwTs7N2Q4fP_Q==/com.ispeech.ime-qcrYsfIDIW5qjADMbniN-Q==/base.apk
+$ adb -s emulator-5554 exec-out cat /data/app/~~jyOhqKaR1UwTs7N2Q4fP_Q==/com.ispeech.ime-qcrYsfIDIW5qjADMbniN-Q==/base.apk | shasum -a 256
   b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  -
-$ adb -s emulator-5574 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|firstInstallTime='
+$ adb -s emulator-5554 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|firstInstallTime='
       versionCode=12 minSdk=26 targetSdk=34
       versionName=1.5
         firstInstallTime=2026-12-06 18:26:16
 包一致性   : PASS（交付包与设备在装字节 sha256 一致 b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689）
-$ adb -s emulator-5574 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService  → com.ispeech.ime/com.ispeech.input.IspeechImeService
+$ adb -s emulator-5554 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService  → com.ispeech.ime/com.ispeech.input.IspeechImeService
 
 ## 2) 字母页 / 数字页底行（本次未改动，作回归对照）
 letter     : (single page, no page bar)
@@ -71,7 +71,7 @@ typed ∑∏   : ∑∏ | Last name
 FATAL EXCEPTION / ANR 计数: 0
 
 ## 8) 版本显示门禁
-PASS: 包管理器版本（emulator-5574）：versionName=1.5
+PASS: 包管理器版本（emulator-5554）：versionName=1.5
 PASS: 主页展示版本 = 1.5（与包一致）
 PASS: 「关于智语」页展示版本 = 1.5（与包一致）
 SUMMARY: passed=3 failed=0 warned=0

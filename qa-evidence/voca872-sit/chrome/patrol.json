@@ -4,7 +4,6 @@
     {
       "path": "/",
       "url": "http://api.agentai0.com/",
-      "status": 404,
       "console_errors": [
         "error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
         "error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
@@ -13,6 +12,7 @@
       "responses_4xx_5xx": [
         "404 http://api.agentai0.com/"
       ],
+      "status": 404,
       "body_len": 131,
       "title": "404 Not Found",
       "body_snippet": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and",
@@ -22,7 +22,6 @@
     {
       "path": "/api/v1/health",
       "url": "http://api.agentai0.com/api/v1/health",
-      "status": 404,
       "console_errors": [
         "error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
       ],
@@ -30,6 +29,7 @@
       "responses_4xx_5xx": [
         "404 http://api.agentai0.com/api/v1/health"
       ],
+      "status": 404,
       "body_len": 131,
       "title": "404 Not Found",
       "body_snippet": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and",
@@ -39,7 +39,6 @@
     {
       "path": "/api/v1/platform/status",
       "url": "http://api.agentai0.com/api/v1/platform/status",
-      "status": 404,
       "console_errors": [
         "error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
       ],
@@ -47,6 +46,7 @@
       "responses_4xx_5xx": [
         "404 http://api.agentai0.com/api/v1/platform/status"
       ],
+      "status": 404,
       "body_len": 131,
       "title": "404 Not Found",
       "body_snippet": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and",
@@ -56,7 +56,6 @@
     {
       "path": "/api/auth/login",
       "url": "http://api.agentai0.com/api/auth/login",
-      "status": 404,
       "console_errors": [
         "error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
       ],
@@ -64,6 +63,7 @@
       "responses_4xx_5xx": [
         "404 http://api.agentai0.com/api/auth/login"
       ],
+      "status": 404,
       "body_len": 131,
       "title": "404 Not Found",
       "body_snippet": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and",
@@ -73,7 +73,6 @@
     {
       "path": "/api/sync/all",
       "url": "http://api.agentai0.com/api/sync/all",
-      "status": 404,
       "console_errors": [
         "error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
       ],
@@ -81,6 +80,7 @@
       "responses_4xx_5xx": [
         "404 http://api.agentai0.com/api/sync/all"
       ],
+      "status": 404,
       "body_len": 131,
       "title": "404 Not Found",
       "body_snippet": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and",
@@ -90,7 +90,6 @@
     {
       "path": "/api/ai/generate",
       "url": "http://api.agentai0.com/api/ai/generate",
-      "status": 405,
       "console_errors": [
         "error: Failed to load resource: the server responded with a status of 405 (METHOD NOT ALLOWED)"
       ],
@@ -98,11 +97,14 @@
       "responses_4xx_5xx": [
         "405 http://api.agentai0.com/api/ai/generate"
       ],
+      "status": 405,
       "body_len": 31,
       "title": "",
       "body_snippet": "{\"error\":\"Method not allowed\"}\n",
       "menu_items": [],
       "shot": "shots/api_ai_generate.png"
     }
-  ]
+  ],
+  "patrol_at_utc": "2026-12-06T12:36Z",
+  "runner": "playwright channel=chrome (真实 Chrome 158)，本轮 vc12 部署后实时重跑"
 }

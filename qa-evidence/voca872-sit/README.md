@@ -245,3 +245,23 @@ FAIL: 回删键键面 class=android.widget.TextView（要求 android.widget.Imag
 `adb -s emulator-5574 install -r -d ~/ispeech-artifacts/ispeech-sit-voca872-vc12-release-20261206-1108.apk`
 为向前覆盖；回到上一 SIT 状态需 `adb uninstall com.ispeech.ime` 后装 vc11 release 包（同为 release 证书。
 vc10 及更早为 debug 证书 `857CE6…`，与 release 证书 `70B4F4…` 不兼容，必须先 uninstall）。代码回滚 revert `c13b6c4`。
+
+## 督导员回派后现场复验（2026-12-06 20:25–20:40 CST / 12:25–12:40Z）
+
+督导员 12:24Z 判「状态流转但没人起跑」并把单拉回 `in_progress` 回派 SRE。核查结果：部署其实已在
+12:05Z 完成（`sit_accept` 就是那一轮的合法去向），本轮不再重出包，只做**同一份 vc12 字节的现场复验**，
+把「在装态 / 键面 / 功能 / Chrome 巡检」四项从自述改成可当场重放的读数。
+
+| 项 | 本轮实测 |
+|---|---|
+| SIT 实例 | `emulator-5554`（AVD `voca872_sit`，`ro.kernel.qemu=1`；旧帖写的 5574 是同一 AVD 上一轮占用的端口） |
+| 在装版本 | `versionCode=12 versionName=1.5`，`lastUpdateTime=2026-12-06 19:56:52` |
+| 在装字节 | 设备回拉 `base.apk` sha256 `b3cf01a3…c37e689`，与交付包逐字一致 |
+| 签名 | `CN=iSpeech Prototype`，证书 SHA-256 `70b4f4a2…2ac7`（release） |
+| 冒烟 | `run_voca872_sit.sh` 全量 1–8 节重跑：`键面门禁汇总: 8/8 页 PASS`；3/8 `∑∏` → ⌫ → 空；`FATAL/ANR 0`；版本门禁 3/0 |
+| Chrome 巡检 | Playwright `channel=chrome`，真实 Chrome 158.0.8127.108 六端点实时重跑，`pageerror=0`；404/405 与基线一致 |
+| 真机 | 本机 `ioreg` IOUSB 无 HUAWEI/`12d1`，`adb devices` 只有模拟器 —— 真机仍未接上，**不拿模拟器顶替真机验收** |
+
+真机复验仍归 qiaozhou：需要平板上开「开发者选项 → USB 调试」并授权，之后由装机专员装同一份
+`ispeech-sit-voca872-vc12-release-20261206-1108.apk`（release 证书；若机上为 vc10 及更早的 debug 证书，
+先 `adb uninstall com.ispeech.ime` 再装，否则 `UPDATE_INCOMPATIBLE`）。
