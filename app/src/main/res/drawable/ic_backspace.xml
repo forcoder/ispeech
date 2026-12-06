@@ -1,0 +1,24 @@
+<!--
+  回删键图标：左侧箭头的删除键（五边形轮廓 + 内部叉）。
+
+  为什么不画 `⌫` 字形：U+232B 不在部分 ROM 的字体里，真机上会被画成空白 / 豆腐块，
+  用户看到的就是「符号页没有删除键」。工具栏的 ⌨ / ☺ / ⚙ 与符号页的 ⬅ / ➡ 出于同样
+  原因已改矢量（见 docs/icon-replication.md §8），这里沿用同一做法。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M21,6 H9 L3,12 L9,18 H21 Z"
+        android:strokeColor="#1F2329"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M12,9.6 L17.4,14.4 M17.4,9.6 L12,14.4"
+        android:strokeColor="#1F2329"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+</vector>
