@@ -1,0 +1,12 @@
+serial              emulator-5576
+ro.product.model    sdk_gphone64_arm64
+ro.build.version.release 14
+ro.kernel.qemu      1
+ro.boot.qemu.avd_name voca930_sit
+wm size             Physical size: 1080x2340
+layer               模拟器层（不顶替真机）
+host_utc            2026-12-06T12:45:11Z
+pkg     versionCode=12 minSdk=26 targetSdk=34
+pkg     versionName=1.5
+pkg     lastUpdateTime=2026-12-06 20:32:34
+apk_sha256          bc967080036ea8f27e2a0ae2dc832237f0087bf2c278d099a98122a7767cc701

@@ -1,0 +1,6 @@
+text="Create contact"
+text="Save"
+text="Add photo"
+text="喂猫"
+text="Last name"
+text="Company"
