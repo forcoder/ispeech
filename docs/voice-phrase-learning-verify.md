@@ -57,21 +57,21 @@ adb logcat -s IspeechIme:D IspeechIme:I IspeechIme:W UserDictStore:I | grep -E "
 
 | 日志文本 | tag / 级别 | 发射点 | 触发条件 |
 |---|---|---|---|
-| `phrase_learn commit code=… text=…` | `IspeechIme` / I | `IspeechImeService.kt:1143` | tracker 判成词，**且**「用户词频学习」开关开着 |
-| `phrase_learn skipped reason=disabled` | `IspeechIme` / D | `:1140` | 判成词但开关关闭（见 §4） |
-| `phrase_learn skipped reason=interrupt` | `IspeechIme` / D | `:1178` | **只有** `onUpdateSelection` 判出「他因光标移动」这一条路径会打，且受下方 300 ms 宽限窗约束 |
-| `phrase_learn skipped reason=window / existing / repeat / clock_backwards count=…` | `IspeechIme` / D | `:1126` | 第二字上屏时 tracker 给出跳过原因（需要那时仍有上一跳可凑；来源非单字，或码点长度 ≠ 1） |
-| `phrase_learn undecidable first=… second=… count=…` | `IspeechIme` / W | `:1124` | 同上，原因为编码推导失败 |
-| `phrase_remove code=… text=…` | `UserDictStore` / I | `KeyboardViewModel.kt:137` | 设置页单条删除（见 §5） |
+| `phrase_learn commit code=… text=…` | `IspeechIme` / I | `IspeechImeService.kt:1210` | tracker 判成词，**且**「用户词频学习」开关开着 |
+| `phrase_learn skipped reason=disabled` | `IspeechIme` / D | `:1207` | 判成词但开关关闭（见 §4） |
+| `phrase_learn skipped reason=interrupt` | `IspeechIme` / D | `:1252` | **只有** `onUpdateSelection` 判出「他因光标移动」这一条路径会打，且受下方 300 ms 宽限窗约束 |
+| `phrase_learn skipped reason=window / existing / repeat / clock_backwards count=…` | `IspeechIme` / D | `:1193` | 第二字上屏时 tracker 给出跳过原因（需要那时仍有上一跳可凑；来源非单字，或码点长度 ≠ 1） |
+| `phrase_learn undecidable first=… second=… count=…` | `IspeechIme` / W | `:1191` | 同上，原因为编码推导失败 |
+| `phrase_remove code=… text=…` | `UserDictStore` / I | `KeyboardViewModel.kt:139` | 设置页单条删除（见 §5） |
 
-> **面板开合不打日志**：`openPanel:1316` / `closePanel:1356` 只调 `phraseTracker.onInterrupt()` 清状态，
+> **面板开合不打日志**：`openPanel:1444` / `closePanel:1487` 只调 `phraseTracker.onInterrupt()` 清状态，
 > 后面没有日志语句；`onInterrupt()` 之后下一次单字上屏会被当成**新的第一跳**（`lastSkip` 为 null，
-> `onPhraseCommit:1120` 直接 `?: return`），整条路径一行都不打。所以 §1 ③ 组**不会**出现
+> `onPhraseCommit:1187` 直接 `?: return`），整条路径一行都不打。所以 §1 ③ 组**不会**出现
 > `reason=interrupt`，它的判据只能是「词库无新增 + 没有 commit 日志」。
 >
 > **300 ms 自因宽限窗（操作节奏是判据的一部分）**：本服务写完 InputConnection 后有
-> `SELF_WRITE_GRACE_MILLIS = 300L` 的宽限窗（`IspeechImeService.kt:128`），窗内的光标回调一律
-> **不判中断、也不打日志**（`onUpdateSelection:1172-1174` 的 `withinSelfWrite`）。这是 ADR `F1`
+> `SELF_WRITE_GRACE_MILLIS = 300L` 的宽限窗（`IspeechImeService.kt:134`），窗内的光标回调一律
+> **不判中断、也不打日志**（`onUpdateSelection:1238-1241` 的 `withinSelfWrite`）。这是 ADR `F1`
 > 的保护、不是 bug，但它意味着：
 >
 > - §1 ② 组必须在「喂」上屏 **≥ 500 ms 之后**再移动宿主光标。若在 300 ms 内连打（脚本化步骤几乎必然如此），
@@ -122,17 +122,37 @@ reason 原文记进报告；只有换字对之后 `commit` 仍不足 10 条，�
 
 ### ② 拼完第一字后移动宿主光标
 
+> **判据口径（VOCA-930 质检回写 v2，2026-12-06）**：本组只看**词组**写库——即 `user_dict.txt` 里
+> **新增了一行 `klqt<TAB>喂猫<TAB>n<TAB>wb`**（首次学习为 `klqt\t喂猫\t1\twb`）。文件落盘格式是
+> `code<TAB>text<TAB>count<TAB>mode`（`UserDictStore.kt:323-334`），**不要把判据写成「`五笔｜` 开头的条目」**：
+> `五笔｜` 只是设置页的显示标签（`KeyboardScreen.kt:301`），磁盘文件里没有这个字符串，按它判恒真、等于没判。
+> **「用户词库条目数」同样不能当判据**：拼音候选每点选一次都会走 `learn()`
+> （`IspeechImeService.kt:1125`）按 `mode=cn` 记一条拼音单字词频（落盘形态 `er\t而\t1\tcn`），
+> 条目数在拼音态恒增长。2026-12-06T03:37Z 那轮判 FAIL 时新增的正是 `er\t而\t1\tcn`、`tu\t图\t1\tcn`
+> 这两条词频，不是词组（该轮全程拼音态，而词组学习只有五笔态一条写入路径
+> `record(..., UserDictMode.WUBI)`，`:1213`）。**用条目数或 `五笔｜` 做判据都不可能 PASS**。
+> 所以第 1 步之前必须确认键盘处于**五笔态**（设置 → 中文输入法选「五笔」），并在取证里写明这一条。
+
 1. 输入 `klge`，选「喂」上屏；
 2. **等 ≥ 500 ms**（越过 §0 的 `SELF_WRITE_GRACE_MILLIS = 300 ms` 宽限窗），再用系统手势或方向键把宿主光标
    移到别的位置（例如点一下输入框开头的文字）。光标基线容差 `selectionTolerance` 默认 0
-   （`IspeechImeService.kt:277`），所以只要移开就是「他因」，不需要移很远；
+   （`IspeechImeService.kt:283`），所以只要移开就是「他因」，不需要移很远；
 3. 1~3 s 内输入 `qtal`，选「猫」上屏。
 
-**期望**：日志出现 `phrase_learn skipped reason=interrupt`（发射点 `:1178`，见 §0 清单），且 `user_dict.txt` **没有** `klqt 喂猫` 新增。
+**期望**（两条都必查）：
+
+1. 日志出现 `phrase_learn skipped reason=interrupt`（发射点 `:1252`，见 §0 清单）；
+2. `user_dict.txt` 的前后两次 dump **逐行比**，**没有** `klqt<TAB>喂猫<TAB>n<TAB>wb` 这一行新增
+   （首次学习即 `klqt\t喂猫\t1\twb`；`klqt` 下系统词库已有「中国银行」「喂猪」，但不影响本行判据）。
+   允许同时新增 `x\t单字\t1\tcn` 这类拼音单字词频——那是 ① 组的正常行为，**不计**本组的 fail。
 
 **先归因再判 fail**：若第 3 步打出的是 `phrase_learn commit code=klqt`，说明第 2 步的光标操作落在了
 300 ms 宽限窗里（窗内的回调一律不判中断），**这是步骤问题、不是功能 fail** —— 把第 2 步的等待加到
 ≥ 500 ms 重跑一次；只有加了等待之后仍然学出词，才计入 AC-3.4 的 fail。
+
+**JVM 侧已被单测锁住**：本组的三条判据（组合区 → 300 ms 宽限窗 → 位置容差）与「命中后必须
+`onInterrupt()`」由 `SelectionInterruptWiringTest` 表驱动覆盖；删掉 `applySelectionChange` 里的
+`tracker.onInterrupt()`、或去掉任一前置判据，该用例即红。真机只负责验 `onUpdateSelection` 的**回调时序**。
 
 ### ③ 拼第一字后切短语面板再切回
 
@@ -148,10 +168,10 @@ reason 原文记进报告；只有换字对之后 `commit` 仍不足 10 条，�
    凑成 `klqt` 并打出这条 commit —— 所以「没有 commit」恰恰证明了中断生效；
 3. 本组**不要求**任何 `skipped` 日志。
 
-> **为什么 ③ 组不会有 `reason=interrupt`**：面板开合路径（`IspeechImeService.kt:1316` / `:1356`）
-> 只调 `phraseTracker.onInterrupt()` 清状态、**不打日志**，③ 组出现该日志属 ② 组（唯一发射点 `:1178`
+> **为什么 ③ 组不会有 `reason=interrupt`**：面板开合路径（`IspeechImeService.kt:1449` / `:1489`）
+> 只调 `phraseTracker.onInterrupt()` 清状态、**不打日志**，③ 组出现该日志属 ② 组（唯一发射点 `:1252`
 > 在光标回调里）。若在 ③ 的同一次会话里看到 `reason=interrupt`，它来自 ② 的光标操作、或从面板里
-> 点了候选（`:1126` 的「来源非单字」分支）——不能当 ③ 的通过证据，也**不能因为它没出现而判 ③ fail**。
+> 点了候选（`:1193` 的「来源非单字」分支）——不能当 ③ 的通过证据，也**不能因为它没出现而判 ③ fail**。
 > 本期约定不动实现（只在面板路径补一条 `source=panel` 日志属实现变更，需另立改动并回来同步本节与 §0）。
 
 **取证要求**：机型 / ROM 版本 / 三组的 logcat 关键行原文随报告留档；不得只写「已验」。
@@ -297,8 +317,8 @@ adb logcat -d | grep -E "ANR in com.ispeech.ime|Input dispatching timed out"
 
 | 项 | 说明 |
 | --- | --- |
-| 中断的可观测性 | `onInterrupt()` 有 5 个调用点，但**只有** `onUpdateSelection:1178` 那条会打日志：面板开合（`:1316`/`:1356`）、`commitDirect:997`（标点/空格/英文）、AI 回复上屏（`:2013`）三处都是「静默清状态」。这是**观测口径的限制**，不是功能缺陷——§1 ③ 组因此只能判「无新增 + 无 commit」，任何「期望出现 interrupt 日志」的判据都只对 ② 组成立 |
-| 自因宽限窗 | `SELF_WRITE_GRACE_MILLIS = 300L`（`:128`）：上屏后 300 ms 内的光标回调不判中断、不打日志。它是 `F1` 的保护，同时要求**手动按人眼节奏操作**（② 组的移光标必须 ≥ 500 ms 后做，① 组不得脚本连打），见 §0 |
+| 中断的可观测性 | `onInterrupt()` 有 5 个调用点，但**只有** `onUpdateSelection:1252` 那条会打日志：面板开合（`:1449`/`:1489`）、`commitDirect:1064`（标点/空格/英文）、AI 回复上屏（`:2297`）三处都是「静默清状态」。这是**观测口径的限制**，不是功能缺陷——§1 ③ 组因此只能判「无新增 + 无 commit」，任何「期望出现 interrupt 日志」的判据都只对 ② 组成立 |
+| 自因宽限窗 | `SELF_WRITE_GRACE_MILLIS = 300L`（`:134`）：上屏后 300 ms 内的光标回调不判中断、不打日志。它是 `F1` 的保护，同时要求**手动按人眼节奏操作**（② 组的移光标必须 ≥ 500 ms 后做，① 组不得脚本连打），见 §0 |
 | 时间窗 W | 默认 5 s（`PhraseLearningTracker.LEARN_WINDOW_MILLIS`），ADR 允许按 UX 真机节奏复核后调整，调整只改这一个参数 |
 | 只学五笔 2 字 | 拼音态、3 字及以上词组不参与（二期） |
 | 「候选第 1 条」口径 | 验收文件 v1.1.2 §3.5（`agent/ba/voca-122 @ b8e8d40`，裁决评论 `01a1e5ef`）：AC-3.7 门禁 = 候选条**序列 index 0**，锚点为数字角标「1」+ 首选高亮 + 刷新后 `scrollTo(0,0)` 必在最左。「词组组内第 1 与 index 0 同一结果」是该裁决的**推论**（`USER_BOOST = 100_000` 大于词库最大权重 65535，加上满码不出单字候选），不是对门禁的替代。**其中「满码不出单字候选」只在本文的受控向量下成立**（捆绑 `wubi86.dict`、未启用含 `klqt*` 单字的分类词库）：分类 / 细胞词库经 `CellDictEngine` 的 `code.startsWith(needle)` 分支**可以**在满码下补出单字候选（`LookupKind.WUBI` → tier 1 压过 tier 2 的「喂猫」），此时按 §2 前置 2 判**用例不适用**，不判 fail（与 §2 前置 2 的 `CellDictEngine` caveat 同一口径，勿两处各说各话） |

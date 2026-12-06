@@ -1,0 +1,104 @@
+{
+  "base": "http://api.agentai0.com",
+  "ranAt": "2026-12-06T12:44:38.377Z",
+  "browser": "Google Chrome 158.0.8127.108 (channel chrome, headless)",
+  "rows": [
+    {
+      "name": "后端根",
+      "path": "/",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /"
+      ],
+      "shot": "qa-evidence/voca930-vc12-sit/chrome/shots/_root.png"
+    },
+    {
+      "name": "健康检查",
+      "path": "/api/v1/health",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/v1/health"
+      ],
+      "shot": "qa-evidence/voca930-vc12-sit/chrome/shots/_api_v1_health.png"
+    },
+    {
+      "name": "平台状态",
+      "path": "/api/v1/platform/status",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/v1/platform/status"
+      ],
+      "shot": "qa-evidence/voca930-vc12-sit/chrome/shots/_api_v1_platform_status.png"
+    },
+    {
+      "name": "登录",
+      "path": "/api/auth/login",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/auth/login"
+      ],
+      "shot": "qa-evidence/voca930-vc12-sit/chrome/shots/_api_auth_login.png"
+    },
+    {
+      "name": "同步",
+      "path": "/api/sync/all",
+      "http": 404,
+      "bodyLen": 131,
+      "head": "Not Found\n\nThe requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "404 /api/sync/all"
+      ],
+      "shot": "qa-evidence/voca930-vc12-sit/chrome/shots/_api_sync_all.png"
+    },
+    {
+      "name": "AI 生成",
+      "path": "/api/ai/generate",
+      "http": 405,
+      "bodyLen": 30,
+      "head": "{\"error\":\"Method not allowed\"}",
+      "rendered": true,
+      "consoleErrs": [
+        "Failed to load resource: the server responded with a status of 405 (METHOD NOT ALLOWED)"
+      ],
+      "pageErrs": [],
+      "http4xx5xx": [
+        "405 /api/ai/generate"
+      ],
+      "shot": "qa-evidence/voca930-vc12-sit/chrome/shots/_api_ai_generate.png"
+    }
+  ]
+}

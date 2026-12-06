@@ -38,6 +38,7 @@ import com.ispeech.data.codePointLength
 import com.ispeech.data.VoskModelStore
 import com.ispeech.di.AppContainer
 import com.ispeech.engine.AssociationCommit
+import com.ispeech.engine.applySelectionChange
 import com.ispeech.engine.CompositeEngine
 import com.ispeech.engine.CommitSource
 import com.ispeech.engine.LookupCandidate
@@ -50,7 +51,6 @@ import com.ispeech.engine.PinyinEngine
 import com.ispeech.engine.QuickEntry
 import com.ispeech.engine.QuickLocator
 import com.ispeech.engine.WubiEngine
-import com.ispeech.engine.isSelfCausedSelectionChange
 import com.ispeech.input.keyboard.KeyAction
 import com.ispeech.input.keyboard.KeyDef
 import com.ispeech.input.keyboard.KeyboardLayoutKind
@@ -1218,8 +1218,8 @@ class IspeechImeService : InputMethodService() {
      * 宿主光标移动：非本服务自因的变化一律让词组学习失效（AC-3.4 后半）。
      *
      * 本服务每次 commit / setComposingText 都会触发一次回调，所以不能「收到回调就中断」，
-     * 必须用 [lastKnownCursor] 区分自因与他因；判定本身抽在纯函数
-     * [isSelfCausedSelectionChange] 里，可 JVM 表驱动单测。
+     * 必须用 [lastKnownCursor] 区分自因与他因；三条判据的先后（组合区 → 宽限窗 → 位置容差）
+     * 与 `onInterrupt` 的调用抽在 [applySelectionChange] 里，可 JVM 表驱动单测。
      */
     override fun onUpdateSelection(
         oldSelStart: Int,
@@ -1238,10 +1238,17 @@ class IspeechImeService : InputMethodService() {
         val composing = candidatesStart >= 0
         val withinSelfWrite =
             android.os.SystemClock.uptimeMillis() - selfWriteAt <= SELF_WRITE_GRACE_MILLIS
-        if (!composing && !withinSelfWrite &&
-            !isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)
-        ) {
-            phraseTracker.onInterrupt()
+        // 三条判据（组合区 / 宽限窗 / 位置容差）的先后与 onInterrupt 的调用收在纯函数里，
+        // 单测可逐行锁住接线顺序；这里只负责取参数与打日志（VOCA-930 打回项 3）。
+        val interrupted = applySelectionChange(
+            composing = composing,
+            withinSelfWrite = withinSelfWrite,
+            newSelStart = newSelStart,
+            lastCommittedCursor = lastKnownCursor,
+            tolerance = selectionTolerance,
+            tracker = phraseTracker,
+        )
+        if (interrupted) {
             Log.d(TAG, "phrase_learn skipped reason=interrupt")
         }
         lastKnownCursor = newSelStart
