@@ -68,15 +68,23 @@ object KeyboardLayouts {
     private fun enterKey(weight: Float = 1.5f): KeyDef =
         KeyDef.fn(KeyAction.ENTER, "换行", weight, KeyStyle.PRIMARY)
 
-    /** 退格键。 */
+    /**
+     * 退格键。
+     *
+     * 键面走矢量图标 [R.drawable.ic_backspace] 而不是 `⌫` 字形：U+232B 不在部分 ROM
+     * （实测华为机型）的字体里，当文字画会变成空白键面 —— 用户看到的就是「没有删除键」。
+     * 工具栏 ⌨ / ☺ / ⚙ 与符号页 ⬅ / ➡ 出于同样原因已是矢量，这里沿用同一做法。
+     * `label` 保留 `⌫`，作为无障碍朗读与按下预览的文案。
+     */
     private fun backspaceKey(weight: Float = 1.5f): KeyDef =
-        KeyDef.fn(KeyAction.BACKSPACE, "⌫", weight, KeyStyle.SPECIAL)
+        KeyDef.fn(KeyAction.BACKSPACE, "⌫", weight, KeyStyle.SPECIAL, iconRes = R.drawable.ic_backspace)
 
-    /** 数字 / 符号页共用的底行：123 | ABC | 空格 | ↵ */
+    /** 符号页共用的底行：123 | ABC | 空格 | ⌫ | ↵（回删键与表情页底行一致）。 */
     private fun bottomRow(): List<KeyDef> = row(
         numberSwitchKey(),
         letterSwitchKey(),
         spaceKey(),
+        backspaceKey(),
         enterKey(),
     )
 
