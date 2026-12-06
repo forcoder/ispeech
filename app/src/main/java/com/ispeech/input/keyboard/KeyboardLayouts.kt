@@ -194,7 +194,7 @@ object KeyboardLayouts {
     /**
      * 符号页：第 1 页中文标点与常用符号，第 2 页数学与单位，
      * 末尾追加 [T9Layouts.moreSymbolPages]（数学 / 箭头 / 货币 / 单位 / 希腊 / 线框）。
-     * 每页底行固定为 `123` / `ABC` / 空格 / `↵`。
+     * 每页底行固定为 `123` / `ABC` / 空格 / `⌫` / `↵`。
      */
     fun symbols(): List<KeyboardPage> = listOf(
         KeyboardPage(
