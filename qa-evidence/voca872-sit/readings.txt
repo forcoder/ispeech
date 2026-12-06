@@ -1,18 +1,19 @@
-host_utc  2026-12-06T11:18:20Z
+host_utc  2026-12-06T11:56:51Z
 host      MStudio
 layer     SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
 serial    emulator-5574（本单专用 AVD voca872_sit，独立于他人实例）
 android   14 / sdk 34 / arm64-v8a / Physical size: 1080x2340
 
 ## 1) 交付包：装的是哪一包（本地 sha256 vs 设备回拉 base.apk sha256）
+$ adb -s emulator-5574 logcat -c   （冒烟前清空，第 7 节统计覆盖 1–6b 全程）
 $ shasum -a 256 $APK
-  b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  /Users/cookie/ispeech-artifacts/ispeech-sit-voca872-vc12-release-20261206-1108.apk
+  b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  /Users/cookie/ispeech-artifacts/ispeech-sit-voca872-vc12-release.apk
 $ adb -s emulator-5574 install -r -d $APK
   Performing Streamed Install
   Success
 $ adb -s emulator-5574 shell pm path com.ispeech.ime
-  /data/app/~~HkrOlcHxjkwY11npl0YnDQ==/com.ispeech.ime-AlYCVBDqxsxy-3X2p4dexQ==/base.apk
-$ adb -s emulator-5574 exec-out cat /data/app/~~HkrOlcHxjkwY11npl0YnDQ==/com.ispeech.ime-AlYCVBDqxsxy-3X2p4dexQ==/base.apk | shasum -a 256
+  /data/app/~~3Iw5zaHG3mi57FSVN0nwpQ==/com.ispeech.ime-KqzLELZoPouW_4kgFMOvaA==/base.apk
+$ adb -s emulator-5574 exec-out cat /data/app/~~3Iw5zaHG3mi57FSVN0nwpQ==/com.ispeech.ime-KqzLELZoPouW_4kgFMOvaA==/base.apk | shasum -a 256
   b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689  -
 $ adb -s emulator-5574 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName=|firstInstallTime='
       versionCode=12 minSdk=26 targetSdk=34
@@ -66,7 +67,7 @@ typed ∑∏   : ∑∏ | Last name
 ⌫ #2       : First name | Last name
 空栏再 ⌫   : First name | Last name
 
-## 7) 稳定性（冒烟全程 logcat）
+## 7) 稳定性（冒烟全程 logcat；基线已在第 1 节清空）
 FATAL EXCEPTION / ANR 计数: 0
 
 ## 8) 版本显示门禁

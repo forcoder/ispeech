@@ -205,3 +205,43 @@ FAIL: 回删键键面 class=android.widget.TextView（要求 android.widget.Imag
 
 代码回滚 revert 本轮提交即可（回到 `980f39c` 的 vc11 状态）。环境侧回滚安装上一个 SIT 包需先
 `adb uninstall com.ispeech.ime`（vc10 是 debug 证书，与 release 证书不兼容）。
+
+## 质检 PASS 后部署 SIT（2026-12-06 19:52–20:03 CST / 11:52–12:03Z）
+
+质检 11:50Z 判 **PASS-WITH-CAVEAT**，两条非阻断项已在本轮一并整改，vc12 包在 `emulator-5574`
+全新启动的实例上重装并全量重跑：
+
+1. **`logcat -c` 位置**：从第 7 节移到第 1 节（安装前清空），第 7 节的 `FATAL/ANR` 计数现在覆盖
+   第 1–6b 节全程，不再只覆盖最后三次点键。
+2. **Chrome 巡检**：空 `patrol.err` 后原样重跑 `patrol.js`（Chrome 158.0.8127.108，六端点），
+   `patrol.json` 与截图时间戳刷新为 20:02，读数与基线一致：`pageerror=0`，404/405 均为后端既有未实现路由。
+
+| 项 | 值 |
+|---|---|
+| 装包 | `~/ispeech-artifacts/ispeech-sit-voca872-vc12-release-20261206-1108.apk`（139,229,938 B） |
+| sha256 | `b3cf01a3276ec570db2b94ec19fc4770f0ef3a4e141c077165e4dbaf9c37e689` |
+| 设备回拉 sha256 | 同上（逐字一致，`readings.txt` 第 1 节原文） |
+| versionCode / versionName | `12` / `1.5` |
+| 签名 | `CN=iSpeech Prototype`，证书 SHA-256 `70b4f4a2…2ac7`（release，非 debug） |
+| 设备 | `emulator-5574`（AVD `voca872_sit`，启动前清 `multiinstance.lock`），Android 14 / sdk 34 |
+
+### 结论（本轮实跑读数，见 `readings.txt`）
+
+| 用例 | 判定 |
+|---|---|
+| 符号 8 页底行 + 键面必须是 ImageView | **pass 8/8**（`键面门禁汇总: 8/8 页 PASS`） |
+| 3/8「数学」页 `∑∏` → ⌫ 逐字删空、空栏不越删 | pass |
+| 符号1 `，` → ⌫ 删空；符号2 `＋×÷` → ⌫×3 | pass |
+| 回归：字母 / 数字页底行 | pass（与基线一致） |
+| 包一致性 | pass |
+| 冒烟全程 `FATAL EXCEPTION` / `ANR in` | 0（基线在第 1 节清空） |
+| 静态门禁 | `check_input_logic` 40/0、`check_t9` 87/0（1 既有 WARN）、`check_static` 6/0、`check_keyboard_ui` 19/0、`check_crosscut` 192/0 |
+| 版本显示门禁 | passed=3 failed=0 |
+| 真实 Chrome 巡检 | Chrome 158.0.8127.108，六端点 `pageerror=0` |
+| 环境配置变化 | **零**（只换 APK 字节，无环境变量/配置文件/Flag 变更） |
+
+### 回滚
+
+`adb -s emulator-5574 install -r -d ~/ispeech-artifacts/ispeech-sit-voca872-vc12-release-20261206-1108.apk`
+为向前覆盖；回到上一 SIT 状态需 `adb uninstall com.ispeech.ime` 后装 vc11 release 包（同为 release 证书。
+vc10 及更早为 debug 证书 `857CE6…`，与 release 证书 `70B4F4…` 不兼容，必须先 uninstall）。代码回滚 revert `c13b6c4`。

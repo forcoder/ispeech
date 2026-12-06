@@ -97,6 +97,9 @@ say "android   $(adbx shell getprop ro.build.version.release | tr -d '\r') / sdk
 say ""
 
 say "## 1) 交付包：装的是哪一包（本地 sha256 vs 设备回拉 base.apk sha256）"
+# 质检非阻断项①：logcat 基线必须在冒烟第 1 步清空，否则第 7 节的 FATAL/ANR 计数覆盖不到全程。
+adbx logcat -c
+say "\$ adb -s ${S} logcat -c   （冒烟前清空，第 7 节统计覆盖 1–6b 全程）"
 say "\$ shasum -a 256 \$APK"
 say "  $(shasum -a 256 "$APK" 2>&1)"
 say "\$ adb -s ${S} install -r -d \$APK"
@@ -223,10 +226,7 @@ say "空栏再 ⌫   : $(probe m4 fields)"
 shot pages/symbol-math-deleted.png; savedump pages/symbol-math-deleted.xml
 say ""
 
-say "## 7) 稳定性（冒烟全程 logcat）"
-adbx logcat -c
-sleep 1
-tap_key "⌫"
+say "## 7) 稳定性（冒烟全程 logcat；基线已在第 1 节清空）"
 adbx logcat -d -v time > "$D/logcat-after-smoke.txt" 2>&1
 say "FATAL EXCEPTION / ANR 计数: $(grep -cE 'FATAL EXCEPTION|ANR in' "$D/logcat-after-smoke.txt")"
 say ""
