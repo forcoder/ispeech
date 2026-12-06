@@ -1,5 +1,7 @@
 package com.ispeech.input.keyboard
 
+import com.ispeech.R
+
 /**
  * 词库查询回调：给一个小写字母串（T9 展开出的字母组合），返回命中的候选字母串。
  *
@@ -169,9 +171,21 @@ object T9Layouts {
         )
     }
 
-    /** 右上角功能列：退格。 */
-    private fun backspaceKey(): KeyDef =
-        KeyDef.fn(KeyAction.BACKSPACE, "⌫", 1.2f, KeyStyle.SPECIAL)
+    /**
+     * 右上角功能列：退格。
+     *
+     * 键面同样走矢量 [R.drawable.ic_backspace]，不画 `⌫`（U+232B）字形 —— 理由见
+     * [KeyboardLayouts.backspaceKey]：该码位在部分 ROM（实测华为机型）字体里缺失，
+     * 当文字渲染会变成空白键面，用户看到的就是「没有删除键」。
+     */
+    private fun backspaceKey(weight: Float = 1.2f): KeyDef =
+        KeyDef.fn(
+            KeyAction.BACKSPACE,
+            "⌫",
+            weight,
+            KeyStyle.SPECIAL,
+            iconRes = R.drawable.ic_backspace,
+        )
 
     /** 右上角功能列：回车 / 发送。 */
     private fun enterKey(): KeyDef =
@@ -185,12 +199,17 @@ object T9Layouts {
     private fun numberSwitchKey(): KeyDef =
         KeyDef.fn(KeyAction.LAYOUT, "123", 1.5f, KeyStyle.SPECIAL, KeyboardLayoutKind.NUMBER)
 
-    /** `123 | ABC | 空格 | ⌫ | ↵`：追加式页面（颜文字 / 更多符号）的通用底行。 */
+    /**
+     * `ABC | 123 | 空格 | ⌫ | ↵`：追加式页面（颜文字 / 更多符号）的通用底行。
+     *
+     * 回删键复用 [backspaceKey]（矢量键面），保证符号页 3/8–8/8 与符号1 / 符号2 一致 ——
+     * 这几页经 `KeyboardLayouts.symbols()` 末尾追加，底行若另写字面量就会漏掉图标。
+     */
     private fun bottomRow(): List<KeyDef> = row(
         letterSwitchKey(),
         numberSwitchKey(),
         KeyDef.fn(KeyAction.SPACE, "空格", 4f, KeyStyle.SPACE),
-        KeyDef.fn(KeyAction.BACKSPACE, "⌫", 1.5f, KeyStyle.SPECIAL),
+        backspaceKey(weight = 1.5f),
         KeyDef.fn(KeyAction.ENTER, "↵", 1.5f, KeyStyle.PRIMARY),
     )
 

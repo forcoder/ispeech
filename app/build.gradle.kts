@@ -35,7 +35,11 @@ android {
         applicationId = "com.ispeech.ime"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
+        // 必须高于任何在装版本，否则 INSTALL_FAILED_VERSION_DOWNGRADE 拒装。
+        // 真机反馈「装了还是看不到删除键」部分源于此：旧包盖不掉、装上去的还是老字节。
+        // VOCA-872：vc11 的符号页 3/8–8/8 仍是字形回删键（质检 2026-12-06 FAIL），
+        // 本轮补齐后必须以更高号重出，且 vc11 已被 VOCA-65/885 占用 → 12。
+        versionCode = 12
         versionName = "1.5"
 
         // 后端基础地址：与 CsBabyClient.DEFAULT_BASE_URL 保持一致

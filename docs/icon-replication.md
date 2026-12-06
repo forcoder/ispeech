@@ -34,6 +34,7 @@ APK 内是**皮肤化的图片资源**（非 macOS 那种「没有」）：
 | `ime_function_chinese_setting.png` / `ime_function_cht` | `ic_lang_switch.xml` | ✅ |
 | `ime_function_edit_left/right(_s)` | `ic_cursor_left/right.xml` | ✅ |
 | `back.png` / `back_p.png` | `ic_back.xml`（矢量重绘） | ✅ 已对齐形状（左折线） |
+| 键面回删键（搜狗底行 `⌫`） | `ic_backspace.xml`（矢量重绘） | ✅ VOCA-872：`⌫`（U+232B）在部分 ROM 缺字形会画成空白键面，底行回删键改矢量 |
 | `anser_search_icon.png` | `ic_search.xml` | ✅ |
 | `assoc_*.png`（联想来源角标） | 候选条来源标签（文字胶囊） | ✅ 差异：搜狗用图，本仓库用文字 |
 

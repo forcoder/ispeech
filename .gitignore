@@ -56,3 +56,6 @@ dist/emulator-*.log
 # Python 静态检查脚本的字节码缓存（tools/verify 会被反复执行）
 __pycache__/
 *.pyc
+
+# 本地模拟器 AVD 实例（SIT 复跑用，1GB+，不入库）
+.avd/
