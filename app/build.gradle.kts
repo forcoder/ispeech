@@ -35,7 +35,9 @@ android {
         applicationId = "com.ispeech.ime"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
+        // 真机在装版本已到 10（VOCA-872 SIT 包 vc10）；不抬上去会被
+        // INSTALL_FAILED_VERSION_DOWNGRADE 拒装，真机就还停在旧包（无 ⌫）。
+        versionCode = 11
         versionName = "1.5"
 
         // 后端基础地址：与 CsBabyClient.DEFAULT_BASE_URL 保持一致
