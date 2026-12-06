@@ -1,176 +1,118 @@
 --------- beginning of main
-12-05 15:05:23.445 D/TrafficStats( 1537): tagSocket(128) with statsTag=0x20003000, statsUid=-1
-12-05 15:05:23.883 I/MediaProvider( 1705): Deleted 1 0 0 0 0 0 0 items on external_primary due to com.android.shell
+12-06 18:33:17.735 D/EGL_emulation( 9587): app_time_stats: avg=502.54ms min=471.26ms max=535.80ms count=3
+12-06 18:33:17.975 I/MediaProvider( 1426): Deleted 1 0 0 0 0 0 0 items on external_primary due to com.android.shell
+12-06 18:33:18.023 I/NetworkScheduler.Stats( 1321): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1138 [CONTEXT service_id=218 ]
+12-06 18:33:18.035 I/NetworkScheduler.Stats( 1321): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 26 uptime_millis: 26 exec_start_elapsed_seconds: 1138 [CONTEXT service_id=218 ]
+12-06 18:33:18.086 D/AndroidRuntime(11126): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-06 18:33:18.089 I/AndroidRuntime(11126): Using default boot image
+12-06 18:33:18.089 I/AndroidRuntime(11126): Leaving lock profiling enabled
+12-06 18:33:18.091 I/app_process(11126): Core platform API reporting enabled, enforcing=false
+12-06 18:33:18.091 I/app_process(11126): Using CollectorTypeCC GC.
+12-06 18:33:18.136 D/nativeloader(11126): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-06 18:33:18.142 D/app_process(11126): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-06 18:33:18.143 D/app_process(11126): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-06 18:33:18.148 W/app_process(11126): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-06 18:33:18.149 W/app_process(11126): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-06 18:33:18.150 D/StatusBarIconController(  753): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-06 18:33:18.173 W/libc    (11126): Access denied finding property "ro.product.name_for_attestation"
+12-06 18:33:18.174 W/libc    (11126): Access denied finding property "ro.product.brand_for_attestation"
+12-06 18:33:18.174 W/libc    (11126): Access denied finding property "ro.product.model_for_attestation"
+12-06 18:33:18.172 W/main    (11126): type=1400 audit(0.0:663): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 18:33:18.172 W/main    (11126): type=1400 audit(0.0:664): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 18:33:18.172 W/main    (11126): type=1400 audit(0.0:665): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-06 18:33:18.175 D/AndroidRuntime(11126): Calling main entry com.android.commands.uiautomator.Launcher
+12-06 18:33:18.178 D/UiAutomationConnection(11126): Created on user UserHandle{0}
+12-06 18:33:18.178 I/UiAutomation(11126): Initialized for user 0 on display 0
+12-06 18:33:18.178 W/UiAutomation(11126): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
 --------- beginning of system
-12-05 15:05:23.903 D/OomAdjuster(  537): Not killing cached processes
-12-05 15:05:23.906 I/NetworkScheduler.Stats( 1471): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 512 [CONTEXT service_id=218 ]
-12-05 15:05:23.908 I/NetworkScheduler.Stats( 1471): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 512 [CONTEXT service_id=218 ]
-12-05 15:05:23.941 D/TrafficStats( 1537): tagSocket(84) with statsTag=0x20003000, statsUid=-1
-12-05 15:05:23.951 D/AndroidRuntime( 9338): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-05 15:05:23.953 I/AndroidRuntime( 9338): Using default boot image
-12-05 15:05:23.953 I/AndroidRuntime( 9338): Leaving lock profiling enabled
-12-05 15:05:23.954 I/app_process( 9338): Core platform API reporting enabled, enforcing=false
-12-05 15:05:23.955 I/app_process( 9338): Using CollectorTypeCC GC.
-12-05 15:05:23.988 D/nativeloader( 9338): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
-12-05 15:05:23.993 D/EGL_emulation( 7723): app_time_stats: avg=499.21ms min=498.51ms max=499.79ms count=3
-12-05 15:05:23.994 D/app_process( 9338): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
-12-05 15:05:23.994 D/app_process( 9338): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
-12-05 15:05:23.998 W/app_process( 9338): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
-12-05 15:05:23.998 W/app_process( 9338): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
-12-05 15:05:24.015 W/libc    ( 9338): Access denied finding property "ro.product.name_for_attestation"
-12-05 15:05:24.015 W/libc    ( 9338): Access denied finding property "ro.product.brand_for_attestation"
-12-05 15:05:24.015 W/libc    ( 9338): Access denied finding property "ro.product.model_for_attestation"
-12-05 15:05:24.016 D/AndroidRuntime( 9338): Calling main entry com.android.commands.uiautomator.Launcher
-12-05 15:05:24.012 W/main    ( 9338): type=1400 audit(0.0:424): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
-12-05 15:05:24.012 W/main    ( 9338): type=1400 audit(0.0:425): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
-12-05 15:05:24.012 W/main    ( 9338): type=1400 audit(0.0:426): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
-12-05 15:05:24.028 D/UiAutomationConnection( 9338): Created on user UserHandle{0}
-12-05 15:05:24.028 I/UiAutomation( 9338): Initialized for user 0 on display 0
-12-05 15:05:24.028 W/UiAutomation( 9338): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
-12-05 15:05:24.030 D/AccessibilityManagerService(  537): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
-12-05 15:05:24.030 I/UiAutomationManager(  537): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
-12-05 15:05:24.031 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-05 15:05:24.031 I/AiAiEcho( 1716): Settings changed for uri: content://settings/secure/accessibility_enabled
-12-05 15:05:24.032 V/UiAutomation( 9338): Init UiAutomation@2ef8782[id=137, displayId=0, flags=0]
-12-05 15:05:24.032 I/AiAiEcho( 1716): Predicting[0]: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): EchoTargets: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): Filtered by AiAi flag check: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): Predicting[0]: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): EchoTargets: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): Filtered by AiAi flag check: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-05 15:05:24.032 I/AiAiEcho( 1716): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
-12-05 15:05:24.032 I/AiAiEcho( 1716): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
-12-05 15:05:24.033 D/BatterySaverPolicy(  537): accessibility changed to true, updating policy.
-12-05 15:05:24.035 I/A       ( 1804): NGA disabled due to not being eligible.
-12-05 15:05:24.036 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-05 15:05:24.036 I/AiAiEcho( 1716): Settings changed for uri: content://settings/secure/accessibility_enabled
-12-05 15:05:24.037 I/AiAiEcho( 1716): Predicting[0]: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): EchoTargets: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): Filtered by AiAi flag check: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): Predicting[0]: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): EchoTargets: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): Filtered by AiAi flag check: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-05 15:05:24.037 I/AiAiEcho( 1716): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
-12-05 15:05:24.038 I/AiAiEcho( 1716): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
-12-05 15:05:24.040 W/PageIndicator(  878): Total number of pages invalid: 0. Assuming 1 page.
-12-05 15:05:24.041 W/PageIndicator(  878): Total number of pages invalid: 0. Assuming 1 page.
-12-05 15:05:24.854 D/android.hardware.audio@7.1-impl.ranchu(  354): threadLoop: entering standby, frames: 6060160
-12-05 15:05:25.037 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-05 15:05:25.042 W/MediaProvider( 1705): isAppCloneUserPair for user 0: false
-12-05 15:05:25.059 W/ProcessStats(  537): Tracking association SourceState{7656e09 com.google.android.gms/10128 BTop #6804} whose proc state 2 is better than process ProcessState{56baa0 com.google.android.gms.persistent/10128 pkg=com.google.android.gms} proc state 4 (115 skipped)
-12-05 15:05:25.061 I/NetworkScheduler.Stats( 1471): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 513 [CONTEXT service_id=218 ]
-12-05 15:05:25.063 I/NetworkScheduler.Stats( 1471): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 513 [CONTEXT service_id=218 ]
-12-05 15:05:25.109 I/AccessibilityNodeInfoDumper( 9338): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@cd7c; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 312 - 0, 312); boundsInWindow: Rect(0, 312 - 0, 312); packageName: com.google.android.contacts; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
-12-05 15:05:25.114 I/AccessibilityNodeInfoDumper( 9338): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@34f67; boundsInParent: Rect(0, 0 - 66, 66); boundsInScreen: Rect(44, 1283 - 110, 1252); boundsInWindow: Rect(44, 1283 - 110, 1252); packageName: com.google.android.contacts; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.google.android.contacts:id/kind_icon; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
-12-05 15:05:25.118 I/AccessibilityNodeInfoDumper( 9338): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@40eda; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1447 - 1080, 1252); boundsInWindow: Rect(0, 1447 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
-12-05 15:05:25.118 I/AccessibilityNodeInfoDumper( 9338): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@47f78; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1860 - 1080, 1252); boundsInWindow: Rect(0, 1860 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
-12-05 15:05:25.118 I/AccessibilityNodeInfoDumper( 9338): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5d152; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 2273 - 1080, 1252); boundsInWindow: Rect(0, 2273 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
-12-05 15:05:25.118 I/AccessibilityNodeInfoDumper( 9338): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@dc80; boundsInParent: Rect(0, 0 - 1080, 154); boundsInScreen: Rect(0, 2686 - 1080, 1252); boundsInWindow: Rect(0, 2686 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.TextView; text: More fields; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.google.android.contacts:id/more_fields; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
-12-05 15:05:25.118 W/AccessibilityNodeInfoDumper( 9338): Fetch time: 78ms
-12-05 15:05:25.121 I/AiAiEcho( 1716): Settings changed for uri: content://settings/secure/accessibility_enabled
-12-05 15:05:25.121 I/AiAiEcho( 1716): Predicting[0]: 
-12-05 15:05:25.121 W/WindowMagnificationMgr(  537): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-05 15:05:25.121 D/AccessibilityManagerService(  537): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
-12-05 15:05:25.121 I/AiAiEcho( 1716): EchoTargets: 
-12-05 15:05:25.121 I/AiAiEcho( 1716): Filtered by AiAi flag check: 
-12-05 15:05:25.121 I/AiAiEcho( 1716): Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-05 15:05:25.121 I/AiAiEcho( 1716): Predicting[0]: 
-12-05 15:05:25.122 I/AiAiEcho( 1716): EchoTargets: 
-12-05 15:05:25.122 I/AiAiEcho( 1716): Filtered by AiAi flag check: 
-12-05 15:05:25.122 I/AiAiEcho( 1716): Ranked targets strategy: SORT, count: 0, ranking metadata: 
-12-05 15:05:25.124 I/AiAiEcho( 1716): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
-12-05 15:05:25.124 I/AiAiEcho( 1716): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
-12-05 15:05:25.126 D/AndroidRuntime( 9338): Shutting down VM
-12-05 15:05:25.127 D/BatterySaverPolicy(  537): accessibility changed to false, updating policy.
-12-05 15:05:25.129 I/A       ( 1804): NGA disabled due to not being eligible.
-12-05 15:05:25.131 W/PageIndicator(  878): Total number of pages invalid: 0. Assuming 1 page.
-12-05 15:05:25.513 D/EGL_emulation( 7723): app_time_stats: avg=506.95ms min=499.07ms max=521.44ms count=3
-12-05 15:05:26.013 D/TaplEvents( 1148): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=826.0, y[0]=2117.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=514576, downTime=514576, deviceId=-1, source=0x1002, displayId=0, eventId=-273152106 }
-12-05 15:05:26.020 D/TaplEvents( 1148): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=826.0, y[0]=2117.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=514576, downTime=514576, deviceId=-1, source=0x1002, displayId=0, eventId=-885489437 }
-12-05 15:05:26.020 W/InputManager-JNI(  537): Input channel object '3ea2940 PopupWindow:804f4c0 (client)' was disposed without first being removed with the input manager!
-12-05 15:05:26.038 D/audioserver(  389): FGS Logger Transaction failed
-12-05 15:05:26.038 D/audioserver(  389): -129
-12-05 15:05:26.057 D/AudioFlinger(  389): mixer(0xb40000702366d930) throttle end: throttle time(35)
-12-05 15:05:26.067 D/EGL_emulation( 7089): app_time_stats: avg=2120.65ms min=40.84ms max=4200.47ms count=2
-12-05 15:05:26.217 D/audioserver(  389): FGS Logger Transaction failed
-12-05 15:05:26.217 D/audioserver(  389): -129
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): Sync failed [CONTEXT service_id=51 ]
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): bwdx: 29504: Network error
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwhy.D(:com.google.android.gms@231818044@23.18.18 (190400-535401451):210)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwhy.p(:com.google.android.gms@231818044@23.18.18 (190400-535401451):61)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwhy.w(:com.google.android.gms@231818044@23.18.18 (190400-535401451):0)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwhy.o(:com.google.android.gms@231818044@23.18.18 (190400-535401451):0)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwgn.g(:com.google.android.gms@231818044@23.18.18 (190400-535401451):13)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwfc.e(:com.google.android.gms@231818044@23.18.18 (190400-535401451):4)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwfc.f(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at avsy.eo(:com.google.android.gms@231818044@23.18.18 (190400-535401451):1)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at avtf.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):14)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at dfhf.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at aced.c(:com.google.android.gms@231818044@23.18.18 (190400-535401451):6)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at aced.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):7)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at acjn.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):0)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at java.lang.Thread.run(Thread.java:1012)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): Caused by: java.io.IOException: request causes GmsNetworkException without UrlResponseInfo at execution
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwia.a(:com.google.android.gms@231818044@23.18.18 (190400-535401451):38)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at bwhy.D(:com.google.android.gms@231818044@23.18.18 (190400-535401451):166)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	... 15 more
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): Caused by: avvw: Failed to process request
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at avxk.onFailed(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at jf.onFailed(:com.google.android.gms.dynamite_cronetdynamite@231818044@23.18.18 (190400-0):0)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at ih.run(:com.google.android.gms.dynamite_cronetdynamite@231818044@23.18.18 (190400-0):1)
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	... 6 more
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): Caused by: iq: Exception in CronetUrlRequest: net::ERR_TIMED_OUT, ErrorCode=4, InternalErrorCode=-7, Retryable=true
-12-05 15:05:26.236 W/HeterodyneSyncer( 1471): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818044@23.18.18 (190400-0):5)
-12-05 15:05:26.239 E/bwfc    ( 1471): Phenotype API error. Event # edax@bc86c7e3, EventCode: 17 [CONTEXT service_id=51 ]
-12-05 15:05:26.239 E/bwfc    ( 1471): bwdx: 29504: Network error
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwhy.D(:com.google.android.gms@231818044@23.18.18 (190400-535401451):210)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwhy.p(:com.google.android.gms@231818044@23.18.18 (190400-535401451):61)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwhy.w(:com.google.android.gms@231818044@23.18.18 (190400-535401451):0)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwhy.o(:com.google.android.gms@231818044@23.18.18 (190400-535401451):0)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwgn.g(:com.google.android.gms@231818044@23.18.18 (190400-535401451):13)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwfc.e(:com.google.android.gms@231818044@23.18.18 (190400-535401451):4)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwfc.f(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at avsy.eo(:com.google.android.gms@231818044@23.18.18 (190400-535401451):1)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at avtf.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):14)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at dfhf.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at aced.c(:com.google.android.gms@231818044@23.18.18 (190400-535401451):6)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at aced.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):7)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at acjn.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):0)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at java.lang.Thread.run(Thread.java:1012)
-12-05 15:05:26.239 E/bwfc    ( 1471): Caused by: java.io.IOException: request causes GmsNetworkException without UrlResponseInfo at execution
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwia.a(:com.google.android.gms@231818044@23.18.18 (190400-535401451):38)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at bwhy.D(:com.google.android.gms@231818044@23.18.18 (190400-535401451):166)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	... 15 more
-12-05 15:05:26.239 E/bwfc    ( 1471): Caused by: avvw: Failed to process request
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at avxk.onFailed(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at jf.onFailed(:com.google.android.gms.dynamite_cronetdynamite@231818044@23.18.18 (190400-0):0)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at ih.run(:com.google.android.gms.dynamite_cronetdynamite@231818044@23.18.18 (190400-0):1)
-12-05 15:05:26.239 E/bwfc    ( 1471): 	... 6 more
-12-05 15:05:26.239 E/bwfc    ( 1471): Caused by: iq: Exception in CronetUrlRequest: net::ERR_TIMED_OUT, ErrorCode=4, InternalErrorCode=-7, Retryable=true
-12-05 15:05:26.239 E/bwfc    ( 1471): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818044@23.18.18 (190400-0):5)
-12-05 15:05:26.239 W/AsyncOperation( 1471): operation=RegisterSyncOperationCall, opStatusCode=29504 [CONTEXT service_id=51 ]
-12-05 15:05:26.239 W/AsyncOperation( 1471): OperationException[Status{statusCode=Network error, resolution=null}]
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at bwfc.e(:com.google.android.gms@231818044@23.18.18 (190400-535401451):6)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at bwfc.f(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at avsy.eo(:com.google.android.gms@231818044@23.18.18 (190400-535401451):1)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at avtf.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):14)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at dfhf.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):2)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at aced.c(:com.google.android.gms@231818044@23.18.18 (190400-535401451):6)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at aced.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):7)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at acjn.run(:com.google.android.gms@231818044@23.18.18 (190400-535401451):0)
-12-05 15:05:26.239 W/AsyncOperation( 1471): 	at java.lang.Thread.run(Thread.java:1012)
-12-05 15:05:26.240 W/ChimeraConfigurator( 1537): Error syncing flags: zgv: SYNC_ERROR, java.util.concurrent.ExecutionException: aard: 29504: Network error
-12-05 15:05:26.240 I/GmsDebugLogger( 1537): [79] SYNC_ERROR, java.util.concurrent.ExecutionException: aard: 29504: Network error
-12-05 15:05:26.241 I/GmsDebugLogger( 1537): [52] 
-12-05 15:05:26.242 W/ChimeraConfigService( 1537): Retry attempt was throttled. [CONTEXT service_id=264 ]
-12-05 15:05:26.242 I/GmsDebugLogger( 1537): [83] 1 [tflite_dynamite]
+12-06 18:33:18.179 D/AccessibilityManagerService(  544): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-06 18:33:18.179 I/UiAutomationManager(  544): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-06 18:33:18.180 W/WindowMagnificationMgr(  544): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 18:33:18.181 D/BatterySaverPolicy(  544): accessibility changed to true, updating policy.
+12-06 18:33:18.181 I/AiAiEcho( 1430): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-06 18:33:18.182 V/UiAutomation(11126): Init UiAutomation@b3b6fb5[id=212, displayId=0, flags=0]
+12-06 18:33:18.183 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:18.183 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-06 18:33:18.183 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-06 18:33:18.183 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-06 18:33:18.185 I/A       ( 1544): NGA disabled due to not being eligible.
+12-06 18:33:18.185 W/WindowMagnificationMgr(  544): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 18:33:18.186 I/AiAiEcho( 1430): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-06 18:33:18.186 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:18.186 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-06 18:33:18.186 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-06 18:33:18.186 W/PageIndicator(  753): Total number of pages invalid: 0. Assuming 1 page.
+12-06 18:33:18.186 D/SsMediaDataProvider(  753): Forwarding Smartspace updates []
+12-06 18:33:18.186 D/SsMediaDataProvider(  753): Forwarding Smartspace updates []
+12-06 18:33:18.186 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-06 18:33:18.186 W/PageIndicator(  753): Total number of pages invalid: 0. Assuming 1 page.
+12-06 18:33:18.828 D/EGL_emulation( 9587): app_time_stats: avg=546.27ms min=494.50ms max=598.03ms count=2
+12-06 18:33:19.117 D/android.hardware.audio@7.1-impl.ranchu(  359): threadLoop: entering standby, frames: 5239808
+12-06 18:33:19.184 W/WindowMagnificationMgr(  544): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 18:33:19.184 D/StatusBarIconController(  753): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-06 18:33:19.188 W/MediaProvider( 1426): isAppCloneUserPair for user 0: false
+12-06 18:33:19.209 I/NetworkScheduler.Stats( 1321): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1139 [CONTEXT service_id=218 ]
+12-06 18:33:19.212 I/NetworkScheduler.Stats( 1321): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 1139 [CONTEXT service_id=218 ]
+12-06 18:33:19.238 I/AccessibilityNodeInfoDumper(11126): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d106; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 312 - 0, 312); boundsInWindow: Rect(0, 312 - 0, 312); packageName: com.google.android.contacts; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-06 18:33:19.240 I/AccessibilityNodeInfoDumper(11126): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@352f1; boundsInParent: Rect(0, 0 - 66, 66); boundsInScreen: Rect(44, 1283 - 110, 1252); boundsInWindow: Rect(44, 1283 - 110, 1252); packageName: com.google.android.contacts; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.google.android.contacts:id/kind_icon; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-06 18:33:19.242 I/AccessibilityNodeInfoDumper(11126): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@41264; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1447 - 1080, 1252); boundsInWindow: Rect(0, 1447 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-06 18:33:19.242 I/AccessibilityNodeInfoDumper(11126): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@48302; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1860 - 1080, 1252); boundsInWindow: Rect(0, 1860 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-06 18:33:19.242 I/AccessibilityNodeInfoDumper(11126): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5d4dc; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 2273 - 1080, 1252); boundsInWindow: Rect(0, 2273 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-06 18:33:19.242 I/AccessibilityNodeInfoDumper(11126): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@e00a; boundsInParent: Rect(0, 0 - 1080, 154); boundsInScreen: Rect(0, 2686 - 1080, 1252); boundsInWindow: Rect(0, 2686 - 1080, 1252); packageName: com.google.android.contacts; className: android.widget.TextView; text: More fields; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.google.android.contacts:id/more_fields; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-06 18:33:19.243 W/AccessibilityNodeInfoDumper(11126): Fetch time: 56ms
+12-06 18:33:19.244 W/WindowMagnificationMgr(  544): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-06 18:33:19.244 I/AiAiEcho( 1430): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-06 18:33:19.244 D/AccessibilityManagerService(  544): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-06 18:33:19.244 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Predicting[0]: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): EchoTargets: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Filtered by AiAi flag check: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 18:33:19.245 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-06 18:33:19.245 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-06 18:33:19.245 I/AiAiEcho( 1430): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-06 18:33:19.247 D/AndroidRuntime(11126): Shutting down VM
+12-06 18:33:19.250 I/A       ( 1544): NGA disabled due to not being eligible.
+12-06 18:33:19.252 D/BatterySaverPolicy(  544): accessibility changed to false, updating policy.
+12-06 18:33:19.252 D/SsMediaDataProvider(  753): Forwarding Smartspace updates []
+12-06 18:33:19.253 W/PageIndicator(  753): Total number of pages invalid: 0. Assuming 1 page.
+12-06 18:33:19.999 D/EGL_emulation( 9587): app_time_stats: avg=585.30ms min=552.65ms max=617.96ms count=2
+12-06 18:33:20.190 D/StatusBarIconController(  753): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-06 18:33:20.201 D/TaplEvents( 1005): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=826.0, y[0]=2117.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=1140732, downTime=1140732, deviceId=-1, source=0x1002, displayId=0, eventId=-289605714 }
+12-06 18:33:20.205 D/TaplEvents( 1005): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=826.0, y[0]=2117.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=1140732, downTime=1140732, deviceId=-1, source=0x1002, displayId=0, eventId=-121184962 }
+12-06 18:33:20.206 W/InputManager-JNI(  544): Input channel object 'de1e7a2 PopupWindow:b38c286 (client)' was disposed without first being removed with the input manager!
+12-06 18:33:20.228 D/audioserver(  390): FGS Logger Transaction failed
+12-06 18:33:20.228 D/audioserver(  390): -129
+12-06 18:33:20.243 D/AudioFlinger(  390): mixer(0xb400007790408930) throttle end: throttle time(11)
+12-06 18:33:20.245 D/EGL_emulation( 9056): app_time_stats: avg=2117.53ms min=29.12ms max=4205.95ms count=2
+12-06 18:33:20.426 D/audioserver(  390): FGS Logger Transaction failed
+12-06 18:33:20.426 D/audioserver(  390): -129

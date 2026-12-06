@@ -94,7 +94,7 @@ say "serial    ${S}（本单专用 AVD $(adbx shell getprop ro.boot.qemu.avd_nam
 say "android   $(adbx shell getprop ro.build.version.release | tr -d '\r') / sdk $(adbx shell getprop ro.build.version.sdk | tr -d '\r') / $(adbx shell getprop ro.product.cpu.abi | tr -d '\r') / $(adbx shell wm size | tr -d '\r')"
 say ""
 
-say "## 1) 交付包（debug，本任务分支 agent/sre/voca-872 出包）"
+say "## 1) 交付包（release 签名，本任务分支 agent/sre/voca-872 出包）"
 say "\$ adb -s ${S} shell dumpsys package ${PKG} | grep -E 'versionCode=|versionName='"
 adbx shell dumpsys package "$PKG" | grep -E 'versionCode=|versionName=' | sed 's/^/  /' | tee -a "$OUT"
 adbx shell "ime enable $IME" >/dev/null
@@ -125,6 +125,7 @@ tap_key "符"
 say "page       : $(probe s1 title)"
 say "符号1 底行 : $(probe s1 bottom)"
 shot pages/symbol-p1.png; savedump pages/symbol-p1.xml
+say "键面渲染  : $(python3 "$D/check_icon_render.py" "$D/pages/symbol-p1.png" "$D/pages/symbol-p1.xml" 2>/dev/null)"
 say ""
 
 say "## 4) 符号1 功能：上屏「，」→ 点 ⌫ → 删除"
@@ -142,6 +143,7 @@ tap_key "点此翻页"
 say "page       : $(probe s2 title)"
 say "符号2 底行 : $(probe s2 bottom)"
 shot pages/symbol-p2.png; savedump pages/symbol-p2.xml
+say "键面渲染  : $(python3 "$D/check_icon_render.py" "$D/pages/symbol-p2.png" "$D/pages/symbol-p2.xml" 2>/dev/null)"
 tap_key "＋"; tap_key "×"; tap_key "÷"
 say "typed ＋×÷ : $(probe f4 fields)"
 shot shots/symbol2-typed.png; savedump shots/symbol2-typed-ui.xml

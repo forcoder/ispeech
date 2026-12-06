@@ -1,12 +1,12 @@
-host_utc  2026-12-05T07:02:32Z
+host_utc  2026-12-06T10:30:13Z
 host      MStudio
 layer     SIT = Android 模拟器实例（ro.kernel.qemu=1），不顶替真机
-serial    emulator-5574（本单专用 AVD voca872sit2，独立于他人实例）
+serial    emulator-5574（本单专用 AVD voca872_sit，独立于他人实例）
 android   14 / sdk 34 / arm64-v8a / Physical size: 1080x2340
 
-## 1) 交付包（debug，本任务分支 agent/sre/voca-872 出包）
+## 1) 交付包（release 签名，本任务分支 agent/sre/voca-872 出包）
 $ adb -s emulator-5574 shell dumpsys package com.ispeech.ime | grep -E 'versionCode=|versionName='
-      versionCode=10 minSdk=26 targetSdk=34
+      versionCode=11 minSdk=26 targetSdk=34
       versionName=1.5
 $ adb -s emulator-5574 shell ime set com.ispeech.ime/com.ispeech.input.IspeechImeService  → com.ispeech.ime/com.ispeech.input.IspeechImeService
 
@@ -19,6 +19,7 @@ numbers 底行: ABC / 9键 / 空格 / 换行
 ## 3) 符号1：底行应为 123 / ABC / 空格 / ⌫ / 换行
 page       : 符号1  1/8  点此翻页
 符号1 底行 : 123 / ABC / 空格 / ⌫ / 换行
+键面渲染  : PASS: 回删键键面（android.widget.ImageView）bounds=(752, 2046, 900, 2189) 深色像素 968/21164 = 4.57%（阈值 ≥2%）
 
 ## 4) 符号1 功能：上屏「，」→ 点 ⌫ → 删除
 before     : First name | Last name | Company
@@ -28,6 +29,7 @@ after ⌫    : First name | Last name | Company
 ## 5) 符号2：底行同上；功能「＋×÷」→ 连点 ⌫ 三次 → 清空
 page       : 符号2  2/8  点此翻页
 符号2 底行 : 123 / ABC / 空格 / ⌫ / 换行
+键面渲染  : PASS: 回删键键面（android.widget.ImageView）bounds=(752, 2046, 900, 2189) 深色像素 968/21164 = 4.57%（阈值 ≥2%）
 typed ＋×÷ : ＋×÷ | Last name | Company
 ⌫ #1      : ＋× | Last name | Company
 ⌫ #2      : ＋ | Last name | Company

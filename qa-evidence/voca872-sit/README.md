@@ -92,3 +92,54 @@ cd qa-evidence/voca872-sit/chrome && python3 patrol.py > patrol.json
 | Chrome 巡检 | Chrome 158.0.8127.108 实时重跑六端点，6/6 `pageerror=0`；404/405 为后端既有未实现路由 |
 
 冒烟脚本的实例标注改为读设备 `ro.boot.qemu.avd_name`，不再写死 AVD 名，避免换实例后读数与实际不符。
+
+## 真机反馈后重出 vc11（2026-12-06 18:11–18:33 CST / 10:11–10:33Z）
+
+人类 12-06 07:40Z 反馈「真机装了还是没有删除键」。修复方（快车道）定位到两个与 PR #64 逻辑无关的原因，
+提交 `e742722`：①键面用 `⌫`（U+232B）字形画，缺该码位的 ROM 会画成空白键面；②versionCode 停在 5，
+低于在装 vc10，`install -r` 被拒后真机跑的一直是旧包。本轮 SRE 用该提交重出包、重装、重跑巡检。
+
+| 项 | 值 |
+|---|---|
+| 分支 / commit | `agent/sre/voca-872` @ `e3991f5`（cherry-pick `e742722`；`build.gradle.kts` 冲突按「vc 必须高于在装」解，保留 11） |
+| 包 | `ispeech-sit-voca872-vc11-release-20261206-1826.apk`（139,229,938 B，release + 原型自签证书） |
+| 落点 | `~/ispeech-artifacts/ispeech-sit-voca872-vc11-release-20261206-1826.apk` |
+| sha256 | `5819923da7886b66f5498594166625e0251c4588536f4ae9401ef7c38d628102` |
+| versionCode / versionName | `11` / `1.5`（10 → 11） |
+| 设备 | `emulator-5574`（AVD `voca872_sit`，启动前清掉残留 `multiinstance.lock`） |
+
+### 结论
+
+| 用例 | 判定 | 读数 |
+|---|---|---|
+| 符号1 / 符号2 底行 | pass | `123 / ABC / 空格 / ⌫ / 换行` |
+| 回删键键面可见 | pass | 层级节点 `class=android.widget.ImageView content-desc=⌫`；键面深色像素 968/21164 = **4.57%**（vc10 是 TextView 字形 2.08%；空白键面为 0%）。`check_icon_render.py` 阈值 2% |
+| 符号1 功能 | pass | 上屏 `，` → ⌫ → 宿主栏回空 |
+| 符号2 功能 | pass | `＋×÷` → ⌫×3 逐字删空，空栏再 ⌫ 不越删 |
+| 8 页底行巡检 | pass | 符号 8 页底行均含 ⌫ |
+| 回归：字母 / 数字页 | pass | 底行与基线一致 |
+| 包一致性 | pass | 设备回拉 `base.apk` sha256 = `5819923d…628102`，与交付包逐字一致 |
+| 静态门禁 | pass | `check_input_logic` 40/0、`check_t9` 87/0（1 既有 WARN）、`check_static` 6/0 |
+| 版本显示门禁 | pass | passed=3 failed=0 |
+| 稳定性 | pass | 冒烟全程 `FATAL EXCEPTION` / `ANR in` 计数 0 |
+| 真实 Chrome 巡检 | pass | Chrome 158.0.8127.108，六端点 `pageerror=0`；404/405 与基线（`d52feca` 的 `patrol.json`）完全一致，属后端既有未实现路由 |
+
+### 本轮工具改动
+
+- 新增 `check_icon_render.py`：从 uiautomator 层级取回删键 bounds，裁图度量深色像素占比，
+  低于 2% 判 FAIL —— 把「键在但看不见」变成可自动判定的门禁，已接进 `run_voca872_sit.sh` 第 3/5 节。
+- `chrome/patrol.js`：与 `patrol.py` 同口径的 node 版（本机 python 环境无 playwright）。
+  本机 Chrome 158 默认 HTTPS-First 升级，会把 `http://api.agentai0.com` 在客户端拦成
+  `ERR_BLOCKED_BY_CLIENT`，脚本显式关闭该特性后按交付基线用明文探测。
+
+### 风险
+
+1. **仍是模拟器层，非真机**：本机（MStudio）`ioreg` 未枚举到平板，`adb devices` 只有 `emulator-5574`；
+   真机复装需在 MStudio 侧开 USB 调试授权后由装机专员执行，不要用模拟器读数顶替真机验收。
+2. 若真机复装 vc11 后键面仍空白，说明问题在图标着色/绘制而非缺字形，需要带机型与截图的回帖再定位。
+3. versionCode 11 已被本单占用，后续交付需从 12 起；落地前与合并窗口对齐最终号段。
+
+### 回滚
+
+`adb -s emulator-5574 install -r ~/ispeech-artifacts/ispeech-sit-voca872-vc10-20261205-1346.apk` 前需先
+`adb uninstall com.ispeech.ime`（vc10 是 debug 证书，与 release 证书不兼容）；代码回滚 revert `e3991f5`。
