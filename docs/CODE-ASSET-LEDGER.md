@@ -3,7 +3,7 @@
 > 维护人：重构清理大师（Multica agent `a0946453-a67c-483e-8d79-45b56b0dd09d`）
 > 用途：给代码库熵减提供可控抓手。每次巡检和每次清理都必须更新本表。
 > 更新节奏：随巡检 / 清理 MR 同步更新；不另建第二份台账。
-> 本版基准：`origin/main` @ `d9690f9`（2026-11-24，merge `#36` 之后）。上一版基准为 `76dd9f5`（merge `#37`），再上一版为 `0168e59`（2026-11-19）。
+> 本版基准：`main` @ `fd1d686`（2026-11-26，merge `#47` 之后）。上一版基准为 `d9690f9`（2026-11-24），再上一版为 `76dd9f5`（merge `#37`）、`0168e59`（2026-11-19）。
 
 ## 状态与证据等级约定
 
@@ -28,20 +28,23 @@
 
 | 模块 | Owner | 对外入口 | 上下游依赖 | 最后被修改 | 最后被调用 | 状态 | 关联 issue |
 |---|---|---|---|---|---|---|---|
-| `input/IspeechImeService`（2471 行 IME 主服务） | 后端/输入法 | `AndroidManifest` IME 组件 `com.ispeech.ime/com.ispeech.input.IspeechImeService` | engine / data / settings 全链路 | 2026-11-19 0168e59 | 不可得 | active | VOCA-127 |
-| `input/SoftKeyboardView`（1090 行，结构腐化：超长文件） | 前端 | 由 `IspeechImeService` 持有（字段 `:224` + `findViewById :360`），另有 CandidateView/VoicePanelView/KeyDef/KeyboardLayouts/T9Layouts/MainActivity 引用，`ime_input_view.xml:72` 实例化 | keyboard 布局 / KeyDef | 2026-11-24 d33d025 | 不可得 | active（结构腐化待抽取，非无调用） | 本轮巡检 #P2 |
-| `input/FunAsrSpeechEngine`（359 行）+ `data/FunAsrModelStore`（141 行） | 后端 | **在用（默认引擎）**：`AsrEngine.FUNASR` 枚举 + `IspeechImeService.kt:303/338/590/612/1733` 装配 + `AsrSettingsScreen` 选项 + `AsrSettings.parse:42` 默认回落 FUNASR | sherpa-onnx / commons-compress / `AsrModelInstall`（387 行）/ `AsrModelDownload`（365 行） | 2026-11-09 904a98d / 2026-11-24 bb1bf2b | 不可得 | **active（在用）** | VOCA-127 / VOCA-33/34 / VOCA-496 |
+| `input/IspeechImeService`（2489 行 IME 主服务） | 后端/输入法 | `AndroidManifest` IME 组件 `com.ispeech.ime/com.ispeech.input.IspeechImeService` | engine / data / settings 全链路 | 2026-11-26 fd1d686 | 不可得 | active | VOCA-127 / VOCA-651 |
+| `input/SoftKeyboardView`（1090 行，结构腐化：超长文件） | 前端 | 由 `IspeechImeService` 持有（字段 `:224` + `findViewById :360`），另有 CandidateView/KeyDef/KeyboardLayouts/T9Layouts/MainActivity 引用，`ime_input_view.xml:72` 实例化 | keyboard 布局 / KeyDef | 2026-11-24 d33d025 | 不可得 | active（结构腐化待抽取，非无调用） | 本轮巡检 #P2 |
+| `input/FunAsrSpeechEngine`（359 行）+ `data/FunAsrModelStore`（141 行） | 后端 | **在用（默认引擎）**：`AsrEngine.FUNASR` 枚举 + `IspeechImeService.kt:303/338/590/612/1751/1868` 装配 + `AsrSettingsScreen` 选项 + `AsrSettings.parse:42` 默认回落 FUNASR | sherpa-onnx / commons-compress / `AsrModelInstall`（387 行）/ `AsrModelDownload`（365 行） | 2026-11-09 904a98d / 2026-11-24 bb1bf2b | 不可得 | **active（在用）** | VOCA-127 / VOCA-33/34 / VOCA-496 |
 | `data/AsrModelDownload`（365 行）+ `AsrDownloadPolicy` | 后端 | **在用（两条 ASR 链路共用的唯一实现）**：`FunAsrModelStore.kt:140` 与 `VoskModelStore.kt:107` 均调 `AsrModelDownloader.download(...)`；`.part` 续传 + `Range` + 长度/SHA-256 双校验 | okhttp / `FunAsrModelStore` / `VoskModelStore` | 2026-11-24 bb1bf2b | 不可得 | active | VOCA-474 / VOCA-34 |
 | `input/VoskSpeechEngine`（223 行）+ `data/VoskModelStore`（171 行） | 后端 | `IspeechImeService` 按 `AsrEngine.VOSK` 分支接线 | vosk.android / AsrSettings / `AsrModelDownload` | 2026-11-14 07214d6 / 2026-11-24 bb1bf2b | 不可得 | active | VOCA-voice-offline-1114 / VOCA-474 |
 | `agent/AgentDispatcher`（101 行） | 后端 | 生产零引用；`AgentDispatcherTest` 24 条断言中 **16 条失败**（实测），`selectAgent` 的 `claude-code-guide`/`statusline-setup` 两分支从未实现，且关键词优先级让 `plan`/`explore`/`general-purpose` 三类也大面积误判 → **未完成原型** | `.agents/agents.yaml`（未接入） | 2026-11-09 904a98d | 不可得 | **疑似腐化（未完成原型，不删）** | 测试基建单独立 issue |
-| `engine/`（Pinyin/Wubi/CellDict/QuickPhrase/QuickTrigger/Lookup/UserDict，18 文件） | 后端 | 由 `CompositeEngine` 聚合，`IspeechImeService` 调用 | data 词典 Store | 2026-11-24 7eb60a4 | 不可得 | active | VOCA-127 / VOCA-203 / VOCA-496 |
-| `data/`（词典/同步/统计/剪贴板/AI/认证/ASR 安装/远端规则，33 文件＝顶层 kt 26 + `remote/` 5 + 内置词表 2） | 后端 | `AppContainer` 统一装配 | remote API / datastore | 2026-11-24 d9690f9 | 不可得 | active | VOCA-127 / VOCA-474 / VOCA-293 |
-| `data/remote/`（Auth/Chat/Ai/Sync ApiService + Dtos） | 后端 | `CsBabyClient` / `DirectLlmClient` | retrofit / gson | 2026-11-09 904a98d | 不可得 | active | — |
-| `settings/`（Compose 设置页 + ViewModel） | 前端 | `IspeechNavGraph` 路由表 | SettingsStore / data | 2026-11-24 d9690f9 | 不可得 | active | VOCA-207 / VOCA-127 / VOCA-293 |
+| `engine/`（Pinyin/Wubi/CellDict/QuickPhrase/QuickTrigger/Lookup/UserDict，18 文件 2164 行） | 后端 | 由 `CompositeEngine` 聚合，`IspeechImeService` 调用 | data 词典 Store（`CellDictEntry`/`UserDictMode`/`UserDictStore`/`CellDictStore`/`unescapeLineText`/`codePointLength`，构成 data↔engine 包级双向依赖） | 2026-11-26 fd1d686 | 不可得 | active（存在包级双向依赖，见 #P1-4） | VOCA-127 / VOCA-203 / VOCA-651 |
+| `data/`（词典/同步/统计/剪贴板/AI/认证/ASR 安装/远端规则，31 个 kt＝顶层 26 + `remote/` 5，另 `cell_dicts/` 2 个 txt） | 后端 | `AppContainer` 统一装配 | remote API / datastore / engine（双向） | 2026-11-24 d9690f9 | 不可得 | active | VOCA-127 / VOCA-474 / VOCA-293 |
+| `data/remote/`（Auth/Chat/Ai/Sync ApiService + Dtos，5 文件 286 行） | 后端 | `CsBabyClient` / `DirectLlmClient` | retrofit / gson | 2026-11-09 904a98d | 不可得 | active | — |
+| `settings/`（Compose 设置页 + ViewModel，10 文件 3123 行） | 前端 | `IspeechNavGraph` 路由表 | SettingsStore / data | 2026-11-24 d9690f9 | 不可得 | active | VOCA-207 / VOCA-127 / VOCA-293 |
 | `settings/store/SettingsStore`（283 行） | 前端/后端契约 | 各 ViewModel + `IspeechImeService`（10 个 kt 引用） | datastore | 2026-11-19 6ef10c2 | 不可得 | active | — |
 | `ui/theme/`（Color/Theme/Type） | UI | `IspeechTheme` | material3 | 2026-10-17 72bb547 | 不可得 | active | — |
-| `di/AppContainer` | 后端 | `IspeechApp` 全局装配 | 全 data 层 | 2026-11-14 3edfc83 | 不可得 | active | VOCA-voice-offline-1114 |
-| `tools/`（dev/deploy/gen/import/pinyin/quick/verify 脚本） | SRE/测试 | 独立脚本，不进入 APK | — | 2026-11-24 d9690f9 | 不可得 | active | VOCA-400 / VOCA-127 / VOCA-293 |
+| `di/AppContainer`（334 行） | 后端 | `IspeechApp` 全局装配 | 全 data 层（data→di 反向引用仅 `HanConversion.kt:101` 取 applicationContext，见 #P1-4） | 2026-11-14 3edfc83 | 不可得 | active | VOCA-voice-offline-1114 |
+| `tools/`（dev/deploy/gen/import/pinyin/quick/verify 脚本，23 个） | SRE/测试 | 独立脚本，不进入 APK | — | 2026-11-26 fd1d686 | 不可得 | active | VOCA-400 / VOCA-127 / VOCA-293 |
+| `input/AiReplyPanel`（301 行）+ `input/VoicePanelView`（210 行） | 前端 | **装配口径缺口**：仅 `ime_input_view.xml:53/66` 实例化，`IspeechImeService` 无 `findViewById(R.id.ai_reply_panel/voice_panel)`——`07214d6`（VOCA-voice-offline-1114）删除了两处 `findViewById`，面板改由候选条渲染；`docs/voice-input.md:30/60/78` 仍声明「语音面板：实时文字 + 音量波形」。**不得列为可删候选**，按硬规则交架构师核查 | `res/values/strings.xml` 的 `voice_panel_*` 文案 / 候选条渲染链路 | 2026-11-09 904a98d | 不可得 | **装配口径缺口（需架构师核查，非死代码）** | 本轮 #P1-1 |
+| `res/drawable/` 零 `R.drawable` 引用资产 6 个（`ic_candidates_switch` `ic_keyboard_layout` `ic_lang_switch` `ic_voice` `ic_page_next` `ic_page_prev`，共 227 行） | UI | 无代码引用；`ic_lang_switch`/`ic_voice`/`ic_page_next` 仍被 `docs/icon-replication.md:34`、`docs/voice-input.md:21/58/64`、`docs/v1.5-verify-log.md:126` 声明「已复刻」；`ic_candidates_switch`/`ic_keyboard_layout` 仅 `docs/icon-replication.md:19` 提到搜狗原资产名 | — | 2026-11-09 904a98d | 不可得 | **待证（文档声明在用，不得删）** | 本轮 #P2-1 |
+| `res/values-en/strings.xml`（214 键，缺 7 条） | UI | 英文 locale 文案表 | — | 2026-11-26 fd1d686 | 不可得 | active（i18n 缺口 7 条，见 #P2-2） | 本轮巡检 #P2-2 |
 
 ## 重点条目
 
@@ -71,31 +74,58 @@
 - **文档下线**：原指引教读者「在代码中调用 `dispatch()`」——但该方法在生产中零调用方、内部仅 `Log` 打日志（`[模拟]` 模式），照做不会产生任何实际调度行为，属误导性说明。删指引不影响原型保留。
 - 二者口径：**代码按原型保留，文档不再对外宣传未接线的 stub**。
 
+## 本轮巡检发现清单（2026-12-07，基准 `fd1d686`）
+
+> 编号与 `docs/CODE-ASSET-LEDGER.md` 模块表「关联 issue」列对应；详细命令原文与判定见 VOCA-942 评论。
+> **本轮可回收 = 0**：运行时观测通道结构性缺失（下方「已知缺陷」），任何项都凑不齐四级证据，按硬规则二不得删。
+
+| 编号 | 位置 | 类型 | 证据等级 | 量 | 处置 |
+|---|---|---|---|---|---|
+| #P1-1 | `input/AiReplyPanel.kt`(301) + `input/VoicePanelView.kt`(210) | 装配口径缺口 | 确认（静态+调用链+历史） | 511 行 | 交架构师核查，**不删**；`07214d6` 删了 `findViewById(R.id.ai_reply_panel/voice_panel)`，文档仍声明语音面板在用 |
+| #P1-2 | `input/InputMethodPanel.kt:295` `private fun solidFill` | 死代码 | 疑似（缺运行时） | 4 行 | 报架构师/属主确认后单独立删单 |
+| #P1-3 | `data/SyncRepository.kt:283-295` `internal suspend fun loadConflicts` | 死代码 | 疑似（缺运行时） | 13 行 | 同上；底层 `LocalRuleSyncPlan.conflictsFromFiles` 有测试覆盖，只可能是调用方缺失 |
+| #P1-4 | `data/` ↔ `engine/`、`data/` ↔ `di/` | 腐化结构（包级双向依赖） | 确认（静态 import 双向命中） | 2 对 | 报架构师；`HanConversion.kt:101` 是 data→di 唯一反向引用 |
+| #P1-5 | `dist/`（8 个 APK 入库，132 MB） | 未使用资产（仓库体积） | 待证 | 132 MB | 需人裁决：`tools/verify/check_dist_manifest.py` 依赖入库 APK 做校验 |
+| #P2-1 | `res/drawable/` 6 个零 `R.drawable` 引用 | 未使用资产 | 待证（文档声明在用） | 227 行 | **不删**；`ic_lang_switch`/`ic_voice`/`ic_page_next` 被 3 份文档声明已复刻 |
+| #P2-2 | `res/values-en/strings.xml` 缺 7 条 | 兼容债（i18n 缺口） | 确认（键集差集） | 7 条 | 报 UX/前端补文案，非清理 |
+| #P2-3 | 8 个文件 >450 行 / 14 个函数 >80 行 | 腐化结构 | 确认（脚本扫描） | — | 超长函数集中在 Compose Screen（`DictionaryScreen` 257 行、`QuickPhrasesScreen` 235 行） |
+| #P2-4 | 122 处跨文件 6 行重复块 | 腐化结构 | 确认（归一化块扫描） | 122 | 主要为 `KeyboardScreen`/`DictionaryScreen` 的 `SwitchRow` 同构块，抽取需单独立单 |
+| #P2-5 | `compose.preview`（`ui-tooling-preview`）零 `@Preview` | 未使用依赖 | 疑似 | 1 个依赖 | 需人裁决，删依赖属构建变更；`material` 依赖**不可删**（`themes.xml` 的 `Theme.Material3.*` 父样式来自它） |
+
+**本轮未发现**：`TODO` / `FIXME` / `HACK` / `XXX` = 0 处；连续 ≥5 行注释掉的代码块 = 0 处。（命令：`grep -rIn --include='*.kt' -E '\b(TODO|FIXME|HACK|XXX)\b' app/src`）
+
 ## 已知缺陷（基线既存，非本轮回归）
 
 - **`AgentDispatcherTest initializationError`**：基线即存在，两层原因，**补依赖不足以转绿**：
   1. `app/build.gradle.kts` 只声明 junit / `androidx.test.ext:junit` / kotlin-test，缺 `androidx.test:runner`；且该用例用 `@RunWith(AndroidJUnit4)` 却放在 `test/`（JVM 单测）目录——实测报 `Delegate runner ... AndroidJUnit4ClassRunner for AndroidJUnit4 could not be found`。补 `testImplementation("androidx.test:runner:1.5.2")` 后预期仍落到 `android.os.StrictMode not mocked`（androidx.test 平台在 JVM 里初始化 `PlatformTestStorageRegistry`）。此项为**预测**，需改 build 文件才能验，超出只读边界，本轮未跑。
   2. **断言与实现脱轨**：24 条断言中 16 条失败（实测），`claude-code-guide` / `statusline-setup` 两分支从未实现，且 IME 组 `contains("view")` 命中 `review` 等子串、`分析`/`performance` 等判据过宽，导致 `plan`/`explore`/`general-purpose` 三类也大面积误判 —— 即便补全 runner 仍会断言失败。
   治理归「测试基建 + 未完成原型」单独立 issue（需架构/测试决策：迁 `androidTest/`、接 Robolectric、或补实现），不在本熵减单内处理。
-  **`origin/main` @ `d9690f9` 基线红测 = `209 tests / 1 failed`（2026-11-25 v9 实跑，testsuite XML 原文见下）**：
-  - 运行方式：`git archive d9690f9` 导出干净树 → `--rerun-tasks` 强制全量（不复用任何缓存结果）。本机 `~/.gradle` 不可写，故 `GRADLE_USER_HOME` 指向其可写副本。
-  - 控制台原文：`209 tests completed, 1 failed`；唯一失败项即本条的 `AgentDispatcherTest > initializationError`。
-  - XML 汇总（`app/build/test-results/testDebugUnitTest/*.xml`，26 个 testsuite 求和）：**`tests=209 failures=1 errors=0 skipped=0`**。
+  **`main` @ `fd1d686` 基线红测 = `218 tests / 1 failed`（2026-12-07 本轮实跑，testsuite XML 原文见下）**：
+  - 运行方式：本仓 worktree 干净树直接 `--rerun-tasks` 强制全量（不复用任何缓存结果）。本机 `~/.gradle` 与 `java.io.tmpdir` 均可写，无需再指副本。
+  - 控制台原文：`218 tests completed, 1 failed`；唯一失败项即本条的 `AgentDispatcherTest > initializationError`。
+  - XML 汇总（`app/build/test-results/testDebugUnitTest/*.xml`，27 个 testsuite 求和）：**`tests=218 failures=1 errors=0 skipped=0`**。
   - 失败出处原文：`<testsuite name="com.ispeech.agent.AgentDispatcherTest" tests="1" skipped="0" failures="1" errors="0">` → `<testcase name="initializationError">` → `<failure message="java.lang.RuntimeException: Delegate runner androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner for AndroidJUnit4 could not be found.">`。
-  - 与 `@Test` 数的差可对账：该树 **214 个 `@Test` / 26 个测试类**；`AgentDispatcherTest` 的 6 个 `@Test` 因 runner 缺失只产出 1 个 `initializationError`，故 214 − 6 + 1 = **209**。
-  - 历史锚点（保留不改，供回溯）：`76dd9f5` = **`205 tests / 1 failed`**（210 − 6 + 1，25 个套件）；`0168e59` = `126 tests / 1 failed`（131 个 `@Test`）。三次实测的差值全部来自新增测试类（`76dd9f5`→`d9690f9` 增 `RemoteRulesChangesTest` 4 个 `@Test`），非回归。
+  - 与 `@Test` 数的差可对账：该树 **223 个 `@Test` / 27 个测试类**；`AgentDispatcherTest` 的 6 个 `@Test` 因 runner 缺失只产出 1 个 `initializationError`，故 223 − 6 + 1 = **218**。
+  - 历史锚点（保留不改，供回溯）：`d9690f9` = **`209 tests / 1 failed`**（214 − 6 + 1，26 个套件）；`76dd9f5` = **`205 tests / 1 failed`**（210 − 6 + 1，25 个套件）；`0168e59` = `126 tests / 1 failed`（131 个 `@Test`）。本轮 +9 个 `@Test` 全部来自 `fd1d686` 新增的 `QuickPhraseCandidateStarvationTest`（9 个），非回归。
   ```
-  # 复跑命令（只设 shell 的 TMPDIR 不够：createTempFile 被拒会批量假失败并虚增用例数，
-  # 必须把 JVM 的 java.io.tmpdir 指到可写目录）
-  export GRADLE_USER_HOME=<~/.gradle 的可写副本>   # 本机 ~/.gradle 只读
-  export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=/tmp/gradle-tmp"
-  export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+  # 复跑命令（2026-12-07 复核：本机 ~/.gradle 与 /tmp 均可写，无需再指副本）
   export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+  export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+  export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=/tmp/gradle-tmp"
   ./gradlew :app:testDebugUnitTest --rerun-tasks --offline
   ```
 - **运行时观测通道结构性缺失**：全仓无 analytics / crash / 监控依赖（`app/build.gradle.kts`、根 `build.gradle.kts`、`gradle/libs.versions.toml` 对 sentry/crashlytics/firebase/bugly/appcenter/umeng 均 0 命中）、无日志目录、无 CI（无 `.github/`）。因此「近 30 天运行时观测」对任何项都不可得，本仓合规结论恒为可回收 = 0（见硬规则二）。这是规则与仓库现实的冲突，需人类 owner 给出「三级证据 + 书面批准人」例外协议。
 
 ## 变更日志
+
+- 2026-12-07（VOCA-942 本轮巡检：**基线再漂移一格 `d9690f9` → `fd1d686`，红测数 209 → 218**，非回归）：
+  - **触发**：`d9690f9` 之后 main 进 `a3336e8`（台账重锚）与 `fd1d686`（VOCA-651 / PR #47：`CompositeEngine` +93 行、`LookupEngine` +6、`QuickPhraseEngine` +6、`QuickMatchMode` 注释、`IspeechImeService` +20，新增 `QuickPhraseCandidateStarvationTest` 177 行 / 9 个 `@Test`）。台账「已知缺陷」写死 `d9690f9` 的 209，下轮会拿错基线判回归，故重锚。
+  - **实跑（本轮实跑，2026-12-07，`fd1d686` 树）**：`--rerun-tasks` 全量 → `218 tests completed, 1 failed`；27 个 testsuite XML 求和 `tests=218 failures=1 errors=0 skipped=0`；唯一失败仍是 `AgentDispatcherTest > initializationError`。对账：214 → 223 个 `@Test`（+9 全来自 `QuickPhraseCandidateStarvationTest`），223 − 6 + 1 = **218**。
+  - **事实单元格更新**：`IspeechImeService` 2471 → **2489** 行、最后修改 0168e59 → **fd1d686**；`engine/` +3 行（2161 → 2164）、最后修改 7eb60a4 → **fd1d686**；`tools/` 最后修改 d9690f9 → **fd1d686**；FunASR 装配行号 `:1733` → **`:1751/1868`**（`fd1d686` 行号位移，非新增接线）。
+  - **修正上一版事实错误两处**：① `data/` 行「33 文件＝顶层 kt 26 + remote 5 + 内置词表 2」把 `cell_dicts/` 两个 `.txt` 算进了「文件」，实际 kt 是 **31 个（顶层 26 + remote 5）**，`cell_dicts/` 是独立 `.txt` 资源目录；② `SoftKeyboardView` 行仍列 `VoicePanelView` 为引用方，但该类**没有任何代码引用它**（只有 `ime_input_view.xml` 实例化），已从该行移除并单列 #P1-1。
+  - **新增**：「本轮巡检发现清单」表（10 项，含证据等级与处置）；`AiReplyPanel`/`VoicePanelView` 与零引用 drawable 两组资产按硬规则**只记录不删除**。
+  - **本轮可回收 = 0**：与 v9 同因（运行时观测通道结构性缺失），未削减「可回收 = 0」的合规结论。
+  - 历史锚点全部保留：`d9690f9`=209/1、`76dd9f5`=205/1、`0168e59`=126/1，不改不删。
 
 - 2026-11-25（VOCA-441 v9，PM 自裁收口：**基线再漂移一格，红测数由 205 → 209**，非回归）：
   - **触发**：`76dd9f5` 之后 main 又进 `d9690f9`（VOCA-293 / PR #36），新增 `data/RemoteRulesChanges.kt`（60 行）与 `RemoteRulesChangesTest.kt`（89 行 / 4 个 `@Test`），并把 `tools/verify/check_crosscut.py`、`settings/quick/QuickPhrasesViewModel.kt` 一并改动。台账「已知缺陷」仍写死 `76dd9f5` 的 205，下轮会拿错基线判回归，故按同一口径重锚。
