@@ -49,6 +49,16 @@ class AssociationCommitTest {
     }
 
     @Test
+    fun `overlapping reduplicated word still commits the whole word`() {
+        // AC-3 叠字不受影响：「谢」+「谢谢」重合 1 字只补后半截，输入框仍是「谢谢」
+        assertEquals("谢", AssociationCommit.textToCommit("谢", "谢谢"))
+        assertEquals("常", AssociationCommit.textToCommit("常", "常常"))
+        assertEquals("刚", AssociationCommit.textToCommit("刚", "刚刚"))
+        // 叠字候选与已上屏内容逐字相同则整条不写（旧行为会写成 XX，见 AC-3 开放问题 ①）
+        assertEquals("", AssociationCommit.textToCommit("谢谢", "谢谢"))
+    }
+
+    @Test
     fun `long committed text only looks back a short anchor window`() {
         // 19 字：完全相同必须整体判重，不能因窗口截断而残留半截
         val long = "中华人民共和国全国人民代表大会常务委员会"
