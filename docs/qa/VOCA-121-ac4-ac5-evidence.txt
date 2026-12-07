@@ -1,0 +1,52 @@
+VOCA-121 · AC-4 / AC-5 模拟器实测原始读数（2026-12-08 CST）
+设备 emulator-5554 (sdk_gphone64_arm64, Android 14 / API 34)
+包 com.ispeech.ime versionCode=12 versionName=1.6，lastUpdateTime=2026-12-08 06:39:50
+设备侧 base.apk sha256 = 0f47aa3ce557af7a17efd3b4cdd09d40962ccdd70c708308c06a3d422d6d7fca
+  == ~/ispeech-artifacts/ispeech-voca121-main-fd1d686-vc12-20261208.apk（逐字节相同）
+设置前置：联想=开（KeyboardSettings.association 默认 true，未改）；繁体输出=关（默认 false，未改）
+输入态：拼音（ChineseInputMethod 默认 PINYIN）
+
+取证时构造的 files/user_dict.txt（格式 code\ttext\tcount\tmode；取证后已还原原文件）：
+  zhii    之    40  cn
+  xiee    谢    40  cn
+  qii     气    40  cn
+  han     含    40  cn
+  baohan  包含  40  wb
+  tianqi  天气  40  wb
+
+用唯一编码是为了让目标字落在首选位：qi/zhi/xie 这类同码多字候选会把目标字挤到后面，
+取证步骤就会变成「先挑候选再点联想」，正好落进 VOCA-650 缺陷面（见末段）。
+
+[AC-1] zhidaolaoshi → 空格（指导老师）→ 联想条 师专/师从/师伯/师傅/师兄 → 点「师专」
+    输入框 OCR = 指导老师专                PASS（不是「指导老师师专」）
+
+[AC-2] zhii → 空格（之）→ 联想条 泡池须知/之三/之上/之下 → 点「之上」
+    输入框 OCR = 之上                      PASS（不是「之之上」）
+
+[AC-3] xiee → 空格（谢）→ 联想条 感谢语/谢丽尔/谢了/谢亚龙（叠字未劣化）
+    规则层见 AC-6 单测 9 例 0 失败
+
+[AC-4a] qii → 空格（气）→ 联想条 泡池须知/天气/气体/气促 → 点「天气」
+    输入框 OCR = 气天气                    PASS（整词上屏，未裁成「气天」）
+
+[AC-4b] han → 空格（含）→ 联想条 泡池须知/包含/含义/含冤/含含 → 点「包含」
+    输入框 OCR = 含包含                    PASS（整词上屏，未裁成「含包」）
+
+[AC-5 快捷短语] paochi → 空格（泡池）→ 联想条 泡池须知/池内/池塘 → 点「泡池须知」
+    EditText text 开头 = 「泡池🌹周六及节假日（不含末日），泡池（仅限晴天）、充气城堡（4小时）…」
+    → 正文未重复写成「泡池泡池🌹…」        PASS
+
+[反例 · VOCA-650 面，本轮亲测] zhidaolaoshi → 点候选「指导老师」→ 联想条为空
+    pickCandidate 非联想态 allowAssociation=false
+    → 该缺陷使 main 产物不能出 SIT（巡检「点候选→点联想」必挂），不属 AC-1 路径
+
+[设备门槛] adb devices -l：
+    emulator-5554          device
+    192.168.111.204:5555   offline
+    真机 FMR0224913042917 不在列表 → AC-8 后半真机项归 VOCA-173
+
+[门禁复跑]
+  java -cp … org.junit.runner.JUnitCore com.ispeech.engine.AssociationCommitTest
+      → OK (9 tests)                                    # AC-6
+  python3 tools/verify/check_crosscut.py
+      → SUMMARY: passed=192 failed=0 warned=0            # AC-7
