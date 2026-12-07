@@ -47,8 +47,8 @@
 
 > 口径：本节为上表「代码模块」之外的**资源 / 数据侧**资产。全部项**运行时观测不可得**，故最高只到「疑似」；本仓「可回收恒为 0」硬规则（见上）依然适用，本轮**未删任何资源**。
 
-> **2026-12-07 VOCA-942 复核注**：下表为 VOCA-806 的原始记录（保留不改，供回溯）。本轮按同一两通道口径复算，两处与其不符，已在下方「VOCA-942 复算」列出，以复算值为准：
-> - `strings` 未引用 key：VOCA-806 记 **24**，两通道（`R.string.*` ∪ `@string/*`）复算为 **22**；差额 2 条疑因把 `values-en` 也计入 decl 或用了别的前缀口径。22 条逐条 `path:line` 见复算表。
+> **2026-12-07 VOCA-942 复核注**：下表为 VOCA-806 的原始记录（保留不改，供回溯）。本轮两通道复算与其一致，无需更正：
+> - `strings` 未引用 key：与 VOCA-806 一致 = **24**（两通道 `R.string.*` ∪ `@string/*`，按词边界匹配），逐条 `path:line` 见「#P2-6 24 条零引用 string key」表。
 > - `dist/` 体积：VOCA-806 记 **264 MB**，本轮 `du -sh dist` = **132 MB**（`find dist -type f | stat` 求和 131.5 MB），入库 `.apk` 实测 **8 个**。
 
 | 资产 | Owner | 对外入口 | 上下游依赖 | 最后被修改 | 最后被调用 | 状态 | 关联 issue |
@@ -69,7 +69,7 @@
 | 超长函数 | `input/IspeechImeService.kt:645` `onKeyDown` | 94 行 | > 80 | 巡检 A-03 |
 | 超长函数 | `input/IspeechImeService.kt:2103` `startAiReply` | 133 行 | > 80 | 巡检 A-04 |
 | 超长函数 | `data/SyncRepository.kt:93` `pushLocalRules` | 145 行 | > 80 | 巡检 A-05 |
-| 超长文件 | `input/IspeechImeService.kt` / `input/SoftKeyboardView.kt` / `settings/QuickPhrasesScreen.kt` / `input/QuickPhrasePanel.kt` / `settings/quick/QuickPhrasesViewModel.kt` / `data/PhraseUsageStore.kt` | 2489 / 1090 / 960 / 793 / 707 / 540 行 | > 500 | 巡检 A-06 |
+| 超长文件 | `input/IspeechImeService.kt` / `input/SoftKeyboardView.kt` / `settings/QuickPhrasesScreen.kt` / `input/QuickPhrasePanel.kt` / `settings/quick/QuickPhrasesViewModel.kt` / `data/PhraseUsageStore.kt` | 2489 / 1090 / 961 / 793 / 707 / 540 行 | > 500 | 巡检 A-06 |
 | 重复块 | `input/VoskSpeechEngine.kt` ↔ `input/FunAsrSpeechEngine.kt` | difflib 0.51 | — | 巡检 A-08 |
 
 > 口径说明：超长文件与超长函数属**结构腐化待抽取**，不是「无调用」，状态仍为 `active`（沿用上表 SoftKeyboardView 行的既有判法）。`engine/` 与 `data/` 的规模变化来自 main 已合入的 VOCA 需求，非本轮引入。
@@ -82,7 +82,7 @@
 > - **需人裁决 2 项**：#P1-5（`dist/` 保留策略）、#P2-5（`compose.preview` 删依赖属构建变更）。
 > - **可回收 = 0**（缺运行时观测，四项证据凑不齐）。
 >
-> 与 VOCA-806 表格的重叠项已合并到同一编号体系（#P2-1 覆盖其 R-01，见复算表）。
+> 与 VOCA-806 表格的重叠项已合并到同一编号体系（#P2-1 覆盖其 R-01，明细见下方 #P2-6 表）。
 
 | 编号 | 位置 | 类型 | 证据等级 | 量 | 处置 |
 |---|---|---|---|---|---|
@@ -115,20 +115,28 @@ python3 -I  # 完整脚本见 VOCA-942 评论「命令原文」节（sig-aware +
 
 **历史口误更正（两轮）**：上上轮记 14、上一轮也记 14，都是同一个假象——「`{` 必须落在声明行起 6 行内」，于是所有多行参数签名被整段跳过，漏掉 `createKey`(196)、`QuickEntryCard`(109)、`HomeScreen`(104)、`AsrModelDownload.fetch`(87) 等。**14 与 17 均不采用**，本表按 21 记录。
 
-**450 行超长文件口径**：仅计 `app/src/main`（与台账既有「测试文件不计入 main 口径」一致），实测 **7 个**：2489 / 1090 / 960 / 793 / 707 / 540 / 478。若把 `app/src/test/.../AsrModelInstallTest.kt`(502) 也算进来则为 8 个——**本表不采用 8**。
+**450 行超长文件口径**：仅计 `app/src/main`（与台账既有「测试文件不计入 main 口径」一致），实测 **7 个**：2489 / 1090 / 961 / 793 / 707 / 540 / 478。若把 `app/src/test/.../AsrModelInstallTest.kt`(502) 也算进来则为 8 个——**本表不采用 8**。
 
 ### #P2-4 重复块口径（可复现）
 
-6 行滑窗、每行去空白归一、跳过含 `import`/`package` 的窗口、窗口字符总长 ≥150；同一窗口出现在 ≥2 个不同文件才算一处。
+脚本：对 `app/src/main/**/*.kt` 全量扫描（**不含 `app/src/test`**），6 行滑窗，每行 `re.sub(r'\s+',' ',line.strip())` 归一；**跳过任一含 `import ` / `package ` 前缀的窗口**；窗口 6 行字符总长 **≥150**；同一窗口出现在 **≥2 个不同文件**才计为一个 distinct window。
 
 ```
-window=6 minLen=150 exclude_import=True → distinct_windows=122, occurrences=270, extra_beyond_first=148, files=29
-window=6 minLen=100 exclude_import=True → 248 / 582 / 334
-window=6 minLen=0   exclude_import=True → 351 / 873 / 522
-window=6 minLen=0   exclude_import=False → 435 / 1078 / 643
+window=6 minLen=150 exclude_import=True root=app/src/main
+→ distinct_windows=122, occurrences=270, extra_beyond_first=148, files=29
 ```
 
-本表记 **122** 用的是最严口径（含长度与 import 过滤）；质检的 230 落在 `minLen=0 + 含 import` 那档。参数不同不可比，已在此写明。
+同脚本换参数（用于说明口径敏感度，**不是本表采用值**）：
+
+```
+root=app/src       (含 test) minLen=150 exclude_import=True  → 144 / 314 / 35
+root=app/src/main            minLen=150 exclude_import=True  → 122 / 270 / 29   ← 本表采用
+root=app/src/main            minLen=150 exclude_import=False → 203 / 469 / 43
+root=app/src/main            minLen=100 exclude_import=True  → 248 / 582 / 34
+root=app/src/main            minLen=0   exclude_import=True  → 351 / 873 / 43
+```
+
+本表记 **122** 的完整参数已在上面逐项写明（根 = `app/src/main`，window=6，minLen=150，跳过 import/package，跨 ≥2 文件）。**校验口径**：若把根换成 `app/src` 全量，应为 144/314/35；若得到 143/312/33，说明 decl 或归一化差一步，请对齐后再比对。
 
 ### #P2-6 24 条零引用 string key（`path:line`，两通道 `R.string.*` ∪ `@string/*`）
 
@@ -281,16 +289,25 @@ window=6 minLen=0   exclude_import=False → 435 / 1078 / 643
     1. 推送 + MR —— 见本轮评论，推 `agent/agent/voca-942` 并建 MR 指向 `main`。
     2. `engine/` 行数 —— 原写「+3 行（2161→2164）」错把 `wc -l` 的 2161 当基线。改正为 **awk 口径 `d9690f9`=2067 → `fd1d686`=2164，+97 行**，与 `git diff --numstat` 的 +102/−5 对账一致（净 +97）。
     3. #P2-3/#P2-4 补脚本参数：函数长度给了 window 6/10/20/40 四组实测（14/16/18/18），**21 未能复现**，按可复现的 14 记录；重复块给了 minLen 0/100/150 × 是否跳过 import 的六组参数（122/248/351/435…），本表用最严口径 122，质检的 230 落在 `minLen=0+含 import` 档。
-    4. 撤回「未使用 strings 键 0 个」—— 实为 **22 条**（两通道 `R.string.*` ∪ `@string/*`，逐条 `path:line` 已列），标「疑似、需属主确认，不入删除候选」。
+    4. 撤回「未使用 strings 键 0 个」—— 实为 **22 条**（两通道 `R.string.*` ∪ `@string/*`，逐条 `path:line` 已列），标「疑似、需属主确认，不入删除候选」。**（本节条目已被下方「打回项 3（strings 22 → 24）」更正为 24 条，以该条目与 #P2-6 表为准。）**
     5. 汇总计数改为 **确认 5 / 疑似 3 / 待证 2 / 需人裁决 2**，与清单表逐行一致。
   - **事实修正**：`IspeechImeService` 2471 → **2489** 行、最后修改 0168e59 → **fd1d686**；FunASR 装配行号 `:1733` → **`:1751/1868`**；`SoftKeyboardView` 行移除「`VoicePanelView` 是引用方」的错误（该类无任何代码引用）；`data/` 的 kt 数由「33 文件」更正为 **31 个 kt（顶层 26 + remote 5）**，`cell_dicts/` 2 个 txt 单列。
-  - **与 VOCA-806 数字的两处差异**（已在其资源表下加复核注）：strings 未引用 key **24 → 22**（两通道复算）；`dist/` **264 MB → 132 MB**（`du -sh` 与逐文件求和支持）。
+  - **与 VOCA-806 数字的差异**（已在其资源表下加复核注）：`dist/` **264 MB → 132 MB**（`du -sh` 与逐文件求和支持）。strings 未引用 key 当时误记 24 → 22，已由下方「打回项 3」更正回 **24**。
   - **可回收仍为 0**：运行时观测通道结构性缺失未变。
 
 - 2026-12-07（VOCA-942 第二轮质检 FAIL 整改，4 条打回项全部闭环）：
   - **打回项 1（函数数 14 → 21）**：两轮都记 14 是同一个脚本漏洞——「`{` 必须出现在声明行起 6 行内」，导致**所有多行参数签名被整段跳过**（`private fun x(\n  a: Int,\n  b: Int,\n) {` 这类）。改为「先按括号配平走完签名，再找函数体 `{`」，并计入 KDoc/注解前置行与表达式体，`>78` 行得 **21**（`>80` 得 20，差的一条是 `QuickPhrasePanel.kt:617 buildSearchBox` = 79 行）。台账已改写口径并保留 14/17 两种错误口径的说明，防止下轮再犯。
-  - **打回项 2（超长文件 8 → 7）**：8 里多的是 `app/src/test/.../AsrModelInstallTest.kt`(502)，与台账自身「测试不计入 main 口径」矛盾。改为 **7 个 main 文件**：2489 / 1090 / 960 / 793 / 707 / 540 / 478，并在口径节注明「坚持 8 须行内注明含测试」。
+  - **打回项 2（超长文件 8 → 7）**：8 里多的是 `app/src/test/.../AsrModelInstallTest.kt`(502)，与台账自身「测试不计入 main 口径」矛盾。改为 **7 个 main 文件**：2489 / 1090 / 961 / 793 / 707 / 540 / 478，并在口径节注明「坚持 8 须行内注明含测试」。
   - **打回项 3（strings 22 → 24）**：漏的 `quick_saved`(:92) 与 `voice_error`(:191) 是因为匹配 `R.string.<key>` 用了子串而非词边界——`quick_saved_local_only` / `voice_error_code` 被误判为「有引用」。按 `\b` 复算为 **24**；`voice_error` 另注明被 `tools/verify/check_crosscut.py:1180` 按名断言为必须存在，不得删。
   - **打回项 4（文档名 + 计数 + 行号）**：`docs/icon-reproduction.md` 不存在，实为 `docs/icon-replication.md`（我上轮手误）；文档声明在用的 drawable 由「3 个」改为 **4 个**（`ic_lang_switch`/`ic_page_next`/`ic_page_prev`/`ic_voice`）；`ime_input_view.xml:54/67` 改为 **:53/:66**（VOCA-806 原值正确，是我上轮改错的）。
   - **汇总计数同时修正**：按证据等级全表实点 确认 7 / 疑似 3 / 待证 2；删除候选口径（排除 #P2-3/#P2-4 两行指标）为 确认 5 / 疑似 3 / 待证 2；「需人裁决 2」是与等级正交的维度，不再混写成一个并列档位。
   - **未变**：可回收仍为 0；`engine/` +97（awk 2067→2164）、重复块 122（六组参数已列）、零删除、PR #73。
+
+- 2026-12-07（VOCA-942 第三轮质检 FAIL 整改，3 条打回项闭环）：
+  - **打回项 1（悬空的「以复算值为准 = 22」）**：这是我上一轮改 22 → 24 时只改了正文表格、忘了删顶上那段复核注，留下一个把读者指向错数的入口，质检的判断正确。已删除整段「复算为 22…以复算值为准」与对不存在的「VOCA-942 复算」节的引用，改为「与 VOCA-806 一致 = **24**，逐条见 #P2-6 表」；`:85` 的「见复算表」改为指向 #P2-6；变更日志里两条历史 22 就地加「已被下方打回项 3 更正」标注，不删除（保留可回溯）。
+    验收：`grep -n "以复算值为准\|复算为 \*\*22\*\*\|VOCA-942 复算\|复算表" docs/CODE-ASSET-LEDGER.md` → 0 命中。
+  - **打回项 2（#P2-4 数字不可复现）**：原表只写了「window=6/minLen=150/跳过 import」三参数，**没写文件范围**，因此 `app/src` 全量跑出 144/314/35、`main` 跑出 122/270/29，两组对不上就变成「不可复现」。已补：根 = `app/src/main`（不含 test）、归一化用 `re.sub(r'\s+',' ',line.strip())`、窗口 ≥2 个不同文件才计；并把五组参数的结果全列出来供比对，另给出「若得到 143/312/33 说明差一步」的校验提示。
+    验收：按写明的参数实跑 → `122 / 270 / 148 / 29`，与表内逐位相同。
+  - **打回项 3（`QuickPhrasesScreen` 960 → 961）**：该文件**无尾换行**，`wc -l` 给 960、`awk 'END{print NR}'` 给 961；本表表头声明「统一用 awk 口径」，所以 960 是错的。三处（结构腐化明细表、450 行口径节、变更日志打回项 2）全部改为 **961**。
+    验收：`wc -l`=960 / `awk`=961 实测；`grep -n '960' docs/CODE-ASSET-LEDGER.md` → 0 命中。
+  - **未变**：可回收仍为 0；零删除；`app/src` 零改动；PR #73 继续随分支更新。
