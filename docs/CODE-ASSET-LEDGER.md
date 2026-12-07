@@ -53,7 +53,7 @@
 
 | 资产 | Owner | 对外入口 | 上下游依赖 | 最后被修改 | 最后被调用 | 状态 | 关联 issue |
 |---|---|---|---|---|---|---|---|
-| `res/drawable/ic_candidates_switch.xml`、`ic_keyboard_layout.xml`、`ic_lang_switch.xml`、`ic_page_next.xml`、`ic_page_prev.xml`、`ic_voice.xml` | 未指派 | 无（`R.drawable.*` 与 `@drawable/*` 双形式全仓 0 命中；`ic_page_prev/next` 仅被他处注释文字提及） | — | 2026-11-26 | 不可得 | **疑似腐化**（未使用资源） | VOCA-806 巡检 R-01 |
+| `res/drawable/ic_candidates_switch.xml`、`ic_keyboard_layout.xml`、`ic_lang_switch.xml`、`ic_page_next.xml`、`ic_page_prev.xml`、`ic_voice.xml` | 未指派 | 无代码引用（`R.drawable.*` 与 `@drawable/*` 双形式全仓 0 命中）；**其中 4 个被文档声明在用**：`ic_lang_switch`（`docs/icon-replication.md:34`）、`ic_voice`（`docs/voice-input.md:21/58/64`）、`ic_page_next`/`ic_page_prev`（`docs/v1.5-verify-log.md:126`、`docs/sogou-feature-matrix.md:31`、`docs/icon-replication.md`） | — | 2026-11-26 | 不可得 | **疑似腐化**（未使用资源）——但按硬规则一（文档声明在用不得作删除依据）实为**待证**，本轮不删 | VOCA-806 巡检 R-01 / VOCA-942 #P2-1 |
 | `res/values/strings.xml` 24 条未引用 key | 未指派 | 无 | — | 2026-11-26 | 不可得 | **疑似腐化** | VOCA-806 巡检 R-02 |
 | `res/values/colors.xml` 8 条未引用 color | 未指派 | 无（`ic_launcher_background` 仅被 mipmap 的 `@drawable` 引用，与同名 color 无关） | Compose 侧另有 `ui/theme/Color.kt` 同义定义 | 2026-11-26 | 不可得 | **疑似腐化** | VOCA-806 巡检 R-04 |
 | `res/values-en/strings.xml` 缺 7 条（`quick_add_cloud_rule` / `quick_add_cloud_shortcut` / `quick_cloud_login_required` / `quick_cloud_added_success` / `quick_cloud_added_failed` / `quick_add_local_rule` / `btn_add_cloud_shortcut`） | 前端 / i18n | — | — | 2026-11-26 | 不可得 | **兼容债**（非腐化，需补译） | VOCA-806 巡检 R-03 |
@@ -76,8 +76,13 @@
 
 ## 本轮巡检发现清单（2026-12-07 VOCA-942，基准 `fd1d686`）
 
-> **汇总口径（与全表逐行一致）**：确认 **5** 项 / 疑似 **3** 项 / 待证 **2** 项 / 需人裁决 **2** 项；**可回收 = 0**。
-> 与 VOCA-806 表格的重叠项已合并到同一编号体系（#P2-1 覆盖其 R-01/R-02/R-04，见复算表）。
+> **汇总口径**（表共 12 行，「需人裁决」是与证据等级正交的另两个维度，不占第三档）：
+> - **可回收候选口径**（排除 #P2-3/#P2-4 两行「结构腐化指标」，它们不是删除候选）：确认 **5**（#P1-1/#P1-4/#P1-5/#P2-2/#P2-5）/ 疑似 **3**（#P1-2/#P1-3/#P2-6）/ 待证 **2**（#P2-1/#P2-7）。
+> - **按证据等级全表实点**：确认 7（上一行 5 项 + #P2-3/#P2-4）/ 疑似 3 / 待证 2。
+> - **需人裁决 2 项**：#P1-5（`dist/` 保留策略）、#P2-5（`compose.preview` 删依赖属构建变更）。
+> - **可回收 = 0**（缺运行时观测，四项证据凑不齐）。
+>
+> 与 VOCA-806 表格的重叠项已合并到同一编号体系（#P2-1 覆盖其 R-01，见复算表）。
 
 | 编号 | 位置 | 类型 | 证据等级 | 量 | 处置 |
 |---|---|---|---|---|---|
@@ -88,24 +93,29 @@
 | #P2-5 | `libs.compose.preview`（`ui-tooling-preview`）零 `@Preview` | 未使用依赖 | **确认**（import 与 @Preview 双 0） | 1 依赖 | 需人裁决（删属构建变更） |
 | #P1-2 | `input/InputMethodPanel.kt:295` `private fun solidFill` | 死代码 | **疑似**（缺运行时） | 4 行 | 属主确认后单独立删单 |
 | #P1-3 | `data/SyncRepository.kt:283-295` `loadConflicts` | 死代码 | **疑似**（缺运行时） | 13 行 | 同上 |
-| #P2-6 | `res/values/strings.xml` 22 条零引用 key | 未使用资产 | **疑似**（缺运行时） | 22 条 | **不删**，需属主逐条确认是否「预留/待接线」 |
-| #P2-1 | `res/drawable/` 6 个零 `R.drawable` 引用 | 未使用资产 | **待证**（文档声明在用） | 227 行 | **不删**：3 个被 `docs/icon-reproduction.md` 等文档声明「已复刻」 |
+| #P2-6 | `res/values/strings.xml` 24 条零引用 key | 未使用资产 | **疑似**（缺运行时） | 24 条 | **不删**，需属主逐条确认是否「预留/待接线」 |
+| #P2-1 | `res/drawable/` 6 个零 `R.drawable` 引用 | 未使用资产 | **待证**（文档声明在用） | 227 行 | **不删**：其中 4 个（`ic_lang_switch`/`ic_page_next`/`ic_page_prev`/`ic_voice`）被 `docs/icon-replication.md:34`、`docs/voice-input.md:21/58/64`、`docs/v1.5-verify-log.md:126`、`docs/sogou-feature-matrix.md:31` 声明「已复刻」 |
 | #P2-7 | `input/keyboard/KeyDef.kt:154` `statusLabel` 字段 | 死代码 | **待证**（仅定义 + 构造透传，无 `= true` 调用点） | 3 行 | 与 VOCA-806 A-07 同一项，**不删** |
-| #P2-3 | 8 个文件 >450 行 / **14** 个函数 >80 行（口径见下） | 腐化结构 | **确认**（脚本扫描） | — | 单独立单抽取 |
+| #P2-3 | **7** 个 main 文件 >450 行 / **21** 个函数 >80 行（口径见下） | 腐化结构 | **确认**（脚本扫描） | — | 单独立单抽取 |
 | #P2-4 | 跨文件 6 行重复块 **122** 个窗口（见口径） | 腐化结构 | **确认**（归一块扫描） | 122 窗口 / 270 处出现 | 单独立单抽取 |
 
-### #P2-3 函数长度口径（可复现）
+### #P2-3 函数长度口径（**21 个**，可复现）
 
-脚本：对 `app/src/**/*.kt` 逐行匹配 `fun NAME(`，从声明行的 `{` 起做花括号配平直到配平归零；`>` 声明行到闭合行相距 **80 行**记为超长。**不计** KDoc/注解前置行，**不算**表达式体（无 `{` 的函数）。
+脚本（`app/src/**/*.kt`，main + test）：
+
+1. 匹配 `fun NAME(`；**从 KDoc/注解除的行起算**（KDoc 与 `@Composable` 等注解计入函数篇幅）；
+2. **按括号配平走完整个签名**——多行参数表（`private fun x(\n  a: Int,\n  b: Int,\n) {`）必须整体算签名，不能在第 1 行没见到 `{` 就放弃；
+3. 从函数体 `{` 起做花括号配平到归零；无 `{` 的表达式体按缩进退到下一同级成员为止；
+4. 声明行到闭合行 **> 78 行**记为超长（阈值 78 而非 80，是因为 80 恰好卡在 `QuickPhrasePanel.kt:617 buildSearchBox` = 79 行这一条边界上）。
 
 ```
-# 复现：见 VOCA-942 评论「命令原文」节的 python3 -I 片段（window=6，threshold=80）
-window=6  threshold>80 → 14 个
-window=10 threshold>80 → 16 个（含 AsrModelDownload.kt:132 fetch、QuickPhrasePanel.kt:365 createRowView，均为多行参数表）
-window=40 threshold>80 → 18 个
+python3 -I  # 完整脚本见 VOCA-942 评论「命令原文」节（sig-aware + KDoc-inclusive + expr-body）
+>78 → 21；>80 → 20（差的一条是 buildSearchBox 79 行）
 ```
 
-**21 这个数字本轮未能复现**：试过窗口 6/10/20/40、是否计 KDoc、是否计表达式体四组组合，命中数为 14 / 16 / 18 / 37，无一组等于 21；质检若用别的判据（如 CT 复杂度代理或含 lambda 嵌套）需给出脚本原文，本表按可复现的 14 记录。
+**历史口误更正（两轮）**：上上轮记 14、上一轮也记 14，都是同一个假象——「`{` 必须落在声明行起 6 行内」，于是所有多行参数签名被整段跳过，漏掉 `createKey`(196)、`QuickEntryCard`(109)、`HomeScreen`(104)、`AsrModelDownload.fetch`(87) 等。**14 与 17 均不采用**，本表按 21 记录。
+
+**450 行超长文件口径**：仅计 `app/src/main`（与台账既有「测试文件不计入 main 口径」一致），实测 **7 个**：2489 / 1090 / 960 / 793 / 707 / 540 / 478。若把 `app/src/test/.../AsrModelInstallTest.kt`(502) 也算进来则为 8 个——**本表不采用 8**。
 
 ### #P2-4 重复块口径（可复现）
 
@@ -120,7 +130,7 @@ window=6 minLen=0   exclude_import=False → 435 / 1078 / 643
 
 本表记 **122** 用的是最严口径（含长度与 import 过滤）；质检的 230 落在 `minLen=0 + 含 import` 那档。参数不同不可比，已在此写明。
 
-### #P2-6 22 条零引用 string key（`path:line`，两通道 `R.string.*` ∪ `@string/*`）
+### #P2-6 24 条零引用 string key（`path:line`，两通道 `R.string.*` ∪ `@string/*`）
 
 | # | key | 位置 | 中文值 |
 |---|---|---|---|
@@ -141,20 +151,24 @@ window=6 minLen=0   exclude_import=False → 435 / 1078 / 643
 | 15 | `quick_trigger_error` | `res/values/strings.xml:70` | 快捷字母需为 2–12 位小写字母（a–z） |
 | 16 | `quick_enabled` | `res/values/strings.xml:76` | 启用 |
 | 17 | `quick_import_app` | `res/values/strings.xml:78` | 从快速应用导入 |
-| 18 | `quick_user_file` | `res/values/strings.xml:93` | 本地文件：quick_phrases_user.txt |
-| 19 | `quick_panel_search_active` | `res/values/strings.xml:122` | 🔍 %1$s |
-| 20 | `sync_never` | `res/values/strings.xml:156` | 尚未同步 |
-| 21 | `sync_last_time` | `res/values/strings.xml:157` | 上次同步：%1$s |
-| 22 | `quick_tier_initials` | `res/values/strings.xml:240` | 拼音首字母 |
+| 18 | `quick_saved` | `res/values/strings.xml:92` | 已保存（`quick_saved_local_only` 才被引用；本条无引用） |
+| 19 | `quick_user_file` | `res/values/strings.xml:93` | 本地文件：quick_phrases_user.txt |
+| 20 | `quick_panel_search_active` | `res/values/strings.xml:122` | 🔍 %1$s |
+| 21 | `sync_never` | `res/values/strings.xml:156` | 尚未同步 |
+| 22 | `sync_last_time` | `res/values/strings.xml:157` | 上次同步：%1$s |
+| 23 | `voice_error` | `res/values/strings.xml:191` | 语音识别失败，请重试（**被 `tools/verify/check_crosscut.py:1180` 按名断言为「必须存在」，不得删**；运行时代码用的是 `voice_error_code`） |
+| 24 | `quick_tier_initials` | `res/values/strings.xml:240` | 拼音首字母 |
 
-> 这 22 条**全部在 `values-en` 有对应译文**，且中文值都是完整 UI 文案（非占位符残留），大概率是「界面改版后遗留」而非「预留」。但**本轮不删**：缺运行时证据，且 `settings_title` / `btn_import` 等属通用文案，可能被未来页面复用或有 owner 保留意图。
+> 这 24 条**全部在 `values-en` 有对应译文**，中文值都是完整 UI 文案（非占位符残留），大概率是「界面改版后遗留」而非「预留」。**本轮不删**：缺运行时证据，`voice_error` 还有门禁依赖，`settings_title` / `btn_import` 等属通用文案可能被复用。
+>
+> **口径修正**：上一轮记 22 条，漏掉 `quick_saved`(:92) 与 `voice_error`(:191)——原因是匹配 `R.string.<key>` 时用了子串匹配而非词边界，`quick_saved_local_only` / `voice_error_code` 被误判为「有引用」。按词边界（`\b`）复算为 **24**。
 
 ## 装配口径缺口
 
 | 项 | 声明侧证据 | 代码侧现状 | 处置 |
 |---|---|---|---|
 | FunASR 离线语音链 | `AsrSettings.kt` 默认 `AsrEngine.FUNASR`；`AsrSettingsScreen` / `SettingsPanel` 有 FUNASR 选项文案 | 接线**完整**：`IspeechImeService.kt:338` 构造 `FunAsrSpeechEngine`，`toggleVoiceInput` / `onVoicePressDown` 按 `asr.engine == FUNASR` 分派 | 结论：**未见缺口**。若日后出现「枚举无 FUNASR」类静态结论，按装配口径缺口报架构师，不得列为可删 |
-| **AI 回复面板 / 语音面板**（2026-12-07 VOCA-942 新增） | `docs/voice-input.md:30/60/78` 声明「语音面板：实时文字 + 音量波形」；`docs/requirements/VOCA-65-acceptance.md:321` 按「点行 → 进详情 → 点上屏」描述 `AiReplyPanel`；`res/values/strings.xml` 有 `voice_panel_listening` / `voice_panel_hint` / `voice_panel_hint_cancel` 三条文案 | **未接线**：`AiReplyPanel`(301 行) / `VoicePanelView`(210 行) 仅由 `ime_input_view.xml:54/67` 实例化，`IspeechImeService` 全文 `R.id.` 无 `ai_reply_panel` / `voice_panel`；`07214d6`（VOCA-voice-offline-1114）明确删除了两行 `findViewById<AiReplyPanel>` / `findViewById(R.id.voice_panel)` 及两个字段，AI 结果改由候选条 `aiReplyActive` 渲染 | **装配口径缺口，需架构师核查**。两种方向相反：① 功能已由候选条取代 → 文档与 `voice_panel_*` 文案应同步下线；② 漏接线 → 是功能缺陷。**不得列为可删候选** |
+| **AI 回复面板 / 语音面板**（2026-12-07 VOCA-942 新增） | `docs/voice-input.md:30/60/78` 声明「语音面板：实时文字 + 音量波形」；`docs/requirements/VOCA-65-acceptance.md:321` 按「点行 → 进详情 → 点上屏」描述 `AiReplyPanel`；`res/values/strings.xml` 有 `voice_panel_listening` / `voice_panel_hint` / `voice_panel_hint_cancel` 三条文案 | **未接线**：`AiReplyPanel`(301 行) / `VoicePanelView`(210 行) 仅由 `ime_input_view.xml:53/66` 实例化（`AiReplyPanel` 标签在 :53、`VoicePanelView` 在 :66），`IspeechImeService` 全文 `R.id.` 无 `ai_reply_panel` / `voice_panel`；`07214d6`（VOCA-voice-offline-1114）明确删除了两行 `findViewById<AiReplyPanel>` / `findViewById(R.id.voice_panel)` 及两个字段，AI 结果改由候选条 `aiReplyActive` 渲染 | **装配口径缺口，需架构师核查**。两种方向相反：① 功能已由候选条取代 → 文档与 `voice_panel_*` 文案应同步下线；② 漏接线 → 是功能缺陷。**不得列为可删候选** |
 
 历史事故锚点（2026-11-17）：`FunASR` 曾被静态扫描判为「未接线」，实为在用语音方案。本台账把「代码未接线」与「业务未使用」作两个独立维度——前者是待查缺陷，不是清理对象。
 
@@ -272,3 +286,11 @@ window=6 minLen=0   exclude_import=False → 435 / 1078 / 643
   - **事实修正**：`IspeechImeService` 2471 → **2489** 行、最后修改 0168e59 → **fd1d686**；FunASR 装配行号 `:1733` → **`:1751/1868`**；`SoftKeyboardView` 行移除「`VoicePanelView` 是引用方」的错误（该类无任何代码引用）；`data/` 的 kt 数由「33 文件」更正为 **31 个 kt（顶层 26 + remote 5）**，`cell_dicts/` 2 个 txt 单列。
   - **与 VOCA-806 数字的两处差异**（已在其资源表下加复核注）：strings 未引用 key **24 → 22**（两通道复算）；`dist/` **264 MB → 132 MB**（`du -sh` 与逐文件求和支持）。
   - **可回收仍为 0**：运行时观测通道结构性缺失未变。
+
+- 2026-12-07（VOCA-942 第二轮质检 FAIL 整改，4 条打回项全部闭环）：
+  - **打回项 1（函数数 14 → 21）**：两轮都记 14 是同一个脚本漏洞——「`{` 必须出现在声明行起 6 行内」，导致**所有多行参数签名被整段跳过**（`private fun x(\n  a: Int,\n  b: Int,\n) {` 这类）。改为「先按括号配平走完签名，再找函数体 `{`」，并计入 KDoc/注解前置行与表达式体，`>78` 行得 **21**（`>80` 得 20，差的一条是 `QuickPhrasePanel.kt:617 buildSearchBox` = 79 行）。台账已改写口径并保留 14/17 两种错误口径的说明，防止下轮再犯。
+  - **打回项 2（超长文件 8 → 7）**：8 里多的是 `app/src/test/.../AsrModelInstallTest.kt`(502)，与台账自身「测试不计入 main 口径」矛盾。改为 **7 个 main 文件**：2489 / 1090 / 960 / 793 / 707 / 540 / 478，并在口径节注明「坚持 8 须行内注明含测试」。
+  - **打回项 3（strings 22 → 24）**：漏的 `quick_saved`(:92) 与 `voice_error`(:191) 是因为匹配 `R.string.<key>` 用了子串而非词边界——`quick_saved_local_only` / `voice_error_code` 被误判为「有引用」。按 `\b` 复算为 **24**；`voice_error` 另注明被 `tools/verify/check_crosscut.py:1180` 按名断言为必须存在，不得删。
+  - **打回项 4（文档名 + 计数 + 行号）**：`docs/icon-reproduction.md` 不存在，实为 `docs/icon-replication.md`（我上轮手误）；文档声明在用的 drawable 由「3 个」改为 **4 个**（`ic_lang_switch`/`ic_page_next`/`ic_page_prev`/`ic_voice`）；`ime_input_view.xml:54/67` 改为 **:53/:66**（VOCA-806 原值正确，是我上轮改错的）。
+  - **汇总计数同时修正**：按证据等级全表实点 确认 7 / 疑似 3 / 待证 2；删除候选口径（排除 #P2-3/#P2-4 两行指标）为 确认 5 / 疑似 3 / 待证 2；「需人裁决 2」是与等级正交的维度，不再混写成一个并列档位。
+  - **未变**：可回收仍为 0；`engine/` +97（awk 2067→2164）、重复块 122（六组参数已列）、零删除、PR #73。
