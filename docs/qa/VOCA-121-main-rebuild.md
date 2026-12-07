@@ -59,11 +59,52 @@ v2 签名块：APK Signature Scheme v2 用的 ECDSA 签名带随机数，同一�
 
 ## 未取证（本记录不作结论）
 
-- AC-1（`指导老师` + `师专` → `指导老师专`）、AC-2（`之` + `之一` → `之一`）：
-  需真机/可驱动 IME 的环境。本轮 MStudio `adb devices -l` 无真机
-  （只有 `emulator-5554`，`192.168.111.204:5555` 为 `offline`）。
-- AC-4（`气` → `天气` 整词上屏）、AC-5（五笔联想、快捷短语联想）：同上，已在 VOCA-173 承接。
-- AC-8 后半（合并后 main 包在真机复跑 AC-1/AC-2）：同上。
-- 另有一条**前置门**未过：`fd1d686` 的 `pickCandidate` 在非联想态仍 `allowAssociation = false`，
-  且 main 无 `CandidateCommitPolicy`；即「点选候选后不再出联想」，AC-1 的操作路径在
-  main 产物上走不到。该前置由 PR #48（VOCA-650）承接，属人类合并闸门。
+- AC-4（`气` → `天气` 整词上屏）：依赖用户词库「包含」关系条目，须先有 `天气` 这条用户词；
+  本轮设备未构造该数据，仍归 VOCA-173。
+- AC-5 快捷短语联想：未取证，归 VOCA-173。五笔联想的关联分区已在设备上观察可用（见下节），
+  但「五笔 `中国银行` + 联想 `行万里路`」整链未跑通（`klqt` 在该应用内未出候选）。
+- AC-8 后半的**真机**复跑（`FMR0224913042917`）：本轮设备未回线，只在模拟器 `emulator-5554`
+  完成等价的 AC-1/AC-2/AC-3 取证，真机项仍归 VOCA-173。
+
+## 2026-12-08 第二轮：main 包上 AC-1 可测，vC 升级到 12
+
+上一轮记的「AC-1 在 main 产物上走不到」**不成立**，本轮实测推翻：
+
+- `fd1d686` 的 `pickCandidate` 在**非联想态**确实 `allowAssociation = false`，但 **`handleSpace()`
+  走的是 `commitTop()` → `commit(top.insertText, source = ...)`，`allowAssociation` 默认 true**。
+  即「打码 → 空格上屏」这条日常路径照常出联想，AC-1 走得到。
+- 模拟器实测（包 = 干净 main 重打包，vC12）：
+
+```
+zhidaolaoshi → 空格 → 联想条 师专/师从/师伯/师傅/师兄/师兄！
+点「师专」→ 输入框 text="指导老师专"            # AC-1 PASS，不是「指导老师师专」
+zhi → 空格(之) → 联想条 泡池须知/之三/之上/之下 → 点「之上」→ text="之上"   # AC-2 PASS
+xiexie → 空格(谢谢) → 联想条 感谢语/谢丽尔/谢了 → text="谢谢"              # AC-3 叠字不劣化
+```
+
+- 仍成立的那一条：**点候选（tap）**之后再联想不出来 —— 这是 VOCA-650 的缺陷面，不是 AC-1 的
+  操作路径；`zhidaolaoshi` 点「指导老师」后联想条确实为空。AC-1 的复跑步骤应写「空格/首选上屏」，
+  不要写成「点候选」，否则永远走不到。
+
+### 版本坎：vC5 < 设备 vC12
+
+`fd1d686` 的 `versionCode = 5`，设备已装 vC12 → `INSTALL_FAILED_VERSION_DOWNGRADE`。
+重打包口径：**不改源码 versionCode**，在干净 main 上按发布版号重打（本次 vC12 / v1.6）：
+
+```bash
+git archive fd1d686 | tar -x -C /tmp/v121-src        # 干净 main 树
+sed -i '' 's/versionCode = 5/versionCode = 12/; s/versionName = "1.5"/versionName = "1.6"/' \
+  /tmp/v121-src/app/build.gradle.kts
+./gradlew --offline :app:assembleRelease
+```
+
+- 产物：`~/ispeech-artifacts/ispeech-voca121-main-fd1d686-vc12-20261208.apk`
+- 139,229,278 字节，`aapt2 dump badging` → `versionCode='12' versionName='1.6'`
+- sha256 `0f47aa3ce557af7a17efd3b4cdd09d40962ccdd70c708308c06a3d422d6d7fca`
+- 模拟器 `dumpsys package com.ispeech.ime` → `versionCode=12`，安装成功（不再降级）
+
+## 门禁补口（QA 打回项 2 的另一半）
+
+`check_crosscut.py` 第 14 节此前无「谢」用例，AC-3 回归面有缺口；本轮补 4 组
+（`谢/谢谢→谢`、`常/常常→常`、`刚/刚刚→刚`、`谢谢/谢谢→""`），复跑仍
+`SUMMARY: passed=192 failed=0 warned=0`。

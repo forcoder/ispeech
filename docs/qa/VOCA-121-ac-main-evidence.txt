@@ -1,0 +1,31 @@
+VOCA-121 · main 重打包包 (fd1d686 + vC12) 模拟器实测原始读数
+设备 emulator-5554 (sdk_gphone64_arm64, Android 14 / API 34)
+包 com.ispeech.ime versionCode=12 versionName=1.6
+sha256 0f47aa3ce557af7a17efd3b4cdd09d40962ccdd70c708308c06a3d422d6d7fca
+输入源：Settings 搜索框 (com.google.android.settings.intelligence EditText)
+设置前置：联想=开（默认 true）、繁体输出=关（默认 false）
+
+[AC-1] zhidaolaoshi → 空格 → 联想条 → 点「师专」
+$ adb shell uiautomator dump /sdcard/zz.xml
+$ adb shell cat /sdcard/zz.xml | grep -oE 'text="[^"]*"'
+text="指导老师专"
+text="No results"
+判定 PASS（不是「指导老师师专」）
+
+[AC-2] zhi → 空格(之) → 联想条 泡池须知/之三/之上/之下 → 点「之上」
+$ adb shell uiautomator dump /sdcard/w3.xml
+text="之上"
+text="No results"
+判定 PASS（不是「之之上」）
+
+[AC-3] xiexie → 空格上屏「谢谢」→ 联想条正常出「感谢语/谢丽尔/谢了」
+$ text="谢谢"
+判定 PASS（叠字未劣化，未写成「谢谢谢」）
+
+[反例/VOCA-650 面] zhidaolaoshi 点候选「指导老师」→ 联想条为空
+$ text="指导老师"
+说明：这是「点候选后不再联想」的 VOCA-650 缺陷面，不属 AC-1 路径；
+AC-1 的复跑步骤必须写「空格/首选上屏」，写「点候选」则永远走不到。
+
+[降级证据] 直接装 fd1d686 的 vC5 产物到已装 vC12 的设备：
+INSTALL_FAILED_VERSION_DOWNGRADE → 必须先按 ≥vC12 重打包
