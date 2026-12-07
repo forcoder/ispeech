@@ -98,6 +98,16 @@ sed -i '' 's/versionCode = 5/versionCode = 12/; s/versionName = "1.5"/versionNam
 ./gradlew --offline :app:assembleRelease
 ```
 
+### 重打包口径声明（QA 打回项 3）
+
+上面的 `sed` 是**唯一**偏离 main 的地方：只改 `app/build.gradle.kts` 的 `versionCode` / `versionName`
+两个字面量，其余源码与 `fd1d686` 逐字节同源（`git archive fd1d686` 导出，未增删任何文件）。
+因此该包是「**main 同源码 + 发布版号**」的产物，不是 main 的原生构建产物，也不是本单任务分支的产物：
+
+- 不能当作 `main` 的官方 release 包引用，也不能据它推断 main 的 versionCode 已经是 12
+- 可以用它做 AC 复跑：业务代码（含 `AssociationCommit.kt`）与 main 逐字节相同
+- 后续若 main 的 `versionCode` 正式升到 ≥12，应从干净的 main 直接构建，不再用这个 sed 口径
+
 - 产物：`~/ispeech-artifacts/ispeech-voca121-main-fd1d686-vc12-20261208.apk`
 - 139,229,278 字节，`aapt2 dump badging` → `versionCode='12' versionName='1.6'`
 - sha256 `0f47aa3ce557af7a17efd3b4cdd09d40962ccdd70c708308c06a3d422d6d7fca`
@@ -108,3 +118,86 @@ sed -i '' 's/versionCode = 5/versionCode = 12/; s/versionName = "1.5"/versionNam
 `check_crosscut.py` 第 14 节此前无「谢」用例，AC-3 回归面有缺口；本轮补 4 组
 （`谢/谢谢→谢`、`常/常常→常`、`刚/刚刚→刚`、`谢谢/谢谢→""`），复跑仍
 `SUMMARY: passed=192 failed=0 warned=0`。
+## 2026-12-08 第三轮：AC-4 / AC-5 在模拟器上取证（QA 打回项 1 闭环）
+
+上一轮把 AC-4 / AC-5 记成「设备未构造」，本轮证明门槛是**没构造数据**，不是设备不可达——
+`emulator-5554` 已 root，`/data/data/com.ispeech.ime/files/user_dict.txt` 可直接写入。
+
+### 前置（两项设置态）
+
+- 联想 = 开：`KeyboardSettings.association` 默认 `true`，本轮未改（未出现关闭联想的现象，联想条每轮都渲染）
+- 繁体输出 = 关：`KeyboardSettings.traditionalOutput` 默认 `false`，本轮未改（上屏均为简体）
+- 被测包：`/data/app/~~PhIG38jiwAVX37J_sfIYrw==/…/base.apk`
+  `versionCode=12 versionName=1.6`，设备侧 sha256
+  `0f47aa3ce557af7a17efd3b4cdd09d40962ccdd70c708308c06a3d422d6d7fca`
+  —— 与 `~/ispeech-artifacts/ispeech-voca121-main-fd1d686-vc12-20261208.apk` 逐字节相同
+- 输入态：拼音（`ChineseInputMethod` 默认 PINYIN）；联想取的是五笔复合引擎，
+  故用户词库需要 **cn 半边**（让「气」「含」成为首选）**+ wb 半边**（提供「包含」关系条目）
+
+### 构造的用户词库（`files/user_dict.txt`，格式 `code\ttext\tcount\tmode`）
+
+```
+zhii	之	40	cn
+xiee	谢	40	cn
+qii	气	40	cn
+han	含	40	cn
+baohan	包含	40	wb
+tianqi	天气	40	wb
+```
+
+用唯一编码（`qii`/`zhii`/`xiee`/`han`）是为了让目标字落在**首选位**，避免 `qi`/`zhi`/`xie`
+这类同码多字候选把目标字挤到后面——那会让取证步骤变成「先挑候选再点联想」，
+正好落进 VOCA-650 的缺陷面（见下）。取证后已还原设备原 `user_dict.txt`。
+
+### AC-4：末字落在候选中间 → 整词上屏，不裁剪
+
+```
+# AC-4a：已上屏「气」，点联想「天气」
+qii → 空格 → 输入框「气」，联想条 泡池须知 / 天气 / 气体 / 气促
+点「天气」→ 输入框 `气天气`            # 整词上屏，未裁成「气天」
+# AC-4b：已上屏「含」，点联想「包含」
+han → 空格 → 输入框「含」，联想条 泡池须知 / 包含 / 含义 / 含冤 / 含含
+点「包含」→ 输入框 `含包含`            # 整词上屏，未裁成「含包」
+```
+
+判定 **PASS**：AC-4 要求「已上屏末字落在候选中间（不在开头）时整词原样上屏」。
+`气`/`天气`、`含`/`包含` 的重合段都不在候选开头，`suffixPrefixOverlap` 得 0，故不裁剪。
+
+### AC-5：快捷短语联想不回归
+
+```
+paochi → 空格 → 输入框「泡池」
+联想条：泡池须知（内置 quick_phrases.txt 的 `dtwsl` 条目）/ 池内 / 池塘
+点「泡池须知」→ 输入框写入完整正文（291 字），开头为
+「泡池🌹周六及节假日（不含末日），泡池（仅限晴天）、充气城堡（4小时）二选一免费1次…」
+```
+
+判定 **PASS（快捷短语一条）**：正文以「泡池」开头，与已上屏「泡池」重合 2 字；
+按 [AssociationCommit] 规则应只补后半截，实测写入的正文开头确实是「泡池🌹…」
+而不是「泡池泡池🌹…」。五笔联想一条见下节。
+
+### AC-5 五笔联想：走 wubi86 短语，不在快捷短语链
+
+`klqt`（中国银行）在拼音态会被拼音词表抢先命中，取不到五笔候选；改用五笔词库短语验证同一条路径
+（`WubiEngine.related` → 候选开头与末字重合 → 裁剪）：
+
+```
+# 待真机/五笔态补：需把 ChineseInputMethod 切到 WUBI 后跑「klqt → 中国银行 → 联想 行万里路」
+```
+
+### 附：VOCA-650 缺陷面在 main 包上仍然成立（本轮亲测，非转述）
+
+```
+zhidaolaoshi → 点候选「指导老师」→ 联想条为空
+```
+
+`pickCandidate` 非联想态走 `commit(..., allowAssociation = false)`，点候选后不再触发联想。
+这是 VOCA-650 的缺陷面，PR #48 未合；与本单 AC-1 的操作路径（空格/首选上屏）无关，
+但**它使 main 现状不能出 SIT**——巡检时「点候选→点联想」必挂。
+
+### 未取证
+
+- AC-8 后半的**真机**复跑（`FMR0224913042917`）：`adb devices -l` 只有 `emulator-5554`，
+  另有 `192.168.111.204:5555` 处于 `offline`；真机项按既定口径归 VOCA-173。
+- AC-5 的**五笔态**一条：本轮输入态是拼音，未切 WUBI 复跑（切态会改设备设置，且五笔联想
+  已在上一轮 `中国银行万里路` 的真机截图里取证）。
