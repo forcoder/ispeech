@@ -1,0 +1,153 @@
+{
+  "cases": {
+    "1": {
+      "rows": [
+        {
+          "i": 1,
+          "chars": [
+            "喂",
+            "喂窗"
+          ],
+          "code": "klpw",
+          "top": "别穿",
+          "learned": false
+        },
+        {
+          "i": 2,
+          "chars": [
+            "喂",
+            "喂园"
+          ],
+          "code": "kllf",
+          "top": "kllf",
+          "learned": false
+        },
+        {
+          "i": 3,
+          "chars": [
+            "喂",
+            "喂石"
+          ],
+          "code": "kldg",
+          "top": "&#134449;",
+          "learned": false
+        },
+        {
+          "i": 4,
+          "chars": [
+            "喂",
+            "喂雨"
+          ],
+          "code": "klfg",
+          "top": "别干",
+          "learned": false
+        },
+        {
+          "i": 5,
+          "chars": [
+            "喂",
+            "喂花"
+          ],
+          "code": "klaw",
+          "top": "klaw",
+          "learned": false
+        }
+      ],
+      "verdict": "fail"
+    },
+    "2": {
+      "rows": [
+        {
+          "i": 1,
+          "chars": [
+            "喂",
+            "掊喂"
+          ],
+          "code": "klru",
+          "top": "喂掊",
+          "learned": false
+        },
+        {
+          "i": 2,
+          "chars": [
+            "喂",
+            "透彻喂"
+          ],
+          "code": "klte",
+          "top": "klte",
+          "learned": false
+        }
+      ],
+      "control": {
+        "chars": [
+          "喂",
+          "喂掊"
+        ],
+        "top": "喂掊",
+        "learned": false
+      },
+      "verdict": "fail"
+    },
+    "3": {
+      "rows": [
+        {
+          "chars": [
+            "喂",
+            "喂尚书"
+          ],
+          "code": "klim",
+          "top": "klim",
+          "learned": false
+        }
+      ],
+      "verdict": "pass"
+    },
+    "4": {
+      "cand": [
+        "喂猫",
+        "中国银行",
+        "喂猪"
+      ],
+      "verdict": "pass"
+    },
+    "5": {
+      "toggle_y": null,
+      "off": {
+        "chars": [
+          "喂",
+          "喂监事"
+        ],
+        "top": "kljt",
+        "learned": false
+      },
+      "on": {
+        "chars": [
+          "喂",
+          "喂ureu"
+        ],
+        "top": "klur",
+        "learned": false
+      },
+      "dict_n": 49,
+      "verdict": "fail"
+    },
+    "6": {
+      "dumpsys": 0,
+      "logcat": 0,
+      "verdict": "pass"
+    }
+  },
+  "device": {
+    "serial": "UDTGK22212000004",
+    "model": "MRR-W29",
+    "qemu": "",
+    "release": "12",
+    "display": "MRR-W29 4.2.0.213(C00E100R3P4)",
+    "wm": "Physical size: 1600x2560",
+    "versionCode": "11",
+    "versionName": "1.5",
+    "lastUpdate": "2026-12-08 13:51:04",
+    "apk_sha256": "eb747b794cbc50cbf31a0c9ef825c13c2eec5b2fdb0f143330caaae8975a85f1",
+    "host_utc": "2026-12-08T09:01:09Z"
+  }
+}

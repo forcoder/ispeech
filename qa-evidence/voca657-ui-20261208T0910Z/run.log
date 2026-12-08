@@ -1,0 +1,26 @@
+[identity] {"serial": "UDTGK22212000004", "model": "MRR-W29", "qemu": "", "release": "12", "display": "MRR-W29 4.2.0.213(C00E100R3P4)", "wm": "Physical size: 1600x2560", "versionCode": "11", "versionName": "1.5", "lastUpdate": "2026-12-08 13:51:04", "apk_sha256": "eb747b794cbc50cbf31a0c9ef825c13c2eec5b2fdb0f143330caaae8975a85f1", "host_utc": "2026-12-08T09:01:09Z"}
+=== case 1 ===
+[1] r1 klge->pwtq code=klpw top='别穿' learned=False
+[1] r2 klge->lfqv code=kllf top='kllf' learned=False
+[1] r3 klge->dgtg code=kldg top='&#134449;' learned=False
+[1] r4 klge->fghy code=klfg top='别干' learned=False
+[1] r5 klge->awxb code=klaw top='klaw' learned=False
+  -> fail
+=== case 2 ===
+[2] r1 chars=['喂', '掊喂'] code=klru top='喂掊' learned=False
+[2] r2 chars=['喂', '透彻喂'] code=klte top='klte' learned=False
+[2] ctrl unmoved chars=['喂', '喂掊'] top='喂掊' learned=False
+  -> fail
+=== case 3 ===
+[3] 切离后 chars=['喂', '喂尚书'] code=klim top='klim' learned=False
+  -> pass
+=== case 4 ===
+[4] klqt cand=['喂猫', '中国银行', '喂猪'] pass=True
+  -> pass
+=== case 5 ===
+[5] off: chars=['喂', '喂监事'] top='kljt' learned=False | on: chars=['喂', '喂ureu'] top='klur' learned=False | N=49
+  -> fail
+=== case 6 ===
+[6] dumpsys_not_responding=0 logcat_anr=0
+  -> pass
+[done] qa-evidence/voca657-ui-20261208T0910Z
