@@ -1,9 +1,12 @@
-# VOCA-657 真机取证：设备访问配方（MStudio 平面）
+# VOCA-657 真机取证：设备访问配方与两处门（MStudio 平面）
 
-**结论：设备一直在，且可驱动。** 2026-12-08T02:32–02:56Z 在 MStudio 复测，
-`FMR0224913042917`（ALN-AL00）在线、`ro.kernel.qemu` 为空、`input keyevent` 可执行。
-此前多轮「真机未回线 / USB 无 HUAWEI / adb 只有 emulator」的读数，根因是**取设备的姿势**，
-不是硬件缺失。本文件把正确的取法固定下来，避免下一轮继续按「无设备」报 blocked。
+**结论：设备已枚举、shell 可执行，但被安全锁屏挡住，且没有任何一个包同时含三处修复。
+两处门没解除之前，6 项取证不可执行。**
+
+2026-12-08T02:32–03:0xZ 在 MStudio 复测，`FMR0224913042917`（ALN-AL00）枚举在线、
+`ro.kernel.qemu` 为空、shell / `input` / `dumpsys` 均可执行。此前多轮
+「真机未回线 / USB 无 HUAWEI / adb 只有 emulator」的读数，根因是**取设备的姿势**
+（见 §1–§2），不是硬件缺失——但**枚举到 ≠ 能取证**，锁屏这一关仍未过（见 §3）。
 
 ## 1. 症状与根因
 
@@ -76,16 +79,48 @@ ro.build.version.release 12
 ro.build.display.id     ALN-AL00 4.2.0.226(C00E215R10P2)
 versionCode             11
 versionName             1.6-voca173
-$ ... shell input keyevent KEYCODE_WAKEUP → rc=0     ← 可驱动
+$ ... shell input keyevent KEYCODE_WAKEUP → rc=0     ← shell 可执行
 ```
 
 注意机上这版 `1.6-voca173`（回拉 sha256 `2218c7d6…`）**三个修复都不含**
 （`shouldInterruptOnSelection` / `PersistedLearning` / `SelectionInterrupt` 计数均为 0），
 不能拿它取证。
 
-## 4. 6 项真正缺的东西：一个含三处修复的包
+## 3. 第一处门：安全锁屏未解除（人做一次）
 
-设备门解除后，卡点变成「包」——目前**没有任何一个 APK 同时含 883+885+930**：
+枚举到设备之后仍然取不了证，因为**锁屏没解**，UI 层被挡在外面：
+
+```text
+$ ... shell dumpsys trust | grep deviceLocked
+User "机主" (id=0 ...): trusted=0, trustManaged=0, deviceLocked=1
+$ ... shell dumpsys window | grep -E 'isKeyguardShowing|mDreamingLockscreen'
+    mDreamingLockscreen=true
+    isKeyguardShowing=true
+$ ... shell wm dismiss-keyguard        # 无效
+$ ... shell input swipe 630 2300 630 700 200   # 多次无效
+$ ... shell input keyevent 3 / 4 / 82 / 26     # 均无效，焦点仍停在 NotificationShade
+$ ... shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact
+Starting: Intent { act=... }                   # 已启动，但焦点拿到的是
+  mCurrentFocus=Window{...u0 NotificationShade}  ← 通知栏，不是宿主输入框
+$ ... shell am start -n com.ispeech.ime/com.ispeech.settings.MainActivity
+Warning: Activity not started, its current task has been brought to the front
+  mCurrentFocus=Window{...u0 NotificationShade}  ← 设置页同样起不来
+```
+
+**`deviceLocked=1` + `isKeyguardShowing=true` + `wm dismiss-keyguard` 无效**
+＝ 设了 PIN/密码类安全锁屏，adb 侧无法绕过（这是 Android 的设计，不是本机配置问题）。
+所以：
+
+- 设备**在**，但键盘 UI 起不来 → `fresh_host()` 必拿不到 EditText，
+  `device_6cases.py` 会抛 `HarnessBlocked`；
+- **需要人在平板上解锁一次**（输 PIN / 密码），并把「屏幕超时」调长或保持常亮；
+- 解锁后 `dumpsys trust` 应变为 `deviceLocked=0`，再跑脚本才有意义。
+
+这不是「设备缺失」，是**一次人工解锁动作**。
+
+## 4. 第二处门：没有一个包同时含 883+885+930
+
+锁屏解除后，卡点是「包」——目前**没有任何一个 APK 同时含 883+885+930**：
 
 | 产物 / 分支 | sha8 | 883 | 884 | 885 | 930 |
 |---|---|---|---|---|---|
