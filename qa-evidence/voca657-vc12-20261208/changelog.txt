@@ -1,0 +1,52 @@
+# VOCA-657 vc12 换包取证    host=MStudio    2026-12-08T13:14:07Z
+
+## 1. 设备自证（读取姿势必须 -P 5040；5037 只有 emulator-5554）
+$ adb -P 5040 devices -l
+FMR0224913042917       device usb:1048576X product:ALN-AL00 model:ALN_AL00 device:HWALN transport_id:7
+$ adb -P 5040 -s FMR0224913042917 shell getprop ro.serialno / ro.product.model / ro.build.version.release / ro.kernel.qemu
+FMR0224913042917
+ALN-AL00
+12
+(ro.kernel.qemu 为空 → 真机，非模拟器)
+$ adb -P 5040 -s FMR0224913042917 shell wm size
+Physical size: 1260x2720   Physical density: 520
+
+> 注：督导员指令写的 serial 是 UDTGK22212000004(MRR-W29)，本轮实际在线的是登记验收机 FMR0224913042917(ALN-AL00)。按证据纪律写实际串号。
+
+## 2. 包自证：机上已换 vc12，且与修复包逐字节相同
+$ adb -P 5040 -s FMR0224913042917 shell dumpsys package com.ispeech.ime | grep -E "versionCode|versionName|lastUpdateTime|codePath"
+    codePath=/data/app/~~IHqcUhiNp6YzGqXaq3gfIA==/com.ispeech.ime-jGr7rixUndgXf1DCt3ICUA==
+    versionCode=12 minSdk=26 targetSdk=34
+    versionName=1.5-voca173
+    firstInstallTime=2026-11-24 11:26:08
+    lastUpdateTime=2026-12-08 21:00:58   (CST = 13:00:58Z，本轮窗口内，-r 覆盖，未 uninstall)
+
+$ adb -P 5040 -s FMR0224913042917 pull <codePath>/base.apk .evidence/base.apk
+1 file pulled, 0 skipped. 41.8 MB/s (139229286 bytes in 3.177s)
+$ shasum -a 256 .evidence/base.apk /private/tmp/v173build/ispeech-voca173-mainplus650-vc12.apk
+081e7df5f26da80788ef614af9ff4ea094d08d65e591aa1240ec697310cb0f6b  .evidence/base.apk
+081e7df5f26da80788ef614af9ff4ea094d08d65e591aa1240ec697310cb0f6b  /private/tmp/v173build/ispeech-voca173-mainplus650-vc12.apk
+→ 机内回拉包 sha256 == 督导员给的修复包 sha256；vc12 / 1.5-voca173 成立。
+
+## 3. dex 自证（现装包与修复包两侧同值）
+$ unzip -p .evidence/base.apk classes3.dex | strings | grep -c CandidateCommitPolicy  → 2
+$ unzip -p .evidence/base.apk classes3.dex | strings | grep -c AssociationCommit       → 2
+→ 与督导员口述的 AssociationCommit=2 / CandidateCommitPolicy=2 一致。旧包 eb747b79… 无这两个符号。
+
+## 4. 条目 3 词组自学习复跑：BLOCKED（设备在 13:04Z 从 USB 消失）
+$ adb -P 5040 devices -l    # 13:04:35Z 起
+List of devices attached     # 空
+$ adb -P 5040 devices -l    # 13:12:38Z 仍然空
+List of devices attached     # 空
+$ adb devices -l            # 5037 默认端口
+emulator-5554  device  product:sdk_gphone64_arm64  (模拟器，按边界不得用作真机证据)
+$ ioreg -p IOUSB -l -w 0 | grep -ciE "HUAWEI|ALN-00|FMR0224"   → 0
+
+连续采样（每 4-5s 一次，13:04:35Z–13:13:42Z，共 100+ 次）：5040 端口 USB device 计数恒为 0。
+→ 换包已完成并自证；条目 3 的 6 项/点选路径**未在本轮执行**，原因是物理断开，不是判据问题。
+→ 未取证就不判 pass；不引用旧包 (eb747b79…) 上的任何 ①②③④⑤⑥ 读数为 vc12 结论。
+
+## 5. 边界遵守
+- 未使用 emulator-5554 作为任何真机证据
+- 未 uninstall、未 pm clear、未清数据（firstInstallTime 仍是 2026-11-24，lastUpdateTime 变更为本轮）
+- 未改状态、未改判据、未跑全量回归

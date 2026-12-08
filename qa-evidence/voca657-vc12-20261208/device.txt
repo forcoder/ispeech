@@ -1,0 +1,9 @@
+device.txt — 本轮实时读数
+host=MStudio  读取时刻=2026-12-08T13:15:43Z
+
+[13:01Z] adb -P 5040 devices -l
+FMR0224913042917  device usb:1048576X product:ALN-AL00 model:ALN_AL00 device:HWALN transport_id:7
+[13:12Z] adb -P 5040 devices -l
+(空)
+[13:12Z] adb devices -l   # 5037
+emulator-5554  device  product:sdk_gphone64_arm64 model:sdk_gphone64_arm64
