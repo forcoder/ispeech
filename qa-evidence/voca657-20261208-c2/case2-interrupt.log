@@ -1,0 +1,10 @@
+# AC-3.4② 真机取证 2026-12-08T17:58-18:01 CST (=09:58-10:01Z)
+# 设备 UDTGK22212000004 / MRR-W29 / ro.kernel.qemu 空 / Android 12 / deviceLocked=0
+# 包 com.ispeech.ime 1.5 (vc11) sha256 eb747b794cbc50cbf31a0c9ef825c13c2eec5b2fdb0f143330caaae8975a85f1
+# 操作：联系人输入框；type(首字) -> keyevent 8(index0 上屏) -> sleep>=0.8s -> keyevent 122(MOVE_HOME 真移光标) -> 0.3s -> type(次字) -> keyevent 8
+12-08 17:59:12.063  5153  5153 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=1    # klge + uyhn
+12-08 17:59:35.147  5153  5153 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=1    # klge + qtal
+12-08 17:59:41.797  5153  5153 D IspeechIme: phrase_learn skipped reason=interrupt pos=0 prev=1    # klge + dgtg
+# 3/3 出现 reason=interrupt 且不带 count=；无 commit 行
+# 词库 50 条，klqt 编码仍为 中国银行 x5 / 喂猪 x3 / 喂猫 x15 —— 无新增，计数未变
+# 截图 voca657_c2_dict.png 状态栏 18:01 CST 与 logcat 行时间同段
