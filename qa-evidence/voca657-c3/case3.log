@@ -1,0 +1,18 @@
+# AC-3.4③ 2026-12-08T12:14:32Z
+# serial=UDTGK22212000004 model=MRR-W29 qemu=[] android=12
+词库 BEFORE N=16
+BEFORE klqt 组: ['五笔｜klqt → 喂猫 ×15']
+首字上屏=[省喂]  IME top=1750 h=810
+短语面板自证 opened=True top 1750→890 (h 810→1670) pt=(632, 1886)
+切回后 IME top=890 h=1670
+第二字上屏后 文本=[中国女飞行员驾驶战机炫技]
+词库 AFTER N=16 新增=7
+  NEW: 拼音｜han → 厂 ×7
+  NEW: 拼音｜xie → 写 ×6
+  NEW: 拼音｜xie → 叶 ×6
+  NEW: 五笔｜hx → 此 ×6
+  NEW: 五笔｜klqt → 中国银行 ×5
+  NEW: 五笔｜wug → 位 ×5
+  NEW: 拼音｜xiexu → 写序 ×5
+AFTER klqt 组: ['五笔｜klqt → 喂猫 ×15', '五笔｜klqt → 中国银行 ×5']
+VERDICT=fail  (词库新增 7 条)
