@@ -44,7 +44,7 @@ $ sha256sum /data/app/~~NwyQkJADyJvOw8f9-A3s1g==/.../base.apk
 
 | 项 | 判定 | 读数与证据 |
 |---|---|---|
-| ① AC-3.4① 连续拼两个不同单字不动光标 | **PASS** | 每例先重新聚焦宿主、两跳间隔 0.9 s：5/5 `phrase_learn commit`，klpw 喂窗 / kllf 喂园 / kldg 喂石 / klfg 喂雨 / klaw 喂花，`reason=interrupt` 0、`window` 0（`case1-gap090.json`）。0.30 s 节奏同样 5/5（`case1-tight.json`）。脚本默认 10 组 0 commit 是宿主丢焦（`case1-0*.log` 全空、输入框回读为空），不采信 |
+| ① AC-3.4① 连续拼两个不同单字不动光标 | **PASS** | 主凭据 `qa-evidence/voca657-vc13-final/case1.logcat.txt`：**10 行 `phrase_learn commit`、全部同一 pid `( 6659)`**，21:26:36.476→21:28:37.229（喂窗/喂园/喂石/喂雨/喂花/喂掊/喂上/喂的/喂年/喂您），`reason=interrupt` 0。辅助 `case1-gap090.json`（0.9 s 节奏 5/5，pid 2875）。**已按质检第 5 轮订正**：原引用的 `case1-0*.log` 是 10 个 1 字节空文件，不能作凭据；`case1-tight.json`（pid 8698）首行实产 `跑跑卡丁车`/`igpw text=清窗`，属并发污染行，仅作参考不作单证 |
 | ③ AC-3.4③ 拼首字后开合短语面板 | **PASS（弱判据）** | 用 `mInputShown` 自证面板开合：点 (699,1643) 后 `true→false` 即面板打开（`case3-panel-fgd.json`、`case3-panel-geom.json`）；返回宿主再拼第二字，2 轮均**无** `phrase_learn commit`。本轮词库计数扫描不稳定（同 run 读到 0→40），故 ③ 只按「无 commit」判 |
 | ④ AC-3.7 / 3.12 klqt 候选 index0 + 基线两条 | **原判 PASS 已撤回，见 `docs/qa/VOCA-657-vc13-rerun-20261209-v2.md` §1** | `klqt-cand-seq.json` 的读数 `[喂猫, 中国银行, 喂猪]` 是测试多轮点选枚举把两条系统词写进用户词库后的残留态；引擎侧结论改由 JVM 用例 `Voca657Ac37AttributionTest` 判定（6/6 PASS），真机「干净态 index0」本轮**未验** |
 | ⑤ AC-3.8 关闭用户词频学习后不写入 | **PASS（核心分支）** | 设置页开关 `checked:true → false`（`case5.json`）；关闭后拼 klge+pwtq：`phrase_learn skipped reason=disabled` 1 次、`commit` 0 次（`case5-off-logcat.txt`） |
@@ -90,7 +90,8 @@ dex 实算（`classes*.dex` 符号计数）：
 - `dict-entries.json` — 词库 49 条全量
 - `dict-entries-after.json` — 删除后 48 条
 - `cand0.json`、`klqt-cand-seq.json` — klim / klqt 候选读数
-- `case1-tight.json`、`case1-gap090.json`、`case1-01.log`…`case1-10.log`、`gap-sensitivity*.json` — ① 读数与节奏敏感性
+- `case1-gap090.json`、`gap-sensitivity*.json` — ① 读数与节奏敏感性
+- ⚠️ `case1-tight.json`（pid 8698，首行含并发污染 `igpw text=清窗`）仅参考；`case1-01.log`…`case1-10.log` 为 **1 字节空文件，已不作凭据**（① 的有效凭据见 `qa-evidence/voca657-vc13-final/case1.logcat.txt`）
 - `case5.json`、`case5-off-logcat.txt` — ⑤ 关闭态读数
 - `case3-panel-fgd.json`、`case3-panel-geom.json`、`case3-panel-probe2.json` — ③ 面板开合
 - `wrap.json` — 会话包裹读数
