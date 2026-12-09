@@ -1,0 +1,5 @@
+12-09 18:00:48.622 19369 19369 D IspeechIme: associate hit chars=1 count=19
+12-09 18:00:53.908 19369 19369 D IspeechIme: phrase_learn skipped reason=interrupt
+12-09 18:01:00.842 19369 19369 D IspeechIme: phrase_learn skipped reason=interrupt
+12-09 18:01:06.799 19369 19369 D IspeechIme: associate hit chars=2 count=26
+12-09 18:01:07.810 19369 19369 D IspeechIme: associate miss chars=1 enabled=true
