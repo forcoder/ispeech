@@ -1,0 +1,12 @@
+# A 段 ① AC-3.4① 首轮实测（vc11 eb747b79，FMR0224913042917 / ALN-AL00）
+# 2026-12-09T07:50Z（CST 15:50） 连拼两不同单字、不动光标 → 新输入框拼合成码看候选 index0
+[1] N_before=50
+[1] r1 chars=['喂'(klge), +pwtq 次字=窗] code=klpw cand0='喂窗'  -> 候选 index0 == 学到的词组
+[1] r2 chars=['喂'(klge), +lfqv 次字=园] code=kllf cand0='kllf'  -> 仍是编码，未学到
+[1] r3 chars=['喂'(klge), +dgtg]        code=kldg cand0='&#134449;' -> 读数无效（次字被会话文本污染）
+[1] r4 chars=['喂'(klge), +fghy 次字=雨] code=klfg cand0='喂雨'  -> 候选 index0 == 学到的词组
+[1] r5 chars=['喂'(klge), +awxb 次字=花] code=klaw cand0='klaw'  -> 仍是编码，未学到
+[1] N_after=50 delta=+0
+
+# 注：本轮 c1/c2 的切分有 bug（c2 带上了 c1 前缀），故脚本自判 learned=False 全部为假阴性；
+#     上表 cand0 是对的原始读数。词库条目数在 N=50 处不动（见报告 §缺陷）。

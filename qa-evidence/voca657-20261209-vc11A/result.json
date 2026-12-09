@@ -1,0 +1,19 @@
+{
+ "device": {
+  "serial": "FMR0224913042917",
+  "model": "ALN-AL00",
+  "qemu": "",
+  "release": "12",
+  "wm": "Physical size: 1260x2720",
+  "versionCode": "11",
+  "versionName": "1.5",
+  "apk_sha256": "eb747b794cbc50cbf31a0c9ef825c13c2eec5b2fdb0f143330caaae8975a85f1",
+  "host_utc": "2026-12-09T07:59:59Z"
+ },
+ "cases": {
+  "1": {
+   "verdict": "blocked",
+   "detail": "BLOCKED: 宿主输入框没起来"
+  }
+ }
+}
