@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ispeech.engine.Voca657Ac37AttributionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-09T15:44:08" hostname="MStudio" time="0.738">
+  <properties/>
+  <testcase name="前提 klqt 只有系统词组两条" classname="com.ispeech.engine.Voca657Ac37AttributionTest" time="0.207"/>
+  <testcase name="残留条目的精确形态 中国银行4 喂猪3 喂猫3 逐位复现真机读数" classname="com.ispeech.engine.Voca657Ac37AttributionTest" time="0.141"/>
+  <testcase name="残留条目时 中国银行 排在喂猫前——这是权重规则的正确结果" classname="com.ispeech.engine.Voca657Ac37AttributionTest" time="0.092"/>
+  <testcase name="权重公式 min 400 叠加 USER_BOOST" classname="com.ispeech.engine.Voca657Ac37AttributionTest" time="0.0"/>
+  <testcase name="只剩学到的词时 klqt index0 是喂猫——AC-3_7 的前提形态" classname="com.ispeech.engine.Voca657Ac37AttributionTest" time="0.094"/>
+  <testcase name="对照组 klrq 用户词喂的压过系统词中国的" classname="com.ispeech.engine.Voca657Ac37AttributionTest" time="0.203"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

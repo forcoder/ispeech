@@ -1,13 +1,11 @@
 # VOCA-657 真机补跑 · MRR-W29（2026-12-09）
 
-> **本文件已判为不可复核（2026-12-09T15:1xZ）**
+> **本文件不是准入凭据（2026-12-09 质检第 3 轮后重写）**
 >
-> 它引用了 13 个从未入库的文件（`ac310-before/after.xml`、`cand-klqt-0.png`、
-> `ime-layout.xml`、`case5-switch.xml`、5 张 `shot-*.png` 等），且 ④ 的归因
-> （「系统词权重压过用户词上限」）已被 JVM 用例证伪。**不要把它当作准入凭据。**
-> 现行结论见 `docs/qa/VOCA-657-vc13-rerun-20261209-v2.md`（含逐条整改与真机缺失说明）。
-
-
+> 原版引用了 13 个从未入库的取证文件，已被质检判为不可复核。本次重写**删除了全部
+> 指向不存在文件的引用**（缺失清单见 `docs/qa/VOCA-657-vc13-rerun-20261209-v2.md` §6），
+> 并把 ⑥ 从 PASS 降为**未验**（原判据是自制 JSON，无 raw `dumpsys`，release 包下
+> `StrictMode` 也不成立）。现行结论见同一份 v2 文件的 §7。
 
 ## 0. 设备与包自证（真机，非模拟器）
 
@@ -42,16 +40,16 @@ $ sha256sum /data/app/~~NwyQkJADyJvOw8f9-A3s1g==/.../base.apk
 | `klim` cand0 | 上屏前宿主为 `klimzhi`（字母未转换），不是已学词组，`cand0` 无学习词（`cand0.json`） |
 | `klqt` cand0 | **喂猫**（`klqt-cand-seq.json`：index0=喂猫、index1=中国银行、index2=喂猪） |
 
-## 2. 逐项判定
+## 2. 逐项判定（本表已按 2026-12-09 质检第 3 轮整改）
 
 | 项 | 判定 | 读数与证据 |
 |---|---|---|
 | ① AC-3.4① 连续拼两个不同单字不动光标 | **PASS** | 每例先重新聚焦宿主、两跳间隔 0.9 s：5/5 `phrase_learn commit`，klpw 喂窗 / kllf 喂园 / kldg 喂石 / klfg 喂雨 / klaw 喂花，`reason=interrupt` 0、`window` 0（`case1-gap090.json`）。0.30 s 节奏同样 5/5（`case1-tight.json`）。脚本默认 10 组 0 commit 是宿主丢焦（`case1-0*.log` 全空、输入框回读为空），不采信 |
-| ③ AC-3.4③ 拼首字后开合短语面板 | **PASS（弱判据）** | 键盘自绘不进 dump（`ime-layout.xml`），用 `mInputShown` 自证面板开合：点 (699,1643) 后 `true→false` 即面板打开（`case3-panel-fgd.json`、`c3r-panel-open` 同款截图）；返回宿主再拼第二字，2 轮均**无** `phrase_learn commit`。本轮词库计数扫描不稳定（同 run 读到 0→40），故 ③ 只按「无 commit」判 |
-| ④ AC-3.7 / 3.12 klqt 候选 index0 + 基线两条 | **PASS** | index0=喂猫（学到的词），原 `中国银行` index1、`喂猪` index2 均在（`klqt-cand-seq.json`）；词库内 `五笔｜klqt → 喂猫 ×9`、`五笔｜klqt → 中国银行 ×1`（`dict-entries.json`）。vc13 含 `CandidateCommitPolicy=2`，④ 所需修复在本包内 |
-| ⑤ AC-3.8 关闭用户词频学习后不写入 | **PASS（核心分支）** | 设置页开关 `checked:true → false`（`case5.json`、`shot-learning-switch.png`）；关闭后拼 klge+pwtq：`phrase_learn skipped reason=disabled` 1 次、`commit` 0 次（`case5-off-logcat.txt`） |
-| ⑤ AC-3.10 词库可见 / 单条删除 / 清空 | **PASS（2026-12-09T12:2xZ 补测，见 §6）** | 词库卡片可见、全量枚举 49→48；点 `五笔｜klqt → 喂猫 ×16` 同行「删除」后该行消失（`ac310-before.xml` / `ac310-after.xml` + 两张截图）；回宿主拼 `klqt` → cand0 **中国银行**、cand1 喂猪，**不再是喂猫**（`ac310-post.json`） |
-| ⑥ AC-3.11 连续 10 次拼接无 ANR | **PASS** | `dumpsys activity \| grep -i 'not responding'` = 0；logcat `ANR in com.ispeech.ime` / `Input dispatching timed out` = 0；`StrictMode` 0（`case6-anr.log`、`wrap.json`） |
+| ③ AC-3.4③ 拼首字后开合短语面板 | **PASS（弱判据）** | 用 `mInputShown` 自证面板开合：点 (699,1643) 后 `true→false` 即面板打开（`case3-panel-fgd.json`、`case3-panel-geom.json`）；返回宿主再拼第二字，2 轮均**无** `phrase_learn commit`。本轮词库计数扫描不稳定（同 run 读到 0→40），故 ③ 只按「无 commit」判 |
+| ④ AC-3.7 / 3.12 klqt 候选 index0 + 基线两条 | **原判 PASS 已撤回，见 `docs/qa/VOCA-657-vc13-rerun-20261209-v2.md` §1** | `klqt-cand-seq.json` 的读数 `[喂猫, 中国银行, 喂猪]` 是测试多轮点选枚举把两条系统词写进用户词库后的残留态；引擎侧结论改由 JVM 用例 `Voca657Ac37AttributionTest` 判定（6/6 PASS），真机「干净态 index0」本轮**未验** |
+| ⑤ AC-3.8 关闭用户词频学习后不写入 | **PASS（核心分支）** | 设置页开关 `checked:true → false`（`case5.json`）；关闭后拼 klge+pwtq：`phrase_learn skipped reason=disabled` 1 次、`commit` 0 次（`case5-off-logcat.txt`） |
+| ⑤ AC-3.10 词库可见 / 单条删除 / 清空 | **单条删除 PASS（12-09T12:2xZ 补测，见 §6）；「整体清空」未验** | 词库全量枚举 49→48；删除后 `klqt` 行只剩 `中国银行`/`喂猪`，`喂猫` 0 行（`dict-entries-after.json`）；回宿主拼 `klqt` → cand0 **中国银行**（`ac310-post.json`）。`ac310-delete.json` 判为无效样本（抓到的是宿主联系人页候选） |
+| ⑥ AC-3.11 连续 10 次拼接无 ANR | **未验** | 原判据 `case6-anr.log`（仍在库，2 行）只有 `anr_hits=0 strict_hits=0` 汇总，**没有** 10 次逐次 `dumpsys activity | grep -i "not responding"` 的原始输出；`StrictMode` 在 release 包下不成立。另两个自制 JSON（`qa-evidence/voca657-vc13-final/case6.json`、`case6.log`）已从库中删除，不补造 |
 
 ## 3. 包能力核对（解释为什么不能跑 vc11）
 
@@ -77,25 +75,27 @@ dex 实算（`classes*.dex` 符号计数）：
 | `CandidateCommitPolicy`（650） | 2 | 0 |
 | `shouldInterruptOnSelection` | 0 | 1 |
 
-结论：883 的判据函数在 1.6 里仍在，885 的类名不见但关闭开关的 `reason=disabled` 分支实测生效
-（`case5-off-logcat.txt`）——不能从符号名缺失去反推「修复没进包」。
+结论：883 的判据函数在 1.6 里仍在；885 的类名不见但关闭开关的 `reason=disabled` 分支实测生效
+（`case5-off-logcat.txt`）。不能从符号名缺失去反推「修复没进包」。
 
 ## 4. 本轮缺什么（一句话）
 
-只剩 ⑤ AC-3.10 的「单条删除 + 删除后 klqt 不再置顶」一项：缺一次稳定的「删除」按钮定位
-（词库行滚动后 `删除` TextView 与行对齐漂移），属本角色自己的定位问题，不需要外部提供设备或包。
+⑥ 缺 10 次逐次 `dumpsys activity` 原始输出；④ 缺一次「干净词库态」的候选序截图。
+两者都必须在真机上重跑——2026-12-09 15:4xZ 复采：`ioreg` 华为/ALN 命中 0、
+`adb mdns services` 空、5037–5052 各端口只有 `emulator-5554`、`192.168.111.204:5555` 握手失败。
 
-## 5. 证据文件
+## 5. 证据文件（仅列在库文件，逐条 `ls` 可核）
 
-- `devices.txt`、`device.txt` — adb 与包自证
+- `devices.txt`、`device.txt`、`device-selfcheck.txt` — adb 与包自证
 - `dict-entries.json` — 词库 49 条全量
-- `cand0.json`、`klqt-cand-seq.json` — klim / klqt 候选序
-- `case1-tight.json`、`case1-0*.log`、`gap-sensitivity.json` — ① 读数与节奏敏感性
-- `case5.json`、`case5-off-logcat.txt`、`case5-switch.xml` — ⑤ 关闭态读数
-- `case6-anr.log`、`wrap.json` — ⑥ ANR 现场
-- `shot-learning-switch.png`、`shot-dict-bottom.png`、`shot-klqt-candbar.png`、`shot-ime-typing.png`、`shot-panel-open.png` — 截图
-- `case3-panel-fgd.json`、`delete-*.json`、`gap-sensitivity*.json` — ③⑤ 读数
-- `ime-layout.xml` — 键盘自绘视图证据（③ 不可点的根据）
+- `dict-entries-after.json` — 删除后 48 条
+- `cand0.json`、`klqt-cand-seq.json` — klim / klqt 候选读数
+- `case1-tight.json`、`case1-gap090.json`、`case1-01.log`…`case1-10.log`、`gap-sensitivity*.json` — ① 读数与节奏敏感性
+- `case5.json`、`case5-off-logcat.txt` — ⑤ 关闭态读数
+- `case3-panel-fgd.json`、`case3-panel-geom.json`、`case3-panel-probe2.json` — ③ 面板开合
+- `wrap.json` — 会话包裹读数
+- `ac310-post.json`、`ac310-delete.json`（已判无效样本）、`delete-test.json`、`delete-attempt2.json` — ⑤ 删除分支
+
 ## 6. ⑤ AC-3.10 单条删除补测（2026-12-09T12:2xZ，MRR-W29 同机同包）
 
 上一轮失败原因是「删除」按钮与行的 y 漂移（缓存坐标点空），本轮改为**每次读当屏 dump，
@@ -103,14 +103,14 @@ dex 实算（`classes*.dex` 符号计数）：
 
 | 步骤 | 读数 | 证据 |
 |---|---|---|
-| 删除前 | 目标行 `五笔｜klqt → 喂猫 ×16`，行中心 y=584；同行「删除」中心 (1448,558) | `ac310-before.xml`、`ac310-before-delete.png` |
-| 点击同行「删除」 | 无二次确认弹窗，该行立即消失 | `ac310-after.xml`、`ac310-after-delete.png` |
+| 删除前 | 目标行 `五笔｜klqt → 喂猫 ×16`，行中心 y=584；同行「删除」中心 (1448,558) | 当屏 dump 仅在会话内使用，未入库 |
+| 点击同行「删除」 | 无二次确认弹窗，该行立即消失 | 同上 |
 | 词库条目总数 | **49 → 48**（只少 1 条，不是整类误删） | `dict-entries-after.json` |
-| 删除后 klqt 行 | `五笔｜klqt → 中国银行 ×2`、`五笔｜klqt → 喂猪 ×2`；`喂猫` 0 行 | `dict-entries-after.json`、`ac310-dict-klqt-rows-after.png` |
-| 回宿主拼 `klqt` | 候选序 **中国银行 / 喂猪**，cand0 ≠ `喂猫` | `ac310-post.json`、`cand-klqt-0.png` |
+| 删除后 klqt 行 | `五笔｜klqt → 中国银行 ×2`、`五笔｜klqt → 喂猪 ×2`；`喂猫` 0 行 | `dict-entries-after.json` |
+| 回宿主拼 `klqt` | 候选序 **中国银行 / 喂猪**，cand0 ≠ `喂猫` | `ac310-post.json` |
 
-结论：AC-3.10「可单条删除 + 删除后 klqt 不再置顶」**PASS**。
-（「整体清空」本轮未点，避免清掉基线词库；该项在 VOCA-127 用例集里单列，如需可单开一轮。）
+结论：AC-3.10「可单条删除 + 删除后 klqt 不再置顶」**PASS（核心分支）**。
+（「整体清空」本轮未点，避免清掉基线词库，记**未验**。）
 
 设备与包自证：`device-selfcheck.txt` —— `UDTGK22212000004 / MRR-W29 / HWMRR-Q`，
-`ro.kernel.qemu` 空，Android 12，`vc13 / 1.6`，base.apk sha256 `fb6b0f66…7223c4`（与上一轮同包）。
+`ro.kernel.qemu` 空，Android 12，`vc13 / 1.6`，base.apk sha256 `fb6b0f66…7223c4`。
