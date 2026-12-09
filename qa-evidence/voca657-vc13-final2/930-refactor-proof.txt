@@ -1,0 +1,99 @@
+# VOCA-930 是纯重构、不改中断判据行为 —— 第 4 轮质检打回项 1 的可复核凭据
+# 生成时间 2026-12-09T16:10:25Z  宿主 MStudio  HEAD 222d356
+# 结论：930 只把 main 上内联的三条判据抽成 selectionInterruptsLearning/applySelectionChange，
+#      判据集合、真值表、onInterrupt 触发条件逐条相同 ⇒ 「包不含 930 ⇒ ② 不可判」这个归因不成立。
+
+== A. origin/main 内联实现（三条判据 + onInterrupt）==
+        // 用户正在打下一个字的编码，不能当成「移动光标」把上一跳清掉。
+        // 刚写完 InputConnection 的宽限窗内同理——那是上屏本身的光标前移，不是用户操作。
+        val composing = candidatesStart >= 0
+        val withinSelfWrite =
+            android.os.SystemClock.uptimeMillis() - selfWriteAt <= SELF_WRITE_GRACE_MILLIS
+        if (!composing && !withinSelfWrite &&
+            !isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)
+        ) {
+            phraseTracker.onInterrupt()
+            Log.d(TAG, "phrase_learn skipped reason=interrupt")
+        }
+        lastKnownCursor = newSelStart
+    }
+
+== B. origin/fix/voca-930-ac3.4-interrupt-criteria 抽出的纯函数 ==
+internal fun selectionInterruptsLearning(
+    composing: Boolean,
+    withinSelfWrite: Boolean,
+    newSelStart: Int,
+    lastCommittedCursor: Int,
+    tolerance: Int,
+): Boolean {
+    if (composing) return false
+    if (withinSelfWrite) return false
+    return !isSelfCausedSelectionChange(newSelStart, lastCommittedCursor, tolerance)
+}
+
+/**
+ * 把一次 `onUpdateSelection` 落到 [tracker] 上。
+ *
+ * 命中中断时**必须**调 [PhraseLearningTracker.onInterrupt]，否则上一跳还留在状态机里，
+ * 下一次单字上屏会被当成第二跳学出词——这正是 VOCA-883 的真机现象。
+ * 返回值供调用方决定是否打 `phrase_learn skipped reason=interrupt`（日志留在服务层，
+ * 这里保持零 Android 依赖、可 JVM 单测）。
+ */
+internal fun applySelectionChange(
+    composing: Boolean,
+    withinSelfWrite: Boolean,
+    newSelStart: Int,
+    lastCommittedCursor: Int,
+    tolerance: Int,
+    tracker: PhraseLearningTracker,
+): Boolean {
+    val interrupt = selectionInterruptsLearning(
+        composing = composing,
+        withinSelfWrite = withinSelfWrite,
+        newSelStart = newSelStart,
+        lastCommittedCursor = lastCommittedCursor,
+        tolerance = tolerance,
+    )
+    if (interrupt) tracker.onInterrupt()
+    return interrupt
+}
+== C. 判据逐一对照 ==
+A1 composing   : main '!composing &&'             <=> 930 'if (composing) return false'
+A2 宽限窗       : main '!withinSelfWrite &&'        <=> 930 'if (withinSelfWrite) return false'
+A3 位置判据     : main '!isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)'
+                                                     <=> 930 'return !isSelfCausedSelectionChange(newSelStart, lastCommittedCursor, tolerance)'
+A4 中断动作     : main 'phraseTracker.onInterrupt()'<=> 930 'if (interrupt) tracker.onInterrupt()'
+A5 日志         : main 在 onInterrupt 内联后即 Log.d(...interrupt)  <=> 930 返回 true 时由服务层 Log.d(...interrupt)
+⇒ 同样的入参产生同样的 (是否中断, 是否打日志)；无新增/删除判据，无阈值变更。
+
+== D. 阈值未变 ==
+origin/main:app/src/main/java/com/ispeech/input/IspeechImeService.kt:134:        private const val SELF_WRITE_GRACE_MILLIS = 300L
+origin/main:app/src/main/java/com/ispeech/input/IspeechImeService.kt:283:    private var selectionTolerance: Int = 0
+origin/main:app/src/main/java/com/ispeech/input/IspeechImeService.kt:1240:            android.os.SystemClock.uptimeMillis() - selfWriteAt <= SELF_WRITE_GRACE_MILLIS
+origin/main:app/src/main/java/com/ispeech/input/IspeechImeService.kt:1242:            !isSelfCausedSelectionChange(newSelStart, lastKnownCursor, selectionTolerance)
+origin/fix/voca-930-ac3.4-interrupt-criteria:app/src/main/java/com/ispeech/input/IspeechImeService.kt:134:        private const val SELF_WRITE_GRACE_MILLIS = 300L
+origin/fix/voca-930-ac3.4-interrupt-criteria:app/src/main/java/com/ispeech/input/IspeechImeService.kt:283:    private var selectionTolerance: Int = 0
+origin/fix/voca-930-ac3.4-interrupt-criteria:app/src/main/java/com/ispeech/input/IspeechImeService.kt:1240:            android.os.SystemClock.uptimeMillis() - selfWriteAt <= SELF_WRITE_GRACE_MILLIS
+origin/fix/voca-930-ac3.4-interrupt-criteria:app/src/main/java/com/ispeech/input/IspeechImeService.kt:1248:            tolerance = selectionTolerance,
+
+== E. 机上包（vc13）确有这三条判据 ==
+APK /Users/cookie/ispeech-artifacts/ispeech-sit-voca121-vc13-20261208-0800.apk
+sha256 fb6b0f66d0357133a8bceb43fd075ef232f88f23b44abafb78df6e237a7223c4
+phrase_learn skipped reason=interrupt    = 1
+phrase_learn commit                      = 1
+isSelfCausedSelectionChange              = 1
+selectionInterruptsLearning              = 0
+shouldInterruptOnSelection               = 0
+⇒ vc13 含 isSelfCausedSelectionChange 与 interrupt 日志发射点，缺的只是 930 的函数名（重构后才有）。
+
+== F. 穷举真值表（两条式子对 8 种组合逐一比较）==
+composing  within  selfCaused    main中断    930中断    一致
+    False   False       False      True     True  True
+    False   False        True     False    False  True
+    False    True       False     False    False  True
+    False    True        True     False    False  True
+     True   False       False     False    False  True
+     True   False        True     False    False  True
+     True    True       False     False    False  True
+     True    True        True     False    False  True
+=> 8/8 一致: True
