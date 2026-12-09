@@ -1,0 +1,15 @@
+{
+ "learn": [
+  "12-09 21:52:50.709 I/IspeechIme( 6659): phrase_learn commit code=klqt text=喂猫"
+ ],
+ "seq": [
+  [
+   0,
+   "中国银行"
+  ],
+  [
+   1,
+   "喂猪"
+  ]
+ ]
+}

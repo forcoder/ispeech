@@ -1,0 +1,182 @@
+{
+ "verdict": "pass",
+ "detail": "commit=10/10，interrupt=0，pid=6659（同会话单 pid=True），宿主失败=0",
+ "pid": [
+  "6659"
+ ],
+ "commits": [
+  "12-09 21:26:36.476 I/IspeechIme( 6659): phrase_learn commit code=klpw text=喂窗",
+  "12-09 21:26:49.862 I/IspeechIme( 6659): phrase_learn commit code=kllf text=喂园",
+  "12-09 21:27:03.239 I/IspeechIme( 6659): phrase_learn commit code=kldg text=喂石",
+  "12-09 21:27:16.532 I/IspeechIme( 6659): phrase_learn commit code=klfg text=喂雨",
+  "12-09 21:27:30.206 I/IspeechIme( 6659): phrase_learn commit code=klaw text=喂花",
+  "12-09 21:27:43.723 I/IspeechIme( 6659): phrase_learn commit code=klru text=喂掊",
+  "12-09 21:27:56.853 I/IspeechIme( 6659): phrase_learn commit code=klhh text=喂上",
+  "12-09 21:28:10.306 I/IspeechIme( 6659): phrase_learn commit code=klrq text=喂的",
+  "12-09 21:28:23.756 I/IspeechIme( 6659): phrase_learn commit code=klrh text=喂年",
+  "12-09 21:28:37.229 I/IspeechIme( 6659): phrase_learn commit code=klwq text=喂您"
+ ],
+ "interrupt": [],
+ "rows": [
+  {
+   "expect": "klpw",
+   "text": "喂窗",
+   "lines": [
+    "12-09 21:26:36.476 I/IspeechIme( 6659): phrase_learn commit code=klpw text=喂窗"
+   ],
+   "commits": [
+    "12-09 21:26:36.476 I/IspeechIme( 6659): phrase_learn commit code=klpw text=喂窗"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 1,
+   "pair": "klge+pwtq"
+  },
+  {
+   "expect": "kllf",
+   "text": "喂园",
+   "lines": [
+    "12-09 21:26:49.862 I/IspeechIme( 6659): phrase_learn commit code=kllf text=喂园"
+   ],
+   "commits": [
+    "12-09 21:26:49.862 I/IspeechIme( 6659): phrase_learn commit code=kllf text=喂园"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 2,
+   "pair": "klge+lfqv"
+  },
+  {
+   "expect": "kldg",
+   "text": "喂石",
+   "lines": [
+    "12-09 21:27:03.239 I/IspeechIme( 6659): phrase_learn commit code=kldg text=喂石"
+   ],
+   "commits": [
+    "12-09 21:27:03.239 I/IspeechIme( 6659): phrase_learn commit code=kldg text=喂石"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 3,
+   "pair": "klge+dgtg"
+  },
+  {
+   "expect": "klfg",
+   "text": "喂雨",
+   "lines": [
+    "12-09 21:27:16.532 I/IspeechIme( 6659): phrase_learn commit code=klfg text=喂雨"
+   ],
+   "commits": [
+    "12-09 21:27:16.532 I/IspeechIme( 6659): phrase_learn commit code=klfg text=喂雨"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 4,
+   "pair": "klge+fghy"
+  },
+  {
+   "expect": "klaw",
+   "text": "喂花",
+   "lines": [
+    "12-09 21:27:30.206 I/IspeechIme( 6659): phrase_learn commit code=klaw text=喂花"
+   ],
+   "commits": [
+    "12-09 21:27:30.206 I/IspeechIme( 6659): phrase_learn commit code=klaw text=喂花"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 5,
+   "pair": "klge+awxb"
+  },
+  {
+   "expect": "klru",
+   "text": "喂掊",
+   "lines": [
+    "12-09 21:27:43.723 I/IspeechIme( 6659): phrase_learn commit code=klru text=喂掊"
+   ],
+   "commits": [
+    "12-09 21:27:43.723 I/IspeechIme( 6659): phrase_learn commit code=klru text=喂掊"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 6,
+   "pair": "klge+rukg"
+  },
+  {
+   "expect": "klhh",
+   "text": "喂上",
+   "lines": [
+    "12-09 21:27:56.853 I/IspeechIme( 6659): phrase_learn commit code=klhh text=喂上"
+   ],
+   "commits": [
+    "12-09 21:27:56.853 I/IspeechIme( 6659): phrase_learn commit code=klhh text=喂上"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 7,
+   "pair": "klge+hhgg"
+  },
+  {
+   "expect": "klrq",
+   "text": "喂的",
+   "lines": [
+    "12-09 21:28:10.306 I/IspeechIme( 6659): phrase_learn commit code=klrq text=喂的"
+   ],
+   "commits": [
+    "12-09 21:28:10.306 I/IspeechIme( 6659): phrase_learn commit code=klrq text=喂的"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 8,
+   "pair": "klge+rqyy"
+  },
+  {
+   "expect": "klrh",
+   "text": "喂年",
+   "lines": [
+    "12-09 21:28:23.756 I/IspeechIme( 6659): phrase_learn commit code=klrh text=喂年"
+   ],
+   "commits": [
+    "12-09 21:28:23.756 I/IspeechIme( 6659): phrase_learn commit code=klrh text=喂年"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 9,
+   "pair": "klge+rhfk"
+  },
+  {
+   "expect": "klwq",
+   "text": "喂您",
+   "lines": [
+    "12-09 21:28:37.229 I/IspeechIme( 6659): phrase_learn commit code=klwq text=喂您"
+   ],
+   "commits": [
+    "12-09 21:28:37.229 I/IspeechIme( 6659): phrase_learn commit code=klwq text=喂您"
+   ],
+   "interrupt": [],
+   "pids": [
+    "6659"
+   ],
+   "i": 10,
+   "pair": "klge+wqin"
+  }
+ ]
+}

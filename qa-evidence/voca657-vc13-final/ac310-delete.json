@@ -1,0 +1,36 @@
+{
+ "serial": "UDTGK22212000004",
+ "model": "MRR-W29",
+ "pre": {
+  "page": 3,
+  "row": "五笔｜klqt → 中国银行 ×8",
+  "row_center": [
+   255,
+   815
+  ],
+  "del_center": [
+   1448,
+   789
+  ],
+  "all_klqt_rows": []
+ },
+ "delete": {
+  "row_found": true,
+  "after_rows": [],
+  "row_gone": true,
+  "klqt_china_bank_gone": true
+ },
+ "post": {
+  "field": "喂猫klqt",
+  "cands": [
+   "编辑联系人",
+   "喂猫klqt",
+   "手机",
+   "私人",
+   "备注",
+   "加入群组",
+   "添加更多项"
+  ]
+ },
+ "version_code": "13"
+}

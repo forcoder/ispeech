@@ -1,0 +1,11 @@
+serial       UDTGK22212000004
+model        MRR-W29
+device       HWMRR-Q
+qemu         
+release      12
+display      MRR-W29 4.2.0.213(C00E100R3P4)
+wm           Physical size: 1600x2560
+versionCode  13
+versionName  1.6
+apk_sha256   fb6b0f66d0357133a8bceb43fd075ef232f88f23b44abafb78df6e237a7223c4
+host_utc     2026-12-09T13:26:25Z

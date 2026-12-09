@@ -1,0 +1,10 @@
+12-09 21:26:36.476 I/IspeechIme( 6659): phrase_learn commit code=klpw text=喂窗
+12-09 21:26:49.862 I/IspeechIme( 6659): phrase_learn commit code=kllf text=喂园
+12-09 21:27:03.239 I/IspeechIme( 6659): phrase_learn commit code=kldg text=喂石
+12-09 21:27:16.532 I/IspeechIme( 6659): phrase_learn commit code=klfg text=喂雨
+12-09 21:27:30.206 I/IspeechIme( 6659): phrase_learn commit code=klaw text=喂花
+12-09 21:27:43.723 I/IspeechIme( 6659): phrase_learn commit code=klru text=喂掊
+12-09 21:27:56.853 I/IspeechIme( 6659): phrase_learn commit code=klhh text=喂上
+12-09 21:28:10.306 I/IspeechIme( 6659): phrase_learn commit code=klrq text=喂的
+12-09 21:28:23.756 I/IspeechIme( 6659): phrase_learn commit code=klrh text=喂年
+12-09 21:28:37.229 I/IspeechIme( 6659): phrase_learn commit code=klwq text=喂您
