@@ -1,0 +1,47 @@
+VOCA-208 §用例6 + §8 真机取证 —— 2026-12-09T08:03–08:38Z
+宿主：MStudio（hostname），设备 FMR0224913042917 / ALN-AL00，adb server port 5045
+（默认 5037 只有 emulator-5554；5038/5039/5041/5042/5043/5044 同；设备挂在 5045）
+
+[1] 装机（候选件 vc6）
+命令：adb -s UDTGK22212000004 install -r -d ~/ispeech-artifacts/ispeech-internal-v1.6-final-20261126.apk
+结果：Failure [INSTALL_FAILED_ABORTED: User rejected permissions]
+原因：华为 packageinstaller「风险提示」+「纯净模式」两道确认门，adb 直装无法自动通过
+处置：① uninstall com.ispeech.ime（-d 降级被 vc13 拒）；
+      ② pm install -r -g /data/local/tmp/cand-vc6.apk，逐屏点「继续安装 → 继续安装」→ Success
+最终：versionCode=6 / versionName=1.6，lastUpdateTime 2026-12-09 16:35:48
+设备侧 base.apk sha256 = 02fa7b5de1f98b2e5a8a93b34e8ba1b7d64883168af87d99b4f83285cace907b
+本机候选件 sha256      = 02fa7b5de1f98b2e5a8a93b34e8ba1b7d64883168af87d99b4f83285cace907b  → 一致
+
+[2] 资产表比对（设备 APK 内 assets/* 解包 sha256 vs git 149a0bd:app/src/main/assets/*）
+quick_phrases.txt             c898c9bd03840908…  MATCH
+sogou_phrases.txt             e6f0ae5ff362c9df…  MATCH
+sogou_cell_wangluo.txt        b2faeae7e3784800…  MATCH（7898 行）
+cell_dicts_manifest.txt       de00e356f63aa92d…  MATCH
+features/minsu-phrase.feature 2f435befd90a3359…  MATCH
+5/5 MATCH；构建 commit 149a0bd（父 fd1d686 = origin/main）
+
+[3] §8 性能（预置 >200 条）
+预置：按 CSV 导入 220 条（4 位小写唯一码 z*），页面读数「共 220 条」
+      CSV 落盘 /sdcard/Download/preset220.csv，通过「导入 CSV」走真实用户路径导入
+
+vc6（候选件）：
+  面板首开（12 帧）：janky 4（33.33%），50th 14ms，90th 105ms，95th 109ms，99th 109ms，
+                    missed vsync 3，slow UI thread 4
+  滚动 18 次 swipe（46 帧）：janky 22（47.83%），50th 19ms，90th 28ms，95th 29ms，99th 32ms，
+                    high input latency 46
+vc13（SIT 基线，同机同数据对照）：
+  面板首开（12 帧）：janky 5（41.67%），50th 11ms，90th 77ms，95th 77ms
+  滚动（45 帧）：janky 23（51.11%），50th 20ms，90th 29ms，95th 31ms
+结论：候选件不劣于基线（首开 90th 105 vs 77ms 略差、滚动 28 vs 29ms 持平），
+      但两者 >200 条时均有可感知掉帧（首帧 90th 远超 16.7ms，滚动 jank ≈48%）。
+
+[4] 装回 vc13（本轮收尾状态）
+命令：pm install -r -d /data/local/tmp/sit-vc13.apk → Success
+读数：versionCode=13 / versionName=1.6，lastUpdateTime 2026-12-09 16:38:22
+设备侧 base.apk sha256 = fb6b0f66d0357133a8bceb43fd075ef232f88f23b44abafb78df6e237a7223c4
+本机 vc13 件 sha256      = fb6b0f66d0357133a8bceb43fd075ef232f88f23b44abafb78df6e237a7223c4  → 一致
+default_input_method 保持 com.ispeech.ime/com.ispeech.input.IspeechImeService
+
+[干扰记录] 16:09 装好 vc6 后，16:18:49 另一 run（VOCA-173 探针）把设备覆盖成
+vc12 / 1.5-voca173（sha 081e7df5…），导致本轮 §8 必须在 16:35 重装候选件后重测；
+两台并发 run 抢同一台机是本轮唯一的环境风险。
