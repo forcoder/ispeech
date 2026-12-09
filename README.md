@@ -263,10 +263,14 @@ tools/deploy/deploy.sh --target emulator                  # 从 main 出包并�
 
 ```bash
 for s in static input_logic t9 stats phrase_usage pinyin crosscut quick_trigger keyboard_ui \
-         ai_suggest model_host phrase_csv_import; do
+         ai_suggest model_host phrase_csv_import secrets; do
   python3 tools/verify/check_$s.py
 done
 ```
+
+`tools/verify/check_secrets.py` 是**入库凭据门禁**：git 跟踪的 `.properties` 里出现非占位口令、
+或 `keystore/keystore.properties` 被 commit，即以 `FAIL` 退出；`--self-test` 跑正负样本。
+签名口令一旦入库就收不回，只能靠轮换证书补救（背景见 `docs/security/VOCA-477-keystore-exposure.md`）。
 
 当前状态（2026-11-24 在本仓库工作树上逐脚本累加 `SUMMARY` 行，共 12 个脚本）：
 `check_static 6/6`、`check_input_logic 40/40`、`check_t9 87/87(+1 known warn)`、
