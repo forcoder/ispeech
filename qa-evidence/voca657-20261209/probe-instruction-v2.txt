@@ -1,0 +1,22 @@
+【VOCA-657 真机补跑·设备回线探针（2026-12-09T02:3xZ 订正为两段取证 · 每 2h）】
+
+现状：设备物理断开（ioreg USB 华为命中 0；adb 5037–5041 仅 emulator-5554；mdns 空）。
+原指令「装 vc12 跑 6 项」有缺陷：vc12 081e7df5 缺 883 与 885，在那上面跑 ①⑤ 必出假 fail。
+已实算的包-能力：vc11 eb747b79 = 883+885（无 650）；vc12 081e7df5 = 只有 650。
+
+每轮只做三步，单轮 ≤15 分钟：
+1. ADB=/opt/homebrew/share/android-commandlinetools/platform-tools/adb；跑
+   `$ADB devices -l` 与 `ADB_SERVER_SOCKET=tcp:127.0.0.1:5040 $ADB devices -l`。
+   无真机（只有 emulator-5554 / 无 huawei 命中）→ 一行读数 checkin 结束，不评论、不改状态、不装包。
+2. 有真机 → 置 in_progress 并改派测试工程师 b377700e，然后按两段取证：
+   A 段（先做）：装 ~/ispeech-artifacts/ispeech-sit-voca65-vc11-20261206-0653.apk
+     （sha256 eb747b794cbc50cbf31a0c9ef825c13c2eec5b2fdb0f143330caaae8975a85f1）
+     跑 ①②③⑤⑥ —— 这五项所需 883 与 885 在该包内。
+   B 段：`install -r /private/tmp/v173build/ispeech-voca173-mainplus650-vc12.apk`
+     （sha256 081e7df5f26da80788ef614af9ff4ea094d08d65e591aa1240ec697310cb0f6b）
+     只跑 ④（AC-3.7/3.12，所需 650 只在该包内）。
+   两段都必须写实际 serial + 机型 + 包 sha256 + 逐项 pass/fail + 截图；禁 uninstall / 禁 pm clear。
+3. 回线前若包被回滚，按上面 sha256 校验后再装；校验不符则停手并在评论写实际 sha256。
+
+边界：禁 emulator-5554 充当真机；禁改判据；禁跑全量回归；不得置 done；不得发起 develop→master。
+残余风险：930（AC-3.4② 判据收紧）不在任何现存包内，② 结论沿用 12-08 vc11 读数，不在本单重开。
