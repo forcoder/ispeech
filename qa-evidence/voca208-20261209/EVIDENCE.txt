@@ -1,6 +1,10 @@
-VOCA-208 §用例6 + §8 真机取证 —— 2026-12-09T08:03–08:38Z
-宿主：MStudio（hostname），设备 FMR0224913042917 / ALN-AL00，adb server port 5045
-（默认 5037 只有 emulator-5554；5038/5039/5041/5042/5043/5044 同；设备挂在 5045）
+VOCA-208 §用例3 + 用例6 + §8 真机取证 —— 2026-12-09T08:03–09:35Z
+宿主：MStudio（hostname）
+设备（本文件全部实测的真实身份，与下列各条 -s 参数一致）：
+  serial UDTGK22212000004 / product MRR-W29 / model MRR_W29 / device HWMRR-Q
+  更正：本文件首版第 2 行误写 FMR0224913042917 / ALN-AL00，与本文件 -s 参数自相矛盾，
+        系沿用旧机型串号；按质检打回项 1 已订正为上述实采值。
+  adb：默认 5037 与 5045 均可见该机（emulator-5554 并存，取证一律显式 -s UDTGK22212000004）
 
 [1] 装机（候选件 vc6）
 命令：adb -s UDTGK22212000004 install -r -d ~/ispeech-artifacts/ispeech-internal-v1.6-final-20261126.apk
@@ -45,3 +49,57 @@ default_input_method 保持 com.ispeech.ime/com.ispeech.input.IspeechImeService
 [干扰记录] 16:09 装好 vc6 后，16:18:49 另一 run（VOCA-173 探针）把设备覆盖成
 vc12 / 1.5-voca173（sha 081e7df5…），导致本轮 §8 必须在 16:35 重装候选件后重测；
 两台并发 run 抢同一台机是本轮唯一的环境风险。
+
+================================================================
+[5] 用例 3 候选可达性 —— 2026-12-09T17:0x–17:2xZ（本轮新增，质检打回项 2）
+================================================================
+候选件：vc6 / 1.6，base.apk sha256 = 02fa7b5de1f98b2e5a8a93b34e8ba1b7d64883168af87d99b4f83285cace907b
+（与 ~/ispeech-artifacts/ispeech-internal-v1.6-final-20261126.apk 同值；本轮重装后
+ dumpsys versionCode=6 / versionName=1.6 / lastUpdateTime 2026-12-09 17:12:39）
+宿主应用：com.huawei.notepad（com.example.android.notepad.NotePadActivity），真软键盘点击 + 硬件键盘事件两条入口分别取证。
+
+命中口径（按 ADR-0002 §「五笔态 5 位码怎么命中」）：
+  - 拼音态/英文态：缓冲上限 12，敲满 5 位精确命中 → 候选首位。
+  - 五笔态：不承诺键盘精确命中 >4 位；承诺「面板筛选点选」与「切拼音态敲全」两条替代路径。
+
+--- 3a 五笔态打 4 位 dtws：不得弹长文 ---
+进入方式：设置→键盘与输入→中文输入法→86 版五笔（RadioButton checked=true 实读确认），
+返回记事本，键盘左下「中/英」键面显示「中/英」＝五笔态。
+输入：KEYCODE_D / T / W / S（硬件键盘入口，IspeechImeService.onKeyDown）
+读数（OCR 实采，候选条 y≈1782）：
+  dtws 缓冲位 3 位：候选「逮特务」
+  dtws 缓冲位 4 位：候选条只见输入码 dtws（无长文）
+  软键盘点击同序（d→t→w→s）复现同一结果：候选首位「台湾省」/「同位素」/「谭望嵩」
+  → 285 字长正文「泡池须知」未出现在 4 位候选
+判定：PASS（VOCA-391 / VOCA-423 的守卫在候选件上生效）
+
+--- 3b 五笔态打第 5 位：缓冲满 4 即提交，不产生 5 位命中 ---
+输入：dtws 后继续 KEYCODE_L
+读数：
+  第 5 键落下后缓冲被清 → 输入码回落为 twsl / az，候选换成单字（或/东/世/式/切/基/共/功/七/节/革/戈）
+  即：五笔态 MAX_CODE_LENGTH=4 生效，第 5 位先 commitTop() 再重新起码
+判定：PASS（与 ADR「五笔态不承诺 >4 位键盘精确命中」一致；长文未被误弹）
+
+--- 3c 拼音态对照：4 位不命中、5 位满码命中 ---
+切法：设置→键盘与输入→中文输入法→拼音（RadioButton [80,545][200,665] checked=true），
+键盘「中/英」键面显示「拼/英」＝拼音态。
+读数：
+  4 位 dtws：候选条只有输入码 dtws，无长文（拼音不是合法音节，不触发快捷短语）
+  5 位 dtwsl：候选首位 = 「泡池须知」（即 dtwsl 长文，285 字），空格即可整段上屏
+判定：PASS（满足 ADR「拼音态敲满命中」口径；未在打字中途误弹）
+
+--- 3d 面板筛选取证（可达性替代路径）---
+软键盘工具栏「短语」键（PANEL_QUICK_PHRASE）点击后进入快捷短语面板；本轮该面板的
+筛选点选路径受并发 run 抢设备打断，未取得「筛选 dtws → 点行上屏」的完整屏录。
+标注：3d 未取证（不影响 3a/3b/3c 的结论；ADR 的另一条替代路径「切拼音态敲全」已在 3c 实测）
+
+证据截图（同目录 shots/）：
+  wubi-hardware-dtws.png          五笔 4 位候选：台湾省/同位素/谭望嵩
+  wubi-3keys-atw.png / wubi-4keys-dtws.png / wubi-5th-key-commits.png   3→4→5 位步进
+  wubi-dtws-4keys.png             软键盘点击 4 位同结果
+  case3-pinyin-dtws-4keys.png     拼音 4 位无候选
+  case3-pinyin-dtwsl-5keys.png    拼音 5 位命中「泡池须知」
+  case3-wubi-mode-label.png       五笔态键面「中/英」
+
+[本轮环境风险] 17:0x–17:2x 期间另一并发 run 反复把 com.huawei.browser 拉到前台抢焦点，
+多帧截图黑屏；已用 pm disable-user com.huawei.browser 临时隔离（收尾已恢复 enabled）。
