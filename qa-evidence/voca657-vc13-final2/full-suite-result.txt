@@ -1,0 +1,5 @@
+# 全量 JVM 套件（VOCA-657 ④ 归因用例所在套件）
+# 命令: gradle --offline :app:testDebugUnitTest --continue
+# 结果: 224 tests completed, 1 failed
+# 唯一失败 = com.ispeech.agent.AgentDispatcherTest > initializationError (AndroidJUnit4 delegate runner)
+# 该类在 main 上即失败，属已知，不计本单回归（见 issue 描述「判据纪律」）

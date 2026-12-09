@@ -1,0 +1,24 @@
+# 四个修复点在分支上的共现矩阵（VOCA-657 ② ④ 的可判性前提）
+# 生成时间 2026-12-09T15:15:35Z  基线 origin/main=fd1d686
+# 符号：883=shouldInterruptOnSelection  885=PersistedLearning  650=CandidateCommitPolicy  930=SelectionInterrupt
+# 只列出至少命中 1 个符号的分支
+branch                                                 883   885   650   930  共现数
+agent/agent/voca-650                                     0     0     9     0  1
+agent/agent/voca-883                                     9     0     0     0  1
+agent/agent/voca-885-f089399531ec                        0    67     0     0  1
+agent/agent/voca-930                                     2     0     0     1  2
+agent/agent/voca-930-1de122669279                        3     0     0     3  2
+agent/sre/voca-657                                       9     0     0     0  1
+agent/sre/voca-883                                       9     0     0     0  1
+agent/sre/voca-885                                      10    67     0     0  2
+agent/sre/voca-930                                       3     0     0     3  2
+fix/voca-650-pick-association                            0     0     9     0  1
+origin/agent/sre/voca-883                                9     0     0     0  1
+origin/agent/sre/voca-930                                3     0     0     3  2
+origin/feat/voca-930-ac3.4-phrase-criteria               2     0     0     1  2
+origin/fix/voca-650-pick-association                     0     0     9     0  1
+origin/fix/voca-883-phrase-interrupt                     9     0     0     0  1
+origin/fix/voca-885-learning-gate-v2                     0    67     0     0  1
+origin/fix/voca-885-learning-gate-v3                    10    67     0     0  2
+origin/fix/voca-930-ac3.4-interrupt-criteria             3     0     0     3  2
+origin/pyt/merge/voca-65-tree-v5.5                      10    67     0     0  2
