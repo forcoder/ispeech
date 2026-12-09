@@ -1,0 +1,27 @@
+[
+ {
+  "gap": 0.9,
+  "pair": "klge+fghy",
+  "field_after_first": "喂",
+  "field": "雨",
+  "phrase": [
+   "(30811): phrase_learn skipped reason=interrupt"
+  ]
+ },
+ {
+  "gap": 1.5,
+  "pair": "klge+awxb",
+  "field_after_first": "喂",
+  "field": "",
+  "phrase": []
+ },
+ {
+  "gap": 0.9,
+  "pair": "klge+imnn",
+  "field_after_first": "喂",
+  "field": "尚",
+  "phrase": [
+   "(  325): phrase_learn skipped reason=interrupt"
+  ]
+ }
+]

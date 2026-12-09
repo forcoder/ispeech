@@ -1,0 +1,57 @@
+serial     UDTGK22212000004
+model      MRR-W29
+qemu       
+release    12
+display    MRR-W29 4.2.0.213(C00E100R3P4)
+wm_size    Physical size: 1600x2560
+versionCode 13
+versionName 1.6
+lastUpdate  2026-12-09 17:23:56
+apk_sha256 fb6b0f66d0357133a8bceb43fd075ef232f88f23b44abafb78df6e237a7223c4
+host_utc   2026-12-09T10:43:56Z
+wubi_mode=False
+ime_pid=0
+=== case 1 ===
+  r01 klge+pwtq expect=klpw commit=False int=0 persisted=0
+  r02 klge+lfqv expect=kllf commit=False int=0 persisted=0
+  r03 klge+dgtg expect=kldg commit=False int=0 persisted=0
+  r04 klge+fghy expect=klfg commit=False int=0 persisted=0
+  r05 klge+awxb expect=klaw commit=False int=0 persisted=0
+  r06 klge+imnn expect=klim commit=False int=0 persisted=0
+  r07 klge+rukg expect=klru commit=False int=0 persisted=0
+  r08 klge+teta expect=klte commit=False int=0 persisted=0
+  r09 klge+yfnd expect=klyf commit=False int=0 persisted=0
+  r10 klge+jtgk expect=kljt commit=False int=0 persisted=0
+  → fail: commit 0/10，reason=interrupt(不带 count)=0，persisted=true 0/10
+=== case 3 ===
+  r01 klge+pwtq any_commit=False
+  r02 klge+lfqv any_commit=False
+  → pass: 面板开合 2 轮，均无 phrase_learn commit
+=== case 5 ===
+  → blocked: 设置页没能把「用户词频学习」关到关闭态（UI 未找到/未生效）——不判 pass
+=== case 6 ===
+  → pass: not responding=0，ANR in com.ispeech.ime=0，StrictMode=0
+# VOCA-657 条目 3 词组自学习 6 项（真机 release 包）
+
+```
+serial     UDTGK22212000004
+model      MRR-W29
+qemu       
+release    12
+display    MRR-W29 4.2.0.213(C00E100R3P4)
+wm_size    Physical size: 1600x2560
+versionCode 13
+versionName 1.6
+lastUpdate  2026-12-09 17:23:56
+apk_sha256 fb6b0f66d0357133a8bceb43fd075ef232f88f23b44abafb78df6e237a7223c4
+host_utc   2026-12-09T10:43:56Z
+```
+
+| 项 | 判定 | 读数 |
+|---|---|---|
+| ① AC-3.4① 连续拼两个不同单字不动光标（同会话 10 组） | **fail** | commit 0/10，reason=interrupt(不带 count)=0，persisted=true 0/10 |
+| ③ AC-3.4③ 拼首字后开合短语面板 | **pass** | 面板开合 2 轮，均无 phrase_learn commit |
+| ⑤ AC-3.8/3.10 关闭用户词频学习 | **blocked** | 设置页没能把「用户词频学习」关到关闭态（UI 未找到/未生效）——不判 pass |
+| ⑥ AC-3.11 连续 10 次拼接无 ANR / 无输入超时 | **pass** | not responding=0，ANR in com.ispeech.ime=0，StrictMode=0 |
+OUT=qa-evidence/voca657-20261209-mrrw29b
+EXIT=0

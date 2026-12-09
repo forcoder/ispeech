@@ -1,0 +1,760 @@
+--------- beginning of main
+12-09 18:58:54.391 I/HwWifiProServiceProxy(32117): pair = Pair{true 60}, Bundle = Bundle[{time=60, arpResult=true}]
+12-09 18:58:54.392 I/HwWifiProServiceProxy(32117): ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 63
+12-09 18:58:54.392 I/HwWifiProServiceProxy(32117): ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 2
+12-09 18:58:54.392 V/HwWifiServiceFactory(32117): get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@b513e58
+12-09 18:58:54.394 E/NcDft_Wifi2Component(32680): cannot handle the message1001
+12-09 18:58:54.394 D/HwCHRWifiRSSIGroupSummery(32680): updatArpSummery rssi:-1 HwCHRWifiRSSIGroup [mRssiIndex=4, mRttTcpPackets=0, mRttTcpDuration=0, mRttLanDuration=62329, mRttLanFailures=2, mRttLanSucc=1221, mRttLanMax=360, mRttLanMin=3,mSameFrequency=0,mAdjacentFrequency=0]
+12-09 18:58:54.394 E/NcDft_Wifi2Component(32680): cannot handle the message1001
+12-09 18:58:54.467 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077475697935813, lux = 711, raw_adc=6813
+12-09 18:58:54.568 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077475797927792, lux = 711, raw_adc=6816
+12-09 18:58:54.667 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077475897951438, lux = 711, raw_adc=6814
+12-09 18:58:54.767 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077475997922740, lux = 712, raw_adc=6824
+12-09 18:58:54.808 I/TrafficMonitor(32117): update:rxPkts:0,txPkts:1,rxBytes:0,txBytes:60
+12-09 18:58:54.809 I/TrafficMonitor(32117): gettimer:interval=2000
+12-09 18:58:54.856 I/HwMSDPMovementManager( 4187): processModule
+12-09 18:58:54.856 I/HwMSDPMovementManager( 4187): getSupportedModule
+12-09 18:58:54.866 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476097933000, lux = 713, raw_adc=6811
+12-09 18:58:54.904 D/ProcessState(28928): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:54.907 D/HiTraceC(28928): entered HiTraceInit, Log Registered: 1
+12-09 18:58:54.910 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:39,action:0,isIntercept:false
+12-09 18:58:54.910 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 39, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:54.910 I/HwPhoneWindowManager(32117): intercept Key : 39, isdown : true, flags : 0
+12-09 18:58:54.910 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:54.911 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:54.911 I/EasyWakeUpManager(32117): keycode: 39 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:54.911 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:54.911 I/KeyCombinationManager(32117): Key 39 is not an interested key.
+12-09 18:58:54.911 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 39 , result : 1
+12-09 18:58:54.912 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:54.912 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=39 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:54.913 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:54.913 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:54.915 I/PhoneWindowManager(32117): interceptKeyTi keyCode=39 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:54.917 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:54.936 I/ImeFocusController(28504): ViewUI imeDisplayId:0 contextDisplayId:0
+--------- beginning of system
+12-09 18:58:54.939 I/WindowManager(32117): removeIfPossible: Window{3489891 u0 PopupWindow:f98d389} callers=com.android.server.wm.WindowState.removeIfPossible:3342 com.android.server.wm.WindowManagerService.removeWindow:2786 com.android.server.wm.Session.remove:228 android.view.IWindowSession$Stub.onTransact:896 com.android.server.wm.Session.onTransact:179 
+12-09 18:58:54.939 W/InputManager-JNI(32117): Input channel object '3489891 PopupWindow:f98d389 (client)' was disposed without first being removed with the input manager!
+12-09 18:58:54.946 I/Layer   ( 1193): Surface(name=3489891 PopupWindow:f98d389)/@0xf30c893 - animation-leash of window_animation#109773: created
+12-09 18:58:54.950 I/WindowManager(32117): Not removing Window{3489891 u0 PopupWindow:f98d389 EXITING} due to exit animation 
+12-09 18:58:54.962 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:54.962 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:54.963 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:39,action:1,isIntercept:false
+12-09 18:58:54.964 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 39, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:54.964 I/HwPhoneWindowManager(32117): intercept Key : 39, isdown : false, flags : 0
+12-09 18:58:54.965 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:54.966 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:54.966 I/EasyWakeUpManager(32117): keycode: 39 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:54.966 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 39 , result : 1
+12-09 18:58:54.967 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=39 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:54.967 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476197935135, lux = 713, raw_adc=6793
+12-09 18:58:54.967 I/WindowManager(32117): wm_insets notifyInsetsControlChanged for:Window{66c9925 u0 com.huawei.contacts/com.android.contacts.activities.ContactEditorActivity}
+12-09 18:58:54.968 I/WindowManager(32117): reportResized : win = Window{4015be4 u0 InputMethod} drawState = HAS_DRAWN
+12-09 18:58:54.969 D/InsetsSourceConsumer(28504): ViewUI_insets setControl -> ITYPE_IME on com.huawei.contacts/com.android.contacts.activities.ContactEditorActivity
+12-09 18:58:54.971 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:54.971 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:54.971 I/InsetsController(21086): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][1600,80], mVisible=true}
+12-09 18:58:54.971 I/InsetsController(21086): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,2560][1600,2644], mVisible=true}
+12-09 18:58:54.972 E/OpenGLRenderer(21086): Unable to match the desired swap behavior.
+12-09 18:58:54.974 I/PhoneWindowManager(32117): interceptKeyTi keyCode=39 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:54.975 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:54.978 I/InsetsController(28504): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][1600,80], mVisible=true}
+12-09 18:58:54.978 I/InsetsController(28504): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,0][0,0], mVisible=false}
+12-09 18:58:54.979 I/HwViewRootImpl(32718): Add sceneId 97 topId: 99
+12-09 18:58:54.981 I/WindowManager(32117): wm_insets notifyInsetsControlChanged for:Window{66c9925 u0 com.huawei.contacts/com.android.contacts.activities.ContactEditorActivity}
+12-09 18:58:54.984 I/HwViewRootImpl(32718): remove sceneId 97 topId: 99
+12-09 18:58:54.985 D/PipController(32718): updateMovementBounds fromRotation=false rotation=0 outBounds=Rect(906, 1258 - 1560, 1626)
+12-09 18:58:54.985 I/BLASTBufferQueue(21086): [InputMethod#7](f:0,a:1) setNextTransaction: 0xb4000079ba11fd00, pending release 0
+12-09 18:58:54.986 I/BLASTBufferQueue(21086): [InputMethod#7](f:0,a:1) setTransactionCompleteCallback: frameNumber=2
+12-09 18:58:54.986 I/BLASTBufferQueue(21086): [InputMethod#7](f:1,a:1) onFrameAvailable: acquireNextBufferLocked nextTransactionSet=true.
+12-09 18:58:54.986 I/BLASTBufferQueue(21086): [InputMethod#7](f:0,a:2) acquireNextBufferLocked: apply later for next 0xb4000079ba11fd00, pending release 0, frame=2
+12-09 18:58:54.986 I/SurfaceComposerClient(21086): addTransactionCallback: callbackId=1073 type=1 listener=0xb400007936d51340 pid=21086 uid=10248.
+12-09 18:58:54.986 I/HwViewRootImpl(21086): removeInvalidNode all the node in jank list is out of time
+12-09 18:58:54.987 I/InsetsController(21086): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][1600,80], mVisible=true}
+12-09 18:58:54.987 I/InsetsController(21086): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,2560][1600,2644], mVisible=true}
+12-09 18:58:54.988 I/SurfaceComposerClient(32117): apply: callbackId=1073 listener=0xb4000079ba11d700 pid=32117 uid=1000.
+12-09 18:58:54.988 I/KStateManager(  332): send binder call message, called pid:21086, calling pid:[32117]
+12-09 18:58:54.995 I/DecorView(28504): updateColorViewInt type:0 size: 80 color:fff1f3f5 appColor:fff1f3f5
+12-09 18:58:54.996 I/SurfaceFlinger( 1193): setClientStateLocked: Layer InputMethod#109768: callbackId=1073 listener=0xb400007030636080
+12-09 18:58:54.997 I/TransactionCallbackInvoker( 1193): sendCallbacks: onTransactionCompleted commit callbackId=1073 listener=0xb400007030636080
+12-09 18:58:55.001 I/BLASTBufferQueue(21086): [InputMethod#7](f:0,a:1) transactionCallback: currFrameNumber=2 mTransactionCompleteFrameNumber=2
+12-09 18:58:55.001 I/BLASTBufferQueue(21086): [InputMethod#7](f:0,a:1) transactionCallback: send transactionCompleteCallback(2)
+12-09 18:58:55.011 I/HwViewRootImpl(28504): removeInvalidNode all the node in jank list is out of time
+12-09 18:58:55.012 D/InsetsSourceConsumer(28504): ViewUI_insets setControl -> ITYPE_IME on com.huawei.contacts/com.android.contacts.activities.ContactEditorActivity
+12-09 18:58:55.018 I/InsetsController(21086): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][1600,80], mVisible=true}
+12-09 18:58:55.018 I/InsetsController(21086): ViewUI_insets updateState new source: InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,2560][1600,2644], mVisible=true}
+12-09 18:58:55.020 E/OpenGLRenderer(21086): Unable to match the desired swap behavior.
+12-09 18:58:55.067 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476297923729, lux = 714, raw_adc=6793
+12-09 18:58:55.073 W/AwareLog(32117): CommonUtils: IOException when readFile!
+12-09 18:58:55.114 I/WindowManager(32117): Exit animation finished in Window{3489891 u0 PopupWindow:f98d389 EXITING}: remove=true
+12-09 18:58:55.117 I/WindowManager(32117): Removing Window{3489891 u0 PopupWindow:f98d389} from ActivityRecord{a9284c2 u0 com.huawei.contacts/com.android.contacts.activities.ContactEditorActivity t2157}
+12-09 18:58:55.129 I/Layer   ( 1193): [*#109771] reparent null
+12-09 18:58:55.130 I/Layer   ( 1193): [*#109770] reparent null
+12-09 18:58:55.130 I/Layer   ( 1193): [*#109773] reparent null
+12-09 18:58:55.130 I/Layer   ( 1193): setFlags: *#109771 hide
+12-09 18:58:55.131 I/Layer   ( 1193): *#109773: destroyed
+12-09 18:58:55.131 I/Layer   ( 1193): *#109770: destroyed
+12-09 18:58:55.136 I/Layer   ( 1193): *#109771: destroyed
+12-09 18:58:55.166 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476397932792, lux = 715, raw_adc=6798
+12-09 18:58:55.187 D/ProcessState(28935): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:55.189 D/HiTraceC(28935): entered HiTraceInit, Log Registered: 1
+12-09 18:58:55.192 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:40,action:0,isIntercept:false
+12-09 18:58:55.192 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 40, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:55.192 I/HwPhoneWindowManager(32117): intercept Key : 40, isdown : true, flags : 0
+12-09 18:58:55.192 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:55.192 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:55.192 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:55.192 I/EasyWakeUpManager(32117): keycode: 40 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:55.193 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:55.193 I/KeyCombinationManager(32117): Key 40 is not an interested key.
+12-09 18:58:55.193 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 40 , result : 1
+12-09 18:58:55.194 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=40 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:55.194 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:55.194 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:55.195 I/PhoneWindowManager(32117): interceptKeyTi keyCode=40 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:55.197 I/WifiNl80211Manager(32117): Noise: 0, Snr: -1, Chload: 0, rssi: -50, txBitrate: 573, rxBitrate: 573, frequency: 5785, UlDelay: 0, currentTxBytes: -620660509, currentTxPackets: 123199, currentTxFailed: 0, currentRxBytes: -1655804820, currentRxPackets: 57061367
+12-09 18:58:55.197 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:55.199 V/HwWifiServiceFactory(32117): get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@b513e58
+12-09 18:58:55.209 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:55.209 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:55.212 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:40,action:1,isIntercept:false
+12-09 18:58:55.212 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 40, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:55.213 I/HwPhoneWindowManager(32117): intercept Key : 40, isdown : false, flags : 0
+12-09 18:58:55.213 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:55.213 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:55.213 I/EasyWakeUpManager(32117): keycode: 40 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:55.214 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 40 , result : 1
+12-09 18:58:55.214 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=40 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:55.214 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:55.214 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:55.215 I/HwMSDPMovementManager( 5286): processModule
+12-09 18:58:55.215 I/HwMSDPMovementManager( 5286): getSupportedModule
+12-09 18:58:55.216 I/PhoneWindowManager(32117): interceptKeyTi keyCode=40 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:55.217 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:55.266 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476497931958, lux = 719, raw_adc=6786
+12-09 18:58:55.294 I/OllieMsgCenter( 3777): publishEvt=2135097353
+12-09 18:58:55.321 D/HwCommBoosterService( 3777): reportBoosterPara enter
+12-09 18:58:55.322 D/HwCommBoosterManager( 3777): reportBoosterPara enter
+12-09 18:58:55.322 D/HwCommBoosterManager( 3777): pluginId: 2
+12-09 18:58:55.323 D/HwCommBoosterManager( 3777): handleBoosterMessageSendModuleDataToPlugin enter
+12-09 18:58:55.367 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476597932115, lux = 722, raw_adc=6803
+12-09 18:58:55.405 D/ProcessState(28941): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:55.408 D/HiTraceC(28941): entered HiTraceInit, Log Registered: 1
+12-09 18:58:55.413 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:35,action:0,isIntercept:false
+12-09 18:58:55.413 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 35, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:55.413 I/HwPhoneWindowManager(32117): intercept Key : 35, isdown : true, flags : 0
+12-09 18:58:55.414 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:55.414 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:55.414 I/EasyWakeUpManager(32117): keycode: 35 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:55.414 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:55.415 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:55.415 I/KeyCombinationManager(32117): Key 35 is not an interested key.
+12-09 18:58:55.415 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 35 , result : 1
+12-09 18:58:55.417 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=35 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:55.417 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:55.417 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:55.419 I/PhoneWindowManager(32117): interceptKeyTi keyCode=35 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:55.421 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:55.430 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:55.430 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:55.433 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:35,action:1,isIntercept:false
+12-09 18:58:55.433 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 35, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:55.433 I/HwPhoneWindowManager(32117): intercept Key : 35, isdown : false, flags : 0
+12-09 18:58:55.434 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:55.434 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:55.434 I/EasyWakeUpManager(32117): keycode: 35 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:55.435 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 35 , result : 1
+12-09 18:58:55.435 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=35 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:55.435 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:55.435 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:55.437 I/PhoneWindowManager(32117): interceptKeyTi keyCode=35 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:55.438 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:55.441 I/HwConnectivityServiceEx(32117): set 10214, metered: false, value: false
+12-09 18:58:55.466 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476697925396, lux = 726, raw_adc=6783
+12-09 18:58:55.567 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476797924042, lux = 728, raw_adc=6800
+12-09 18:58:55.607 D/ProcessState(28948): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:55.610 D/HiTraceC(28948): entered HiTraceInit, Log Registered: 1
+12-09 18:58:55.614 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:33,action:0,isIntercept:false
+12-09 18:58:55.614 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 33, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:55.614 I/HwPhoneWindowManager(32117): intercept Key : 33, isdown : true, flags : 0
+12-09 18:58:55.614 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:55.614 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:55.615 I/EasyWakeUpManager(32117): keycode: 33 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:55.615 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:55.615 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:55.615 I/KeyCombinationManager(32117): Key 33 is not an interested key.
+12-09 18:58:55.615 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 33 , result : 1
+12-09 18:58:55.616 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=33 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:55.616 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:55.616 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:55.618 I/PhoneWindowManager(32117): interceptKeyTi keyCode=33 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:55.620 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:55.623 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:55.623 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:55.624 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:33,action:1,isIntercept:false
+12-09 18:58:55.624 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 33, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:55.624 I/HwPhoneWindowManager(32117): intercept Key : 33, isdown : false, flags : 0
+12-09 18:58:55.625 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:55.625 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:55.625 I/EasyWakeUpManager(32117): keycode: 33 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:55.626 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 33 , result : 1
+12-09 18:58:55.627 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=33 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:55.627 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:55.627 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:55.629 I/PhoneWindowManager(32117): interceptKeyTi keyCode=33 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:55.630 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:55.666 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476897923573, lux = 726, raw_adc=6804
+12-09 18:58:55.767 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077476997923208, lux = 727, raw_adc=6821
+12-09 18:58:55.804 I/TrafficMonitor(32117): expired arrive. level:-1
+12-09 18:58:55.805 I/TrafficMonitor(32117): during_ms:2003,period_ms:2000
+12-09 18:58:55.805 I/TrafficMonitor(32117): count:347,rx_sum:0,tx_sum:1,rxBytes:0,during_ms:2003,rx_speed:0.0,tx_speed:29.955067398901647,rto:0.0
+12-09 18:58:55.805 I/HuaweiWifiWatchdogStateMachine(32117): Get speed information rx_speed = 0 ,tx_speed = 29 ,isSpeedOk = false ,mBestSpeedInPeriod = 0
+12-09 18:58:55.861 I/HwMSDPMovementManager( 4187): processModule
+12-09 18:58:55.862 I/HwMSDPMovementManager( 4187): getSupportedModule
+12-09 18:58:55.867 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477097949615, lux = 728, raw_adc=6816
+12-09 18:58:55.966 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477197923521, lux = 727, raw_adc=6825
+12-09 18:58:55.993 I/HwSearchService( 1019): [IndexServiceGuarderHandler]: IndexRAMMonitor: 31MB ram is used, in which summary.code=3MB, summary.stack=0MB, summary.graphics=0MB, summary.java-heap=3MB, summary.native-heap=4MB, summary.system=15MB, summary.total-pss=31MB, summary.private-other=4MB, summary.total-swap=35MB, 
+12-09 18:58:56.034 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:56.034 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:56.067 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477297922844, lux = 726, raw_adc=6812
+12-09 18:58:56.167 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477397923417, lux = 727, raw_adc=6810
+12-09 18:58:56.182 D/AwareLog( 1785): iawared: WorkingsetProcessCommand subCmd = 352, userId=10036, pid=28504, com.huawei.contacts
+12-09 18:58:56.182 D/AwareLog( 1785): iawared: WorkingsetStop com.huawei.contacts
+12-09 18:58:56.212 D/HwMSDPMovementManager( 5286): user id:0
+12-09 18:58:56.213 I/HwMSDPMovementManager( 5286): HwMSDPMovementSDK Version = 11.0.10 isSystemUser : true Client:com.huawei.hiai
+12-09 18:58:56.213 D/HwMSDPMovementManager( 5286): user id:0
+12-09 18:58:56.213 I/HwMSDPMovementManager( 5286): isConnectedMsdp: true isClientConnected:false
+12-09 18:58:56.213 I/HwMSDPMovementManager( 5286): disConnectService
+12-09 18:58:56.213 I/HwMSDPMovementManager( 5286): unregisterSink
+12-09 18:58:56.215 I/HwMSDPMovementManager( 5286): unregisterSink result = true
+12-09 18:58:56.217 I/AppManager(  332): remove dependency: EventID=167 Pkg=com.huawei.HwOPServer Value1=5286 Value2=1019 Value3=service Pid=32117
+12-09 18:58:56.218 I/HwMSDPMovementManager( 5286): processModule
+12-09 18:58:56.218 I/HwMSDPMovementManager( 5286): getSupportedModule
+12-09 18:58:56.220 W/CAWARENESS_34472_MsdpMotionWrapper( 5286): onServiceDisconnected isNormalDie: true
+12-09 18:58:56.221 I/HwMSDPMovementManager( 5286): mMovementThread quitSafely
+12-09 18:58:56.221 I/HwMSDPMovementManager( 5286): disConnectService true
+12-09 18:58:56.221 I/HwMSDPMovementManager( 5286): initHandler
+12-09 18:58:56.222 D/FLTAG_SC( 5286): bindService from Intent: Intent { cmp=com.huawei.msdp/.movement.HwMSDPMovementService }
+12-09 18:58:56.222 I/FLTAG_FM( 5286): getRequireFeature it maybe not in a feature:com.huawei.msdp.movement.HwMSDPMovementService
+12-09 18:58:56.222 D/FLTAG_SC( 5286): Feature cannot been obtained
+12-09 18:58:56.222 D/FLTAG_SC( 5286): Cannot resolve service information from features: Intent { cmp=com.huawei.msdp/.movement.HwMSDPMovementService }
+12-09 18:58:56.226 I/ActivityManager(32117): power push bindservice callingPkg:com.huawei.hiai, pkg:com.huawei.msdp, callerApp pid:5286, pid:1019
+12-09 18:58:56.226 I/HwMSDPMovementManager( 5286): onServiceConnected
+12-09 18:58:56.226 I/HwMSDPMovementManager( 5286): bindService
+12-09 18:58:56.226 I/CAWARENESS_34472_MsdpMotionWrapper( 5286): connect service true
+12-09 18:58:56.227 I/HwMSDPMovementManager( 5286): notifyServiceDied
+12-09 18:58:56.227 I/HwMSDPMovementManager( 5286): registerSink
+12-09 18:58:56.228 I/HwMSDPMovementManager( 5286): registerSink result = true
+12-09 18:58:56.228 I/HwMSDPMovementManager( 5286): processModule
+12-09 18:58:56.228 I/HwMSDPMovementManager( 5286): getSupportedModule
+12-09 18:58:56.266 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477497923729, lux = 728, raw_adc=6783
+12-09 18:58:56.297 D/ProcessState(28957): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:56.299 D/HiTraceC(28957): entered HiTraceInit, Log Registered: 1
+12-09 18:58:56.303 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:8,action:0,isIntercept:false
+12-09 18:58:56.303 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 8, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:56.303 I/HwPhoneWindowManager(32117): intercept Key : 8, isdown : true, flags : 0
+12-09 18:58:56.303 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:56.303 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:56.303 I/EasyWakeUpManager(32117): keycode: 8 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:56.303 I/KeyCombinationManager(32117): Key 8 is not an interested key.
+12-09 18:58:56.303 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 8 , result : 1
+12-09 18:58:56.303 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:56.303 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:56.304 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=8 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:56.304 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:56.304 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:56.305 I/PhoneWindowManager(32117): interceptKeyTi keyCode=8 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:56.306 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:56.309 D/HeapGCOptimizerV2#Native( 8432): Heap SetIdealFootprint is called, origin: 273011208, new :289788424
+12-09 18:58:56.309 D/IspeechIme(21086): associate hit chars=1 count=19
+12-09 18:58:56.310 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:56.310 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:56.320 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:8,action:1,isIntercept:false
+12-09 18:58:56.320 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 8, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:56.320 I/HwPhoneWindowManager(32117): intercept Key : 8, isdown : false, flags : 0
+12-09 18:58:56.321 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:56.321 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:56.321 I/EasyWakeUpManager(32117): keycode: 8 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:56.321 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 8 , result : 1
+12-09 18:58:56.321 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=8 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:56.322 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:56.322 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:56.323 I/PhoneWindowManager(32117): interceptKeyTi keyCode=8 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:56.323 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:56.324 D/HwCommBoosterService( 3777): reportBoosterPara enter
+12-09 18:58:56.325 D/HwCommBoosterManager( 3777): reportBoosterPara enter
+12-09 18:58:56.325 D/HwCommBoosterManager( 3777): pluginId: 2
+12-09 18:58:56.325 D/HwCommBoosterManager( 3777): handleBoosterMessageSendModuleDataToPlugin enter
+12-09 18:58:56.367 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477597923417, lux = 727, raw_adc=6794
+12-09 18:58:56.467 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477697932323, lux = 727, raw_adc=6784
+12-09 18:58:56.567 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477797931958, lux = 727, raw_adc=6819
+12-09 18:58:56.666 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477897929354, lux = 727, raw_adc=6814
+12-09 18:58:56.707 I/HwConnectivityServiceEx(32117): set 10231, metered: false, value: false
+12-09 18:58:56.720 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:56.720 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:56.766 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077477997925917, lux = 728, raw_adc=6812
+12-09 18:58:56.775 D/ProcessState(28969): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:56.777 D/HiTraceC(28969): entered HiTraceInit, Log Registered: 1
+12-09 18:58:56.780 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:44,action:0,isIntercept:false
+12-09 18:58:56.780 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 44, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:56.781 I/HwPhoneWindowManager(32117): intercept Key : 44, isdown : true, flags : 0
+12-09 18:58:56.781 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:56.781 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:56.781 I/EasyWakeUpManager(32117): keycode: 44 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:56.781 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:56.782 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:56.782 I/KeyCombinationManager(32117): Key 44 is not an interested key.
+12-09 18:58:56.782 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 44 , result : 1
+12-09 18:58:56.783 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=44 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:56.783 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:56.784 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:56.785 I/PhoneWindowManager(32117): interceptKeyTi keyCode=44 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:56.787 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:56.798 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:56.798 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:56.811 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:44,action:1,isIntercept:false
+12-09 18:58:56.811 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 44, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:56.811 I/HwPhoneWindowManager(32117): intercept Key : 44, isdown : false, flags : 0
+12-09 18:58:56.812 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:56.812 I/TrafficMonitor(32117): update:rxPkts:4,txPkts:2,rxBytes:269,txBytes:173
+12-09 18:58:56.812 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:56.812 I/EasyWakeUpManager(32117): keycode: 44 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:56.812 I/TrafficMonitor(32117): gettimer:interval=2000
+12-09 18:58:56.812 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 44 , result : 1
+12-09 18:58:56.813 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=44 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:56.813 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:56.813 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:56.815 I/PhoneWindowManager(32117): interceptKeyTi keyCode=44 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:56.816 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:56.832 D/OpenGLRenderer(21086): gpu complete is not signaled
+12-09 18:58:56.867 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478097923729, lux = 727, raw_adc=6804
+12-09 18:58:56.869 I/HwMSDPMovementManager( 4187): processModule
+12-09 18:58:56.869 I/HwMSDPMovementManager( 4187): getSupportedModule
+12-09 18:58:56.946 I/LooperFactory( 1557): buildLooper:DfxReporterAsyncMsg
+12-09 18:58:56.947 E/DfxTypeStatisticCntHdl( 1557): state is null, nothing to be handled
+12-09 18:58:56.948 D/SoftBusLnn( 1557): JNIGetDeviceIdByNetworkId networkIdCstr = 9b73
+12-09 18:58:56.967 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478197923052, lux = 728, raw_adc=6821
+12-09 18:58:57.007 D/ProcessState(28975): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:57.010 D/HiTraceC(28975): entered HiTraceInit, Log Registered: 1
+12-09 18:58:57.013 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:51,action:0,isIntercept:false
+12-09 18:58:57.014 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 51, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:57.014 I/HwPhoneWindowManager(32117): intercept Key : 51, isdown : true, flags : 0
+12-09 18:58:57.014 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:57.014 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:57.015 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:57.015 I/EasyWakeUpManager(32117): keycode: 51 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:57.015 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:57.015 I/KeyCombinationManager(32117): Key 51 is not an interested key.
+12-09 18:58:57.015 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 51 , result : 1
+12-09 18:58:57.016 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=51 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:57.016 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:57.017 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:57.018 I/PhoneWindowManager(32117): interceptKeyTi keyCode=51 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:57.020 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:57.033 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:57.034 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:57.060 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:51,action:1,isIntercept:false
+12-09 18:58:57.061 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 51, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:57.061 I/HwPhoneWindowManager(32117): intercept Key : 51, isdown : false, flags : 0
+12-09 18:58:57.062 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:57.062 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:57.062 I/EasyWakeUpManager(32117): keycode: 51 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:57.063 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 51 , result : 1
+12-09 18:58:57.063 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=51 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:57.064 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:57.064 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:57.066 I/PhoneWindowManager(32117): interceptKeyTi keyCode=51 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:57.066 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478297924146, lux = 727, raw_adc=6808
+12-09 18:58:57.067 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:57.080 W/AwareLog(32117): AwareMem_Reclaim: generateCompressList procsGroups error!
+12-09 18:58:57.085 D/hwpged  ( 1785): HibSTrategy::HibStrategySwapCandidateProcessAdd packageName com.huawei.magazine
+12-09 18:58:57.085 I/WifiNl80211Manager(32117): Noise: 0, Snr: -1, Chload: 0, rssi: -49, txBitrate: 573, rxBitrate: 573, frequency: 5785, UlDelay: 0, currentTxBytes: -620660308, currentTxPackets: 123201, currentTxFailed: 0, currentRxBytes: -1655804551, currentRxPackets: 57061371
+12-09 18:58:57.085 D/HuaweiWifiWatchdogStateMachine(32117): nothing to do
+12-09 18:58:57.086 I/HuaweiWifiWatchdogStateMachine(32117): high data flow: protection_counter = 0,  not_detect_counter = 328
+12-09 18:58:57.086 I/PGServer(  332): getTopFrontApp. calling pkg: android
+12-09 18:58:57.086 I/HuaweiWifiWatchdogStateMachine(32117): high data flow scenario: 0 --> 0 rx rate =6KB/s
+12-09 18:58:57.086 I/HuaweiWifiWatchdogStateMachine(32117): POta txb txg rxg:0, 3, 0. Lr =0% Totpkt=3
+12-09 18:58:57.086 I/WiFi_PRO(32117): MSG_RETURN_AP_CURRY_RSSI rssi = -49
+12-09 18:58:57.086 I/QosMonitor(32117): queryRtt: rttType = 3
+12-09 18:58:57.087 I/QosMonitor(32117): call ctrlHwWifiNetwork
+12-09 18:58:57.087 D/hwpged  ( 1785): HibSTrategy::HibStrategySwapCandidateProcessAdd packageName com.huawei.magazine
+12-09 18:58:57.088 I/QosMonitor(32117): postEventFromNative: msg=100,arg1=4,arg2=10
+12-09 18:58:57.088 I/QosMonitor(32117): call ctrlHwWifiNetwork
+12-09 18:58:57.088 I/HwDualBandManager(32117): handle2gApStrongWifiRssiChange
+12-09 18:58:57.088 I/PGServer(  332): getTopFrontApp. calling pkg: android
+12-09 18:58:57.088 I/QosMonitor(32117): postEventFromNative: msg=100,arg1=0,arg2=10
+12-09 18:58:57.088 V/HwWifiServiceFactory(32117): get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@b513e58
+12-09 18:58:57.089 I/MQoS    (32117): rtt=360,tcpTxPkts=13524240,tcpRxPkts=20767365
+12-09 18:58:57.089 I/HwConnectivityServiceEx(32117): set 1000, metered: false, value: false
+12-09 18:58:57.089 I/HuaweiWifiWatchdogStateMachine(32117): PTcp RTT:360, rtt pkt=34, tcp_rx=4, tcp_tx=2, tcp_reTran=0, rtRate=0
+12-09 18:58:57.089 I/HuaweiWifiWatchdogStateMachine(32117): start computeQosLevel tcpRtt = 360 ,rssi = -49 ,mBestSpeedInPeriod = 0
+12-09 18:58:57.089 I/HuaweiWifiWatchdogStateMachine(32117): smoothConsecutiveQosResults, currentQosLevel = 3
+12-09 18:58:57.090 I/QosMonitor(32117): resetRtt: rttType = 3
+12-09 18:58:57.090 I/QosMonitor(32117): call ctrlHwWifiNetwork
+12-09 18:58:57.090 D/hwpged  ( 1785): HibSTrategy::HibStrategySwapCandidateProcessAdd packageName com.ispeech.ime
+12-09 18:58:57.092 I/PGServer(  332): getTopFrontApp. calling pkg: android
+12-09 18:58:57.092 I/MQoS    (32117): QOS_level:0(0),wifi-link;SIM error;use level-0
+12-09 18:58:57.092 W/AwareLog(32117): AwareMem_SystemTrimAction: system trim function is close
+12-09 18:58:57.167 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478397923260, lux = 728, raw_adc=6785
+12-09 18:58:57.230 I/HwMSDPMovementManager( 5286): processModule
+12-09 18:58:57.230 I/HwMSDPMovementManager( 5286): getSupportedModule
+12-09 18:58:57.266 D/ProcessState(28981): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:57.266 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478497934979, lux = 727, raw_adc=6813
+12-09 18:58:57.269 D/HiTraceC(28981): entered HiTraceInit, Log Registered: 1
+12-09 18:58:57.272 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:48,action:0,isIntercept:false
+12-09 18:58:57.272 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 48, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:57.272 I/HwPhoneWindowManager(32117): intercept Key : 48, isdown : true, flags : 0
+12-09 18:58:57.273 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:57.273 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:57.273 I/EasyWakeUpManager(32117): keycode: 48 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:57.273 I/KeyCombinationManager(32117): Key 48 is not an interested key.
+12-09 18:58:57.273 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 48 , result : 1
+12-09 18:58:57.273 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:57.273 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:57.274 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=48 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:57.275 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:57.275 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:57.276 I/PhoneWindowManager(32117): interceptKeyTi keyCode=48 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:57.278 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:57.289 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:57.289 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:57.296 I/OllieMsgCenter( 3777): publishEvt=2135097353
+12-09 18:58:57.298 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:48,action:1,isIntercept:false
+12-09 18:58:57.299 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 48, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:57.299 I/HwPhoneWindowManager(32117): intercept Key : 48, isdown : false, flags : 0
+12-09 18:58:57.299 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:57.300 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:57.300 I/EasyWakeUpManager(32117): keycode: 48 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:57.300 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 48 , result : 1
+12-09 18:58:57.300 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=48 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:57.300 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:57.300 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:57.302 I/PhoneWindowManager(32117): interceptKeyTi keyCode=48 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:57.303 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:57.327 D/HwCommBoosterService( 3777): reportBoosterPara enter
+12-09 18:58:57.329 D/HwCommBoosterManager( 3777): reportBoosterPara enter
+12-09 18:58:57.329 D/HwCommBoosterManager( 3777): pluginId: 2
+12-09 18:58:57.329 D/HwCommBoosterManager( 3777): handleBoosterMessageSendModuleDataToPlugin enter
+12-09 18:58:57.367 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478597923573, lux = 728, raw_adc=6800
+12-09 18:58:57.467 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478697923104, lux = 726, raw_adc=6806
+12-09 18:58:57.470 D/ProcessState(28987): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:57.471 D/HiTraceC(28987): entered HiTraceInit, Log Registered: 1
+12-09 18:58:57.473 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:45,action:0,isIntercept:false
+12-09 18:58:57.474 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 45, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:57.474 I/HwPhoneWindowManager(32117): intercept Key : 45, isdown : true, flags : 0
+12-09 18:58:57.474 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:57.474 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:57.474 I/EasyWakeUpManager(32117): keycode: 45 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:57.474 I/KeyCombinationManager(32117): Key 45 is not an interested key.
+12-09 18:58:57.474 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 45 , result : 1
+12-09 18:58:57.475 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:57.475 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:57.475 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=45 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:57.475 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:57.475 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:57.476 I/PhoneWindowManager(32117): interceptKeyTi keyCode=45 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:57.478 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:57.482 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:57.482 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:57.483 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:45,action:1,isIntercept:false
+12-09 18:58:57.483 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 45, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:57.483 I/HwPhoneWindowManager(32117): intercept Key : 45, isdown : false, flags : 0
+12-09 18:58:57.483 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:57.483 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:57.483 I/EasyWakeUpManager(32117): keycode: 45 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:57.483 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 45 , result : 1
+12-09 18:58:57.484 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=45 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:57.484 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:57.484 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:57.485 I/PhoneWindowManager(32117): interceptKeyTi keyCode=45 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:57.486 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:57.494 I/HwConnectivityServiceEx(32117): set 10214, metered: false, value: false
+12-09 18:58:57.567 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478797932375, lux = 728, raw_adc=6795
+12-09 18:58:57.667 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478897932323, lux = 727, raw_adc=6810
+12-09 18:58:57.767 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077478997923052, lux = 727, raw_adc=6806
+12-09 18:58:57.867 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479097925656, lux = 727, raw_adc=6793
+12-09 18:58:57.876 I/HwMSDPMovementManager( 4187): processModule
+12-09 18:58:57.877 I/HwMSDPMovementManager( 4187): getSupportedModule
+12-09 18:58:57.902 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:57.902 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:57.968 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479197923677, lux = 727, raw_adc=6802
+12-09 18:58:58.042 I/OllieMsgCenter( 3777): publishEvt=2135097345
+12-09 18:58:58.044 E/SpeedLimitTestNotifier( 3777): mIsTopActivity false
+12-09 18:58:58.066 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479297924042, lux = 726, raw_adc=6807
+12-09 18:58:58.075 W/AwareLog(32117): CommonUtils: IOException when readFile!
+12-09 18:58:58.162 D/ProcessState(28995): Binder ioctl to enable oneway spam detection failed: Invalid argument
+12-09 18:58:58.164 D/HiTraceC(28995): entered HiTraceInit, Log Registered: 1
+12-09 18:58:58.166 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479397946958, lux = 727, raw_adc=6789
+12-09 18:58:58.167 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:8,action:0,isIntercept:false
+12-09 18:58:58.167 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 8, down = true, isSupVolumnkeyAnswerCall = false
+12-09 18:58:58.167 I/HwPhoneWindowManager(32117): intercept Key : 8, isdown : true, flags : 0
+12-09 18:58:58.168 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:58.168 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:58.168 I/EasyWakeUpManager(32117): keycode: 8 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:58.168 D/AwareLog( 1785): iawared: pause rcc and gpu compress
+12-09 18:58:58.168 W/AwareLog( 1785): iawared: ChangePropertyContent open /proc/gmc/device0/cancel fail errno(2)!
+12-09 18:58:58.168 I/KeyCombinationManager(32117): Key 8 is not an interested key.
+12-09 18:58:58.168 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 8 , result : 1
+12-09 18:58:58.169 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=8 isActionDown=true repeatCount=0 isInjected=true
+12-09 18:58:58.170 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:58.170 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:58.171 I/PhoneWindowManager(32117): interceptKeyTi keyCode=8 down=true repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:58.173 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:58.174 D/IspeechIme(21086): phrase_learn skipped reason=disabled
+12-09 18:58:58.176 D/IspeechIme(21086): associate hit chars=1 count=21
+12-09 18:58:58.177 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:58.177 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:58.188 I/HwPhoneWindowManager(32117): innerInterceptKeyBeforeQueueing keycode:8,action:1,isIntercept:false
+12-09 18:58:58.188 D/HwCustPhoneWindowManager(32117): answer call by keyCode = 8, down = false, isSupVolumnkeyAnswerCall = false
+12-09 18:58:58.188 I/HwPhoneWindowManager(32117): intercept Key : 8, isdown : false, flags : 0
+12-09 18:58:58.188 I/HwPhoneWindowManager(32117): enter wakeupNoteEditor
+12-09 18:58:58.189 E/EasyWakeUpManager(32117): enter wakeUpDoing !
+12-09 18:58:58.189 I/EasyWakeUpManager(32117): keycode: 8 minKeyCode: 131 maxKeyCode: 142
+12-09 18:58:58.189 I/PhoneWindowManager(32117): interceptKeyBeforeQueueing: key 8 , result : 1
+12-09 18:58:58.189 I/HwPhoneWindowManager(32117): interceptKeyTi keyCode=8 isActionDown=false repeatCount=0 isInjected=true
+12-09 18:58:58.189 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--begin
+12-09 18:58:58.190 I/HwPhoneWindowManager(32117): isHardwareKeyboardConnected--end
+12-09 18:58:58.191 I/PhoneWindowManager(32117): interceptKeyTi keyCode=8 down=false repeatCount=0 keyguardOn=false canceled=false
+12-09 18:58:58.191 V/InputMethodManager(28504): dispatchInputEvent
+12-09 18:58:58.199 D/OpenGLRenderer(21086): gpu complete is not signaled
+12-09 18:58:58.209 I/WifiNl80211Manager(32117): Noise: 0, Snr: -1, Chload: 0, rssi: -49, txBitrate: 573, rxBitrate: 573, frequency: 5785, UlDelay: 0, currentTxBytes: -620660232, currentTxPackets: 123202, currentTxFailed: 0, currentRxBytes: -1655804497, currentRxPackets: 57061372
+12-09 18:58:58.211 V/HwWifiServiceFactory(32117): get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@b513e58
+12-09 18:58:58.229 W/CAWARENESS_34472_MsdpMotionWrapper( 5286): already connect 3 times, quit
+12-09 18:58:58.234 I/HwMSDPMovementManager( 5286): processModule
+12-09 18:58:58.234 I/HwMSDPMovementManager( 5286): getSupportedModule
+12-09 18:58:58.266 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479497924510, lux = 727, raw_adc=6772
+12-09 18:58:58.331 D/HwCommBoosterService( 3777): reportBoosterPara enter
+12-09 18:58:58.332 D/HwCommBoosterManager( 3777): reportBoosterPara enter
+12-09 18:58:58.332 D/HwCommBoosterManager( 3777): pluginId: 2
+12-09 18:58:58.333 D/HwCommBoosterManager( 3777): handleBoosterMessageSendModuleDataToPlugin enter
+12-09 18:58:58.367 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479597923469, lux = 726, raw_adc=6825
+12-09 18:58:58.468 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479697923156, lux = 726, raw_adc=6802
+12-09 18:58:58.567 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479797924302, lux = 728, raw_adc=6802
+12-09 18:58:58.585 I/ContentPermission(28504): authority:com.android.contacts mPermissionType = 1
+12-09 18:58:58.585 V/StubController(28504): hsm should not control this permission: 1
+12-09 18:58:58.667 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479897923625, lux = 728, raw_adc=6793
+12-09 18:58:58.767 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077479997932167, lux = 727, raw_adc=6805
+12-09 18:58:58.817 I/TrafficMonitor(32117): update:rxPkts:1,txPkts:1,rxBytes:54,txBytes:62
+12-09 18:58:58.818 I/TrafficMonitor(32117): gettimer:interval=2000
+12-09 18:58:58.846 I/SoftBusComm( 1557): LoopTask[Heartbeat-Looper], get message. handle=LnnHbFsm-0,what=1,arg1=4,msgSize=1,time=594029321479
+12-09 18:58:58.847 D/SoftBusComm( 1557): LoopTask[Heartbeat-Looper], HandleMessage message. handle=LnnHbFsm-0,what=1
+12-09 18:58:58.847 D/SoftBusLnn( 1557): [LnnDumpHbMgrRecvList] DumpRecvList count:1 [i:1, udidHash:a274, deviceType:PHONE, ConnectionAddrType:02, weight:512, masterWeight:3909, lastRecvTime:593736671]
+12-09 18:58:58.851 D/SoftBusLnn( 1557): [LnnDumpHbOnlineNodeList] DumpOnlineNodeList count:1 [i:1, deviceName:Mate 60 Pro, deviceTypeId:14, deviceTypeStr:PHONE, masterWeight:2098, discoveryType:4, oldTimeStamp:593736671]
+12-09 18:58:58.851 D/SoftBusLnn( 1557): SendEachSeparately enter, hbType=4 isRelayV0=0
+12-09 18:58:58.851 D/SoftBusLnn( 1557): LnnPostSendBeginMsgToHbFsm enter hbType=4, isSyncData=0
+12-09 18:58:58.851 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594029327386 us
+12-09 18:58:58.852 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.852 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.852 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.853 D/SoftBusLnn( 1557): LnnPostSendEndMsgToHbFsm enter hbType=4
+12-09 18:58:58.853 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594031328777 us
+12-09 18:58:58.853 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.853 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.853 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.853 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.853 D/SoftBusLnn( 1557): LnnPostSendBeginMsgToHbFsm enter hbType=4, isSyncData=0
+12-09 18:58:58.853 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594031329473 us
+12-09 18:58:58.854 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.854 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.854 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.854 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.854 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.854 D/SoftBusLnn( 1557): LnnPostSendEndMsgToHbFsm enter hbType=4
+12-09 18:58:58.854 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594033330159 us
+12-09 18:58:58.854 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.854 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.854 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.855 D/SoftBusLnn( 1557): LnnPostSendBeginMsgToHbFsm enter hbType=4, isSyncData=0
+12-09 18:58:58.855 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594033330928 us
+12-09 18:58:58.855 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.855 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.856 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.856 D/SoftBusLnn( 1557): LnnPostSendEndMsgToHbFsm enter hbType=4
+12-09 18:58:58.856 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594035331803 us
+12-09 18:58:58.856 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.856 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.856 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.856 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.856 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594035331803
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=6,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.857 D/SoftBusLnn( 1557): LnnPostSendBeginMsgToHbFsm enter hbType=4, isSyncData=0
+12-09 18:58:58.857 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594035332967 us
+12-09 18:58:58.857 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.857 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.858 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594035331803
+12-09 18:58:58.858 D/SoftBusComm( 1557): DumpLooper. i=6,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594035332967
+12-09 18:58:58.858 D/SoftBusComm( 1557): DumpLooper. i=7,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.858 D/SoftBusLnn( 1557): LnnPostSendEndMsgToHbFsm enter hbType=4
+12-09 18:58:58.858 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594037334021 us
+12-09 18:58:58.858 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.858 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.858 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.858 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.858 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.859 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.859 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594035331803
+12-09 18:58:58.859 D/SoftBusComm( 1557): DumpLooper. i=6,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594035332967
+12-09 18:58:58.859 D/SoftBusComm( 1557): DumpLooper. i=7,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594037334021
+12-09 18:58:58.859 D/SoftBusComm( 1557): DumpLooper. i=8,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.859 D/SoftBusLnn( 1557): LnnPostSendBeginMsgToHbFsm enter hbType=4, isSyncData=1
+12-09 18:58:58.859 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594037335178 us
+12-09 18:58:58.859 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.859 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.859 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594035331803
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=6,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594035332967
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=7,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594037334021
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=8,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594037335178
+12-09 18:58:58.860 D/SoftBusComm( 1557): DumpLooper. i=9,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.860 D/SoftBusLnn( 1557): LnnPostSendEndMsgToHbFsm enter hbType=4
+12-09 18:58:58.861 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594039336568 us
+12-09 18:58:58.861 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594035331803
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=6,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594035332967
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=7,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594037334021
+12-09 18:58:58.861 D/SoftBusComm( 1557): DumpLooper. i=8,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594037335178
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=9,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594039336568
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=10,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.862 D/SoftBusLnn( 1557): SendEachSeparately exit
+12-09 18:58:58.862 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594039337886 us
+12-09 18:58:58.862 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.862 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594035331803
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=6,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594035332967
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=7,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594037334021
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=8,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594037335178
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=9,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594039336568
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=10,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594039337886
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=11,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.863 I/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime what =1 time= 594329339147 us
+12-09 18:58:58.863 D/SoftBusComm( 1557): [Heartbeat-Looper]PostMessageAtTime. insert
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=0,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594029327386
+12-09 18:58:58.863 D/SoftBusComm( 1557): DumpLooper. i=1,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594031328777
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=2,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594031329473
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=3,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594033330159
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=4,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594033330928
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=5,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594035331803
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=6,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594035332967
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=7,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594037334021
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=8,handler=LnnHbFsm-0,what =1,arg1=5 arg2=0, time=594037335178
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=9,handler=LnnHbFsm-0,what =1,arg1=6 arg2=0, time=594039336568
+12-09 18:58:58.864 D/SoftBusComm( 1557): DumpLooper. i=10,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594039337886
+12-09 18:58:58.865 D/SoftBusComm( 1557): DumpLooper. i=11,handler=LnnHbFsm-0,what =1,arg1=7 arg2=0, time=594058672686
+12-09 18:58:58.865 D/SoftBusComm( 1557): DumpLooper. i=12,handler=LnnHbFsm-0,what =1,arg1=4 arg2=0, time=594329339147
+12-09 18:58:58.865 D/SoftBusLnn( 1557): HB post next loop msg, delayMillis: 300000
+12-09 18:58:58.865 I/SoftBusLnn( 1557): HB FSM process msg(4) succ, state=2
+12-09 18:58:58.865 I/SoftBusComm( 1557): LoopTask[Heartbeat-Looper], after HandleMessage message. what=1,arg1=4
+12-09 18:58:58.865 I/SoftBusComm( 1557): LoopTask[Heartbeat-Looper], get message. handle=LnnHbFsm-0,what=1,arg1=5,msgSize=12,time=594029327386
+12-09 18:58:58.865 D/SoftBusComm( 1557): LoopTask[Heartbeat-Looper], HandleMessage message. handle=LnnHbFsm-0,what=1
+12-09 18:58:58.866 I/devicemonitor( 1557): getBTState is true
+12-09 18:58:58.866 D/SoftBusLnn( 1557): HB ble send once begin, advSeq:5
+12-09 18:58:58.866 D/SoftBusLnn( 1557): HB ble is scanning
+12-09 18:58:58.866 D/SoftBusLnn( 1557): HbBleStartAdvertise enter custData->hbType=4
+12-09 18:58:58.866 D/SoftBusLnn( 1557): HB get accountHash [d7 d4]
+12-09 18:58:58.866 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077480097935031, lux = 727, raw_adc=6796
+12-09 18:58:58.868 D/SoftBusLnn( 1557): HB build ble broadcast, enable coc
+12-09 18:58:58.868 D/SoftBusLnn( 1557): HB build ble broadcast, rsp data[0] = 15, data[1] = 4
+12-09 18:58:58.869 D/SoftBusLnn( 1557): HB build ble broadcast, enable ble direct online
+12-09 18:58:58.869 D/SoftBusLnn( 1557): HbSetBleCustAdvData enter isSyncData=0
+12-09 18:58:58.869 D/SoftBusLnn( 1557): dataLen=24 advDataLen=24
+12-09 18:58:58.869 I/SoftBusLnn( 1557): >> heartbeat(HB) OnTick syncData:0 [head:, data:0605a8d7d40a0054080002111305a261fe15d813010f4505, res:0f04]
+12-09 18:58:58.869 D/SoftBusLnn( 1557): HbBleAdvDataCb callback advId:2
+12-09 18:58:58.884 I/HwMSDPMovementManager( 4187): processModule
+12-09 18:58:58.932 I/OhNativeBleApiAdapter( 1557): startAdvertise advId: 2
+12-09 18:58:58.933 D/OhNativeBleApiAdapter( 1557): buildAdvSetParam interval =32
+12-09 18:58:58.935 E/OhNativeBleApiAdapter( 1557): err setInterval
+12-09 18:58:58.936 D/OhNativeBleApiAdapter( 1557): buildAdvSetParam advType =0
+12-09 18:58:58.936 D/OhNativeBleApiAdapter( 1557): getDuration = 0
+12-09 18:58:58.936 D/OhNativeAdvtiseCallback( 1557): enableAdvertising needs to be restarted, since last time:290019079473
+12-09 18:58:58.937 D/OhNativeBleApiAdapter( 1557): startAdvertise need restart
+12-09 18:58:58.937 I/BluetoothLeAdvertiser( 1557): stopAdvertisingSet, calling package name = com.huawei.nearby callback = com.huawei.hwddmp.adapter.OhNativeAdvtiseCallback@4a5bf9e
+12-09 18:58:58.944 I/bt_btm  ( 6329): remove adv inst_id 0
+12-09 18:58:58.945 I/BluetoothLeAdvertiser( 1557): startAdvertisingSet, calling package name = com.huawei.nearby
+12-09 18:58:58.945 I/BluetoothAdapter( 1557): isLeEnabled(): ON
+12-09 18:58:58.945 D/BtDft_NcBtDftManager(32680): handleBtParam id = EVENT_BT_BEHAVIOR
+12-09 18:58:58.945 E/BtDft_NcBtDftManager(32680): unhandled id
+12-09 18:58:58.945 I/BluetoothLeAdvertiser( 1557): startAdvertisingSet and gatt is: android.bluetooth.IBluetoothGatt$Stub$Proxy@fe9761a and callback is: com.huawei.hwddmp.adapter.OhNativeAdvtiseCallback@7c71cc5
+12-09 18:58:58.945 D/vendor.qti.bluetooth@1.0-ibs_handler( 1115): SerialClockVote: vote for UART CLK ON
+12-09 18:58:58.946 D/vendor.qti.bluetooth@1.0-wake_lock( 1115): Acquire wakelock is acquired 
+12-09 18:58:58.946 I/vendor.qti.bluetooth@1.0-ibs_handler( 1115): DeviceWakeUp: Writing IBS_WAKE_IND
+12-09 18:58:58.946 I/vendor.qti.bluetooth@1.0-ibs_handler( 1115): ProcessIbsCmd: Received IBS_WAKE_ACK: 0xFC
+12-09 18:58:58.946 I/vendor.qti.bluetooth@1.0-ibs_handler( 1115): ProcessIbsCmd: Signal wack_cond_
+12-09 18:58:58.946 I/OhNativeAdvtiseCallback( 1557): onAdvertisingSetStopped android.bluetooth.le.AdvertisingSet@f18ba4c
+12-09 18:58:58.946 D/vendor.qti.bluetooth@1.0-ibs_handler( 1115): DeviceWakeUp: Unblocked from waiting for FC, pthread_cond_timedwait ret = 0
+12-09 18:58:58.946 I/SoftBusConn( 1557): WrapperAdvDisableCallback, inner-advId: 2, bt-advId: 2,status: 0
+12-09 18:58:58.946 D/SoftBusLnn( 1557): HbBleAdvDisableCb callback advId:2
+12-09 18:58:58.946 I/OhNativeAdvtiseCallback( 1557): resetAdvertiseStatus
+12-09 18:58:58.946 I/BluetoothLeAdvertiser( 1557): advertise stopped and remove callback: com.huawei.hwddmp.adapter.OhNativeAdvtiseCallback@4a5bf9e
+12-09 18:58:58.947 I/vendor.qti.bluetooth@1.0-ibs_handler( 1115): ProcessIbsCmd: Received IBS_WAKE_IND: 0xFD
+12-09 18:58:58.947 I/vendor.qti.bluetooth@1.0-ibs_handler( 1115): ProcessIbsCmd: Writing IBS_WAKE_ACK
+12-09 18:58:58.947 E/NcDft_NcDftProtocolDbManager(32680): reportDb: get chr service fail.
+12-09 18:58:58.948 D/BtDft_NcBtDftManager(32680): handleBtParam id = EVENT_BT_BEHAVIOR
+12-09 18:58:58.948 D/BtGatt.JNI( 6329): hidevice value synergyDelta is -1
+12-09 18:58:58.949 W/bt_hci  ( 6329): HwBtuHcifGetSensorhubCap: g_sensorhubSupport=0
+12-09 18:58:58.949 W/bt_hci  ( 6329): HwGetSensorhubSupport
+12-09 18:58:58.949 E/BtDft_NcBtDftManager(32680): unhandled id
+12-09 18:58:58.949 W/bt_hci  ( 6329): HwGetSensorhubSupport: bleInterface is nullptr, get service
+12-09 18:58:58.949 E/NcDft_NcDftProtocolDbManager(32680): reportDb: get chr service fail.
+12-09 18:58:58.950 I/SoftBusConn( 1557): BleStartAdvEx, advId: 2, ret: 0
+12-09 18:58:58.950 D/SoftBusLnn( 1557): HB ble start adv end
+12-09 18:58:58.950 E/SELinux (  725): avc:  denied  { find } for interface=vendor.huawei.hardware.ctxhub_ble::IBleInterface sid=u:r:bluetooth:s0 pid=6329 scontext=u:r:bluetooth:s0 tcontext=u:object_r:default_android_hwservice:s0 tclass=hwservice_manager permissive=0
+12-09 18:58:58.950 W/bt_hci  ( 6329): HwGetSensorhubSupport, bleInterface null or service died
+12-09 18:58:58.950 I/LooperFactory( 1557): releaseLooper:DfxReporterAsyncMsg, other:[]
+12-09 18:58:58.951 I/hw_bt_btif( 6329): HwWatchIsHrsAdv g_isHrsAdv = 0
+12-09 18:58:58.951 I/hw_bt_btif( 6329): GetDeltaInterval boot tv_sec 4077480s, tv_nsec 184785696ns, time 180184ms
+12-09 18:58:58.951 I/bt_stack( 6329): [INFO:btm_ble_multi_adv.cc(312)] operator() interval_ms 719816 delta_time 180184
+12-09 18:58:58.951 I/bt_btm  ( 6329): start adv inst_id 0 duration 0 event_properties 19
+12-09 18:58:58.952 I/bluetooth( 6329): GetSocSubChipType: GetSocSubChipType, get sub_chiptype: QS05
+12-09 18:58:58.952 I/bluetooth( 6329): GetSocSubChipType: GetSocSubChipType, get sub_chiptype: QS05
+12-09 18:58:58.952 I/bluetooth( 6329): GetSocSubChipType: GetSocSubChipType, get sub_chiptype: QS05
+12-09 18:58:58.952 E/bt_stack( 6329): [ERROR:btm_ble_multi_adv.cc(781)] add ble adv tx_power:-1
+12-09 18:58:58.957 I/bt_btm  ( 6329): enable adv inst_id 0 duration 0
+12-09 18:58:58.959 I/OhNativeAdvtiseCallback( 1557): onAdvertisingSetStarted android.bluetooth.le.AdvertisingSet@a7f654b, status=0, mAdvId=2
+12-09 18:58:58.959 I/SoftBusConn( 1557): WrapperAdvEnableCallback, inner-advId: 2, bt-advId: 2, status: 0
+12-09 18:58:58.959 D/SoftBusLnn( 1557): HbBleAdvEnableCb callback advId:2
+12-09 18:58:58.967 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077480197922635, lux = 728, raw_adc=6820
+12-09 18:58:59.010 D/SoftBusLnn( 1557): report send broadcast result evt enter
+12-09 18:58:59.010 I/SoftBusLnn( 1557): HB FSM process msg(5) succ, state=2
+12-09 18:58:59.011 I/SoftBusComm( 1557): LoopTask[Heartbeat-Looper], after HandleMessage message. what=1,arg1=5
+12-09 18:58:59.038 I/vendor.qti.bluetooth@1.0-ibs_handler( 1115): ProcessIbsCmd: Received IBS_SLEEP_IND: 0xFE
+12-09 18:58:59.067 E/sensors-hal( 1806): handle_sns_std_sensor_event:62, ambient_light_event: ts=4077480297936073, lux = 728, raw_adc=6810
+12-09 18:58:59.074 I/HwBatteryService(32117): power_ui state= 0 mQuickChargeStatus=0
+12-09 18:58:59.075 I/HwConnectivityServiceEx(32117): set 10224, metered: false, value: false
+12-09 18:58:59.079 I/HwBatteryService(32117): handleWirelessTxStatus
+12-09 18:58:59.080 I/HwBatteryService(32117): switch not open, return, mWirelessTxFlag : 0
+12-09 18:58:59.080 W/HwBatteryService(32117): need return. Invalid value: -1
+12-09 18:58:59.080 D/HwBatteryService(32117): setHwChargeTimeRemaining, time = -1 String time: -1
+12-09 18:58:59.081 I/HwBatteryService(32117): IS_WATCH : false
+12-09 18:58:59.090 I/HwBatteryService(32117): power_ui state= 0 mQuickChargeStatus=0
+12-09 18:58:59.090 I/HwBatteryService(32117): handleWirelessTxStatus
+12-09 18:58:59.091 I/HwBatteryService(32117): switch not open, return, mWirelessTxFlag : 0
+12-09 18:58:59.091 W/HwBatteryService(32117): need return. Invalid value: -1
+12-09 18:58:59.091 D/HwBatteryService(32117): setHwChargeTimeRemaining, time = -1 String time: -1
+12-09 18:58:59.091 I/HwBatteryService(32117): IS_WATCH : false
+12-09 18:58:59.095 I/BatteryService(32117): Processing new values: info={.chargerAcOnline = false, .chargerUsbOnline = true, .chargerWirelessOnline = false, .maxChargingCurrent = 1850000, .maxChargingVoltage = 5000000, .batteryStatus = CHARGING, .batteryHealth = GOOD, .batteryPresent = true, .batteryLevel = 100, .batteryVoltage = 4336, .batteryTemperature = 333, .batteryCurrent = -2, .batteryCycleCount = 239, .batteryFullCharge = 6915000, .batteryChargeCounter = 6681272, .batteryTechnology = Li-ion}, mBatteryLevelCritical=false, mPlugType=2, batteryStatus=2

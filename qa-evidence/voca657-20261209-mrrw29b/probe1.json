@@ -1,0 +1,18 @@
+{
+ "identity": {
+  "ro.serialno": "UDTGK22212000004",
+  "ro.product.model": "MRR-W29",
+  "ro.product.device": "HWMRR-Q",
+  "ro.kernel.qemu": "",
+  "ro.build.version.release": "12",
+  "versionCode": "13"
+ },
+ "case1": {
+  "field_after_first": "喂",
+  "field_after_second": "喂窗",
+  "ispeech_lines": 3,
+  "phrase_learn_lines": 1,
+  "commit": false,
+  "interrupt": false
+ }
+}

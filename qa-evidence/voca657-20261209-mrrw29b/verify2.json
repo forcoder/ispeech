@@ -1,0 +1,16 @@
+{
+ "gap060": {
+  "field": "喂园",
+  "ispeech_lines": [
+   "(24764): associate hit chars=1 count=19",
+   "(24764): phrase_learn commit code=kllf text=喂园",
+   "(24764): associate hit chars=1 count=13"
+  ]
+ },
+ "pid": "24764",
+ "ime_frame_probe": "n/a",
+ "case3_plain": {
+  "field": "",
+  "lines": []
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "N_before": 0,
+ "rounds": [
+  {
+   "shown_before": "true",
+   "shown_after_tap": "false",
+   "field": "喂窗",
+   "phrase": [],
+   "commit": 0
+  },
+  {
+   "shown_before": "true",
+   "shown_after_tap": "false",
+   "field": "喂窗",
+   "phrase": [],
+   "commit": 0
+  }
+ ],
+ "N_after": 40,
+ "verdict": "fail"
+}

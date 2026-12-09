@@ -1,0 +1,28 @@
+[
+ {
+  "gap": 0.9,
+  "pair": "klge+dgtg",
+  "field": "喂石像",
+  "phrase": [
+   "(27067): phrase_learn commit code=kldg text=喂石"
+  ]
+ },
+ {
+  "gap": 0.9,
+  "pair": "klge+fghy",
+  "field": "",
+  "phrase": []
+ },
+ {
+  "gap": 1.5,
+  "pair": "klge+awxb",
+  "field": "",
+  "phrase": []
+ },
+ {
+  "gap": 1.5,
+  "pair": "klge+imnn",
+  "field": "",
+  "phrase": []
+ }
+]

@@ -1,0 +1,44 @@
+{
+ "identity": {
+  "ro.serialno": "UDTGK22212000004",
+  "ro.product.model": "MRR-W29",
+  "ro.product.device": "HWMRR-Q",
+  "ro.kernel.qemu": "",
+  "ro.build.version.release": "12",
+  "ro.build.display.id": "MRR-W29 4.2.0.213(C00E100R3P4)"
+ },
+ "learning_switch_restored": "true",
+ "N0": 4,
+ "case1": [
+  {
+   "pair": "klge+pwtq",
+   "lines": []
+  },
+  {
+   "pair": "klge+lfqv",
+   "lines": []
+  },
+  {
+   "pair": "klge+dgtg",
+   "lines": []
+  },
+  {
+   "pair": "klge+fghy",
+   "lines": []
+  },
+  {
+   "pair": "klge+awxb",
+   "lines": []
+  }
+ ],
+ "N1": 0,
+ "case1_commits": 0,
+ "klqt_field": "",
+ "klqt_seq": [
+  "喂猫",
+  "",
+  "喂猪",
+  "klqt",
+  "klqt"
+ ]
+}

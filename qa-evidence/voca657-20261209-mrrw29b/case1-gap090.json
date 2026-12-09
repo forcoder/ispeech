@@ -1,0 +1,43 @@
+{
+ "gap_s": 0.9,
+ "pairs": [
+  {
+   "pair": "klge+pwtq",
+   "field": "喂窗",
+   "phrase": [
+    "( 2875): phrase_learn commit code=klpw text=喂窗"
+   ]
+  },
+  {
+   "pair": "klge+lfqv",
+   "field": "喂园",
+   "phrase": [
+    "( 2875): phrase_learn commit code=kllf text=喂园"
+   ]
+  },
+  {
+   "pair": "klge+dgtg",
+   "field": "喂石",
+   "phrase": [
+    "( 2875): phrase_learn commit code=kldg text=喂石"
+   ]
+  },
+  {
+   "pair": "klge+fghy",
+   "field": "喂雨",
+   "phrase": [
+    "( 2875): phrase_learn commit code=klfg text=喂雨"
+   ]
+  },
+  {
+   "pair": "klge+awxb",
+   "field": "喂花？",
+   "phrase": [
+    "( 2875): phrase_learn commit code=klaw text=喂花"
+   ]
+  }
+ ],
+ "commit": 5,
+ "interrupt": 0,
+ "window": 0
+}

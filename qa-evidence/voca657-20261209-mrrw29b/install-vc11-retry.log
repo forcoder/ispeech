@@ -1,0 +1,3 @@
+Performing Streamed Install
+adb: failed to install /Users/cookie/ispeech-artifacts/ispeech-sit-voca65-vc11-20261206-0653.apk: Failure [INSTALL_FAILED_ABORTED: User rejected permissions]
+

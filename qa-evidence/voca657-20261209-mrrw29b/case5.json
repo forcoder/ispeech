@@ -1,0 +1,11 @@
+{
+ "before": "true",
+ "after": "false",
+ "disabled": 1,
+ "commit": 0,
+ "lines": [
+  "12-09 18:58:56.309 D/IspeechIme(21086): associate hit chars=1 count=19",
+  "12-09 18:58:58.174 D/IspeechIme(21086): phrase_learn skipped reason=disabled",
+  "12-09 18:58:58.176 D/IspeechIme(21086): associate hit chars=1 count=21"
+ ]
+}

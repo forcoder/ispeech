@@ -1,0 +1,11 @@
+{
+ "opened_by": [
+  699,
+  1643
+ ],
+ "after_return_lines": [
+  "( 2875): phrase_learn skipped reason=interrupt",
+  "( 2875): phrase_learn skipped reason=interrupt"
+ ],
+ "field": "klge窗"
+}
