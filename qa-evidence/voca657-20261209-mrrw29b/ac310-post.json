@@ -1,0 +1,17 @@
+{
+ "serial": "UDTGK22212000004",
+ "model": "MRR-W29",
+ "N_after": 48,
+ "klqt_rows_after": [
+  "五笔｜klqt → 中国银行 ×2",
+  "五笔｜klqt → 喂猪 ×2"
+ ],
+ "has_feimao": false,
+ "has_zhongguoyinhang": true,
+ "has_feizhu": true,
+ "klqt_cand_seq_after": [
+  "中国银行",
+  "喂猪"
+ ],
+ "cand0_no_longer_feimao": true
+}

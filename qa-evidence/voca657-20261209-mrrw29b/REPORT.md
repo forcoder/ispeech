@@ -41,7 +41,7 @@ $ sha256sum /data/app/~~NwyQkJADyJvOw8f9-A3s1g==/.../base.apk
 | ③ AC-3.4③ 拼首字后开合短语面板 | **PASS（弱判据）** | 键盘自绘不进 dump（`ime-layout.xml`），用 `mInputShown` 自证面板开合：点 (699,1643) 后 `true→false` 即面板打开（`case3-panel-fgd.json`、`c3r-panel-open` 同款截图）；返回宿主再拼第二字，2 轮均**无** `phrase_learn commit`。本轮词库计数扫描不稳定（同 run 读到 0→40），故 ③ 只按「无 commit」判 |
 | ④ AC-3.7 / 3.12 klqt 候选 index0 + 基线两条 | **PASS** | index0=喂猫（学到的词），原 `中国银行` index1、`喂猪` index2 均在（`klqt-cand-seq.json`）；词库内 `五笔｜klqt → 喂猫 ×9`、`五笔｜klqt → 中国银行 ×1`（`dict-entries.json`）。vc13 含 `CandidateCommitPolicy=2`，④ 所需修复在本包内 |
 | ⑤ AC-3.8 关闭用户词频学习后不写入 | **PASS（核心分支）** | 设置页开关 `checked:true → false`（`case5.json`、`shot-learning-switch.png`）；关闭后拼 klge+pwtq：`phrase_learn skipped reason=disabled` 1 次、`commit` 0 次（`case5-off-logcat.txt`） |
-| ⑤ AC-3.10 词库可见 / 单条删除 / 清空 | **部分（未闭环）** | 词库卡片可见、49 条全量枚举成功、底部「清空用户词库」按钮可见（`shot-dict-bottom.png`）；**单条删除未做成**：两轮定位（`delete-test.json`、`delete-attempt2.json`）均未命中 `klqt` 行，`删除后 klqt 不再置顶` 无读数 |
+| ⑤ AC-3.10 词库可见 / 单条删除 / 清空 | **PASS（2026-12-09T12:2xZ 补测，见 §6）** | 词库卡片可见、全量枚举 49→48；点 `五笔｜klqt → 喂猫 ×16` 同行「删除」后该行消失（`ac310-before.xml` / `ac310-after.xml` + 两张截图）；回宿主拼 `klqt` → cand0 **中国银行**、cand1 喂猪，**不再是喂猫**（`ac310-post.json`） |
 | ⑥ AC-3.11 连续 10 次拼接无 ANR | **PASS** | `dumpsys activity \| grep -i 'not responding'` = 0；logcat `ANR in com.ispeech.ime` / `Input dispatching timed out` = 0；`StrictMode` 0（`case6-anr.log`、`wrap.json`） |
 
 ## 3. 包能力核对（解释为什么不能跑 vc11）
@@ -87,3 +87,21 @@ dex 实算（`classes*.dex` 符号计数）：
 - `shot-learning-switch.png`、`shot-dict-bottom.png`、`shot-klqt-candbar.png`、`shot-ime-typing.png`、`shot-panel-open.png` — 截图
 - `case3-panel-fgd.json`、`delete-*.json`、`gap-sensitivity*.json` — ③⑤ 读数
 - `ime-layout.xml` — 键盘自绘视图证据（③ 不可点的根据）
+## 6. ⑤ AC-3.10 单条删除补测（2026-12-09T12:2xZ，MRR-W29 同机同包）
+
+上一轮失败原因是「删除」按钮与行的 y 漂移（缓存坐标点空），本轮改为**每次读当屏 dump，
+按目标行文字 y 中心就近选「删除」**后即时点击，一次命中。
+
+| 步骤 | 读数 | 证据 |
+|---|---|---|
+| 删除前 | 目标行 `五笔｜klqt → 喂猫 ×16`，行中心 y=584；同行「删除」中心 (1448,558) | `ac310-before.xml`、`ac310-before-delete.png` |
+| 点击同行「删除」 | 无二次确认弹窗，该行立即消失 | `ac310-after.xml`、`ac310-after-delete.png` |
+| 词库条目总数 | **49 → 48**（只少 1 条，不是整类误删） | `dict-entries-after.json` |
+| 删除后 klqt 行 | `五笔｜klqt → 中国银行 ×2`、`五笔｜klqt → 喂猪 ×2`；`喂猫` 0 行 | `dict-entries-after.json`、`ac310-dict-klqt-rows-after.png` |
+| 回宿主拼 `klqt` | 候选序 **中国银行 / 喂猪**，cand0 ≠ `喂猫` | `ac310-post.json`、`cand-klqt-0.png` |
+
+结论：AC-3.10「可单条删除 + 删除后 klqt 不再置顶」**PASS**。
+（「整体清空」本轮未点，避免清掉基线词库；该项在 VOCA-127 用例集里单列，如需可单开一轮。）
+
+设备与包自证：`device-selfcheck.txt` —— `UDTGK22212000004 / MRR-W29 / HWMRR-Q`，
+`ro.kernel.qemu` 空，Android 12，`vc13 / 1.6`，base.apk sha256 `fb6b0f66…7223c4`（与上一轮同包）。

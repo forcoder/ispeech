@@ -1,0 +1,34 @@
+{
+ "serial": "UDTGK22212000004",
+ "model": "MRR-W29",
+ "pre": {
+  "page": 2,
+  "row": "五笔｜klqt → 喂猫 ×16",
+  "row_center": [
+   233,
+   584
+  ],
+  "del_center": [
+   1448,
+   558
+  ],
+  "all_klqt_rows": []
+ },
+ "delete": {
+  "row_found": true,
+  "after_rows": [],
+  "row_gone": true,
+  "klqt_china_bank_gone": true
+ },
+ "post": {
+  "field": "klqt",
+  "cands": [
+   "新建联系人",
+   "手机",
+   "私人",
+   "备注",
+   "加入群组"
+  ]
+ },
+ "version_code": "13"
+}
