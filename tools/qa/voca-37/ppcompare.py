@@ -22,16 +22,17 @@
   python3 ppcompare.py --check                     # 只判就绪，不动设备状态
   python3 ppcompare.py --check --allow-emulator    # 允许模拟器（只用于自检，不作 M4 证据）
   python3 ppcompare.py --run --tiers 520:1.15 --panel 1260x2720
-  python3 ppcompare.py --check --apk dist/app-debug.apk   # 顺带核对被测包在手（缺失 → rc=16）
+  python3 ppcompare.py --check --apk dist/app-debug.apk   # 顺带核对被测包在手（缺失 → rc=16，先于设备闸门判）
   python3 ppcompare.py --replay tools/qa/voca-37/evidence/ev_r7_pp_target_geom.txt  # 离线复算，不碰设备
 
 退出码：0 就绪/达标 · 10 无真机 · 11 真机不稳定 · 12 只有模拟器 ·
         13 缺搜狗对照物 · 14 缺 iSpeech · 15 键盘没起来 · 16 APK 路径不存在 ·
         30 有读数但 Δpp 不达标 · 40 replay 缺一侧 · 41 replay 读不出帧/文件不可读
 
-**本工具是 M4 就绪门的唯一一套**（A 支 `test/voca-37-m4-harness` 的 `m4_gate.py`
-已判定 superseded，其 31/32/50 三码不再出现于任何分支；换算与依据见 README
-「A 支退役」一节）。
+**本工具是 M4 就绪门的唯一送检入口**（A 支 `test/voca-37-m4-harness` 的 `m4_gate.py`
+已判定 superseded：不再送检、不重切、不建 PR。该支仍在远端，其 `31/32/50` 三码也仍在
+该支文件里，但 `main` 侧不引用（`git grep m4_gate|m4_run main` 无命中），本工具不调用它。
+换算与依据见 README「A 支退役」一节）。
 """
 import argparse
 import datetime
@@ -189,9 +190,21 @@ def sogou_candidates():
 def check(args):
     rc = 0
     log("HOST", hostname=os.uname().nodename, adb=ADB, adb_exists=os.path.exists(ADB))
+    # 被测包在手性：给了 --apk 才查；路径不存在 = rc=16。
+    # 放在设备闸门**之前**（也在 adb 闸门之前）：否则无真机时先 return 12，
+    # `--check --apk /nope/x` 永远拿不到 16（12-10 质检打回项 1）。
+    # 包缺失与设备、adb 都无关，先判它才可独立复现。
+    apk = getattr(args, "apk", None)
+    if isinstance(apk, str) and apk and not os.path.exists(apk):
+        log("FAIL", item="apk_exists", value=apk, rc=16,
+            note="被测包路径不存在：`--run` 会在身份闸门处空转，提前在这里拒答")
+        log("GATE", verdict="NOT_READY", rc=16)
+        return 16
+
     if not os.path.exists(ADB):
         log("FAIL", item="adb_binary", path=ADB)
         return 10
+
     serial, why = pick_serial(SERIAL or None, args.allow_emulator)
     log("DEVICES", list=" | ".join("%s:%s:%s" % d for d in devices()) or "<none>")
     if serial is None:
@@ -233,12 +246,7 @@ def check(args):
             note="对照物：机上无 com.sohu.inputmethod.sogou，候选路径逐个查过；"
                  "缺它就没有判据可出（不能只报 iSpeech 半帧）")
 
-    # 被测包在手性：给了 --apk 才查；路径不存在 = rc=16（旧 docstring 已登记但未接线）。
-    apk = getattr(args, "apk", None)
-    if isinstance(apk, str) and apk and not os.path.exists(apk):
-        log("FAIL", item="apk_exists", value=apk, rc=16,
-            note="被测包路径不存在：`--run` 会在身份闸门处空转，提前在这里拒答")
-        rc = rc or 16
+    # （被测包在手性已在设备闸门之前判过，见 check() 开头。）
 
     verdict = "READY" if rc == 0 else "NOT_READY"
     log("GATE", verdict=verdict, rc=rc)

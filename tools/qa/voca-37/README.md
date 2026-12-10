@@ -14,7 +14,7 @@ M4「真机 pp 定稿」连续 3 轮（11-24 / 12-05 / 12-10）停在**同一个
 python3 tools/qa/voca-37/ppcompare.py --check                 # 只判就绪，不动设备
 python3 tools/qa/voca-37/ppcompare.py --run --tiers 520:1.15 --panel 1260x2720
 python3 tools/qa/voca-37/ppcompare.py --replay tools/qa/voca-37/evidence/ev_r7_pp_target_geom.txt
-python3 tools/qa/voca-37/test_ppcompare.py                    # 23 条离线单测
+python3 tools/qa/voca-37/test_ppcompare.py                    # 29 条离线单测
 ```
 
 复算用的两份证据（`ev_r7_pp_target_geom.txt`、`ev_r8_pp_window.txt`）随本交付入库，
@@ -64,10 +64,16 @@ python3 tools/qa/voca-37/test_ppcompare.py                    # 23 条离线单�
 **A 独有的两条防腐纪律已并入本工具，不随 A 退役**：
 ① 目标几何核对——`--check` 现在打出 `target=1260x2720@520` 与 `geometry_match`，
 不同形时 `WARN` 并要求证据写实际读数（不许静默沿用旧参数）；
-② 被测包在手性——`--check --apk <path>`，路径不存在落 **rc=16**（该码旧 docstring 已登记但未接线，本轮接上）。
+② 被测包在手性——`--check --apk <path>`，路径不存在落 **rc=16**（旧 docstring 已登记但未接线，本轮接上）。
+该判断在**设备闸门之前**执行，所以没有真机时 `--check --apk /nope/x` 也稳定给 16，
+不会被 `real_device` 的 rc=12 先截走；复现命令就是原样的 `--check --apk /nope/x`，不需要加 `--allow-emulator`。
 
-退役不改任何数值判据：pp 的达标线、分母、档界一字未动。A 的 `31/32/50` 不再出现于任何分支，
-本次取代关系只落在本文件与 `ppcompare.py` 的 docstring。
+退役不改任何数值判据：pp 的达标线、分母、档界一字未动。
+
+关于 A 的 `31/32/50` 三码，准确说法是：**那三个码仍在 A 支文件里**（`m4_gate.py:142/151/160/232`
+照样 `return 31/32`），A 支也仍在远端（`1cc42fd`）。退役指的是
+**`main` 侧不引用它们、A 支不再送检、本文件是唯一送检入口**，
+不是「代码已从所有分支消失」。要让三个码真正消失，只能由 owner 删支。
 
 ## 边界：这是薄子集，不是第二个实现
 

@@ -309,6 +309,21 @@ class TestInheritedGuards(unittest.TestCase):
         rc, out = self._check((1260, 2720), 520, apk=None)
         self.assertEqual(rc, 0, out)
 
+    def test_missing_apk_wins_over_device_gate(self):
+        """无真机时 --apk 缺失仍须是 16，不能被 real_device 的 12 先截走。
+
+        12-10 质检打回项 1：`--check --apk /nope/x` 原样跑得到 rc=12，因为
+        `real_device` 先 return；文档里写的 16 只有加 `--allow-emulator` 才出现。
+        这条把「包在手性先判」钉住，防它被谁挪回设备闸门之后。
+        """
+        a = mock.Mock(allow_emulator=False, apk="/nonexistent/app-debug.apk")
+        with mock.patch.object(P, "devices", return_value=[("emulator-5554", "device", "sdk")]), \
+             mock.patch.object(P, "SERIAL", ""):
+            rc, out = run_quiet(P.check, a)
+        self.assertEqual(rc, 16, out)          # 不是 12
+        self.assertIn("apk_exists", out)
+        self.assertNotIn("item=real_device", out)   # 设备闸门根本没跑到
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

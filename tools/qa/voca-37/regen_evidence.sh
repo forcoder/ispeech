@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VOCA-37 · 重新生成 M4 就绪门证据（A–F 六段），供质检独立复跑。
+# VOCA-37 · 重新生成 M4 就绪门证据（A/B/C/C2/D/E/F 各段），供质检独立复跑。
 #
 # 为什么要有它：12-10 的 FAIL 里「证据头 commit=d2892af 不含本工具」这一条，
 # 根子是没有一条可复跑的路——证据只能手工拼，拼的时候自然会把过期提交号写进去。
@@ -37,6 +37,11 @@ echo
 echo "## C. 就绪门（--allow-emulator：仅自检，列缺口）"
 python3 "$T/ppcompare.py" --check --allow-emulator
 echo "allow_emulator_rc=$?"
+
+echo
+echo "## C2. 被测包在手（rc=16 先于设备闸门判：无真机也拿得到 16）"
+python3 "$T/ppcompare.py" --check --apk /nonexistent/app-debug.apk
+echo "apk_missing_rc=$?"
 
 echo
 echo "## D. 测量链路活性自证（单侧取帧 + 状态复原）"
