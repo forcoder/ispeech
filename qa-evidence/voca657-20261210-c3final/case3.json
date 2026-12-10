@@ -1,0 +1,95 @@
+{
+ "case": "③ AC-3.4③",
+ "serial": "UDTGK22212000004",
+ "model": "MRR-W29",
+ "note": "平板 MRR-W29，非登记验收机 FMR0224913042917；本会话只跑 ③",
+ "device": {
+  "serial": "UDTGK22212000004",
+  "model": "MRR-W29",
+  "device": "HWMRR-Q",
+  "qemu": "",
+  "release": "12",
+  "display": "MRR-W29 4.2.0.213(C00E100R3P4)",
+  "locale": "zh-Hans-CN",
+  "wm": "Physical size: 1600x2560",
+  "adb_server_port": "5099",
+  "versionCode": "13",
+  "versionName": "1.6",
+  "apk": "/data/app/~~NwyQkJADyJvOw8f9-A3s1g==/com.ispeech.ime-FSwTDVHypXS4DvroJl15SA==/base.apk",
+  "apk_sha256": "fb6b0f66d0357133a8bceb43fd075ef232f88f23b44abafb78df6e237a7223c4",
+  "host_utc": "2026-12-10T10:39:45Z",
+  "device_date": "Thu Dec 10 18:39:47 CST 2026"
+ },
+ "dict_n_before": 4,
+ "dict_before": [
+  "五笔｜klqt → 喂猫 ×12",
+  "五笔｜klge → 喂 ×8",
+  "五笔｜pwtq → 窗 ×3",
+  "五笔｜qtal → 猫 ×1"
+ ],
+ "first_char_prelearned": [
+  "五笔｜klge → 喂 ×8"
+ ],
+ "second_char_prelearned": [
+  "五笔｜pwtq → 窗 ×3"
+ ],
+ "host": [
+  845,
+  699
+ ],
+ "ime_pid": "24309",
+ "field_after_first": "喂",
+ "ime_frame_keyboard": [
+  0,
+  1810,
+  1600,
+  2560
+ ],
+ "ime_frame_panel_open": [
+  0,
+  1003,
+  1600,
+  2560
+ ],
+ "panel_opened": true,
+ "panel_delta": -807,
+ "screenshot_panel_open": "qa-evidence/voca657-20261210-c3final/case3-panel-open.png",
+ "field_panel_open": "喂",
+ "ime_frame_panel_closed": [
+  0,
+  1815,
+  1600,
+  2560
+ ],
+ "panel_closed": true,
+ "field_after_panel_close": "喂",
+ "field_final": "喂窗",
+ "screenshot_after": "qa-evidence/voca657-20261210-c3final/case3-after.png",
+ "logcat_phrase_learn": [],
+ "commits": [],
+ "skipped": [],
+ "logcat_same_pid_lines": [
+  "12-10 18:41:27.161 24309 24309 D IspeechIme: associate hit chars=1 count=13",
+  "12-10 18:41:42.933 24309 24309 D IspeechIme: associate hit chars=1 count=18"
+ ],
+ "logcat_channel_live": true,
+ "logcat_visible": true,
+ "dict_n_after": 4,
+ "dict_after": [
+  "五笔｜klqt → 喂猫 ×12",
+  "五笔｜klge → 喂 ×9",
+  "五笔｜pwtq → 窗 ×4",
+  "五笔｜qtal → 猫 ×1"
+ ],
+ "dict_n_unchanged": true,
+ "new_entries": [
+  "五笔｜klge → 喂 ×9",
+  "五笔｜pwtq → 窗 ×4"
+ ],
+ "removed_entries": [
+  "五笔｜klge → 喂 ×8",
+  "五笔｜pwtq → 窗 ×3"
+ ],
+ "verdict": "pass",
+ "detail": "腿A 无 commit=True（phrase_learn 行 0 条，同 pid 活性行 2 条） 腿B N 4→4 不变=True 新增=2"
+}
