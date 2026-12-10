@@ -235,3 +235,30 @@ python3 tools/qa/voca-37/d1regress.py "$QA_APK" --base "$QA_BASE_APK" --diff    
 python3 tools/qa/voca-37/spec_ux_anchors.py 8324b03 0e4eeb0            # 规格行号两侧逐行比 → ev_r7_spec_ux_anchors.txt
 python3 tools/verify/check_crosscut.py                                 # 第 13 组（空格键回归面）rc=0
 ```
+
+## M4（真机 pp 定稿）：门禁 + 一条命令 + 三条自检
+
+M4 卡了三周，反复翻车的形态是同一个：**没有一份可复算的判据说「现在能不能开跑」**，每轮都靠人
+回忆上一次的读数（11-19 10:5x 在线 → 12:42 掉线；11-24 03:15 在线 → 04:40 空）。所以 M4 的入口
+不是一个测量脚本，而是一个**门禁**：
+
+| 文件 | 用途 |
+|---|---|
+| `m4_gate.py` | **开跑前置门**，纯标准库、只读不写设备。逐条判 device 在线 / 是否真机（`emulator-` 一律拒，除非 `--allow-emulator`）/ `wm size`+`wm density` 实读几何与目标 `1260x2720@520`（387.7dp，档1）/ 两侧输入法都在（**pp 是同窗对照，缺一侧没有 Δpp**）/ APK 在手。退出码即结论：`0` READY、`31` NOT_READY、`32` 只有模拟器。每次读数带 `ts=`，别处不许再手抄「设备状态」 |
+| `m4_run.sh` | **一条命令跑完 M4**：门禁 → `ppwin sogou` → `ppwin ispeech` → `ppsum` → 结论。产物 `evidence/ev_m4_<ts>.txt`，先落盘再进下一步（`ppsum` 读的是已完整的文件，不读正在 tee 的流）。退出码：`0` GO / `31` 门禁未过 / `32` 只有模拟器 / `33` 缺 Pillow / `41` ppsum 缺一侧 / `50` 判据不达标。`QA_REPLAY=<已有证据>` 可只重算结论段、不碰设备 |
+| `test_m4_gate.py` | 门禁用假 adb 喂四种真实形态的 stdout（真机齐备 / 缺搜狗 / 只有模拟器 / 空设备表），把三条结论各钉一次。**不需要设备** |
+| `test_m4_criterion.py` | 判据引擎回归。**唯一能把「不达标」跑一次的地方**：过去三轮 Δpp 一直 +0.92，`verdict=不达标` 从未触发过 —— 没被触发过的分支等于没写。同时用已入库的 `evidence/ev_r7_pp_target_geom.txt` 把当前结论钉成 +0.92pp |
+| `test_m4_run.sh` | `m4_run.sh` 四条出口各触发一次：GO(0) / NO_GO 判据(50) / NO_GO 缺一侧(41) / 缺依赖(33) |
+
+```bash
+python3 tools/qa/voca-37/m4_gate.py                       # 现在能不能开跑（rc 即结论）
+QA_APK=<app-debug.apk> bash tools/qa/voca-37/m4_run.sh    # 能跑就一条命令跑完
+python3 tools/qa/voca-37/test_m4_gate.py                  # 不接设备也能验证门禁
+python3 tools/qa/voca-37/test_m4_criterion.py             # 判据引擎（含「不达标」分支）
+bash    tools/qa/voca-37/test_m4_run.sh                   # 四条出口
+QA_REPLAY=evidence/ev_r7_pp_target_geom.txt bash tools/qa/voca-37/m4_run.sh   # 离线重算任一份历史证据
+```
+
+依赖：`band.py`/`ppwin.py` 需要 Pillow（`m4_gate.py` 与两份 gate/criterion 单测不需要）。
+本机默认 `python3` 没有 Pillow，所以 `QA_PYTHON=<带 Pillow 的解释器>` 是常用开关；
+`m4_run.sh` 会先单独判一次依赖并给 `rc=33`，避免把 import 的 traceback 写进证据文件被读成「跑了但崩了」。

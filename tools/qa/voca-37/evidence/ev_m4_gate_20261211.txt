@@ -1,0 +1,30 @@
+# ev_m4_gate_20261211.txt · M4 前置门在本机（MBP）的当场输出
+# ts=2026-12-11T01:53:30+0800  host=MBP  arch=arm64
+# cmd: python3 tools/qa/voca-37/m4_gate.py
+
+ADB	path=/opt/homebrew/share/android-commandlinetools/platform-tools/adb	ts=2026-12-11T01:53:30+0800
+DEVICES	n=0	list=NONE	ts=2026-12-11T01:53:30+0800
+CHECK	item=device_online	verdict=FAIL	detail=adb devices 无 device 态设备；USB 枚举见 ioreg -p IOUSB	ts=2026-12-11T01:53:30+0800
+VERDICT	verdict=NOT_READY	reason=no_device_online	rc=31	ts=2026-12-11T01:53:30+0800
+# gate_rc=31
+
+## 旁证：USB 总线上没有 Android 设备
+# cmd: ioreg -p IOUSB -l -w 0 | grep -ciE 'HUAWEI|MatePad|ALN-AL00|MRR-W29|Android'
+# out: 0
+# cmd: adb devices -l
+# out: List of devices attached
+# out: 
+
+## 自检（不需要设备，证明门禁三条结论都真的会触发）
+# cmd: /Users/cookie/multica_workspaces_desktop-api.multica.ai/vocation-d18f8ab6510e/voca-37-83adea1f96ba/workdir/qa37/.venv/bin/python test_m4_gate.py
+----------------------------------------------------------------------
+Ran 4 tests in 0.807s
+
+OK
+
+## 判据引擎（含从未触发过的『不达标』分支）
+# cmd: /Users/cookie/multica_workspaces_desktop-api.multica.ai/vocation-d18f8ab6510e/voca-37-83adea1f96ba/workdir/qa37/.venv/bin/python test_m4_criterion.py
+----------------------------------------------------------------------
+Ran 6 tests in 0.091s
+
+OK
