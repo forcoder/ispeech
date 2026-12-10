@@ -1,0 +1,14 @@
+{
+ "verdict": "pass-cand0",
+ "detail": "cand0 上屏文本='喂猫喂'；logcat 候选发射点=0 行；全屏截图 qa-evidence/voca657-20261210-mrrw29/case4-klqt-cand.png",
+ "serial": "UDTGK22212000004",
+ "host_edit": [
+  845,
+  699
+ ],
+ "screenshot": "qa-evidence/voca657-20261210-mrrw29/case4-klqt-cand.png",
+ "logcat_lines": 1,
+ "cand_emit": [],
+ "cand0_text": "喂猫喂",
+ "committed": true
+}

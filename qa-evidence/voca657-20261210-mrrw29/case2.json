@@ -1,0 +1,9 @@
+{
+ "verdict": "pass",
+ "detail": "interrupt=1 commit=0 disabled=0（期望 interrupt≥1 且 commit=0）",
+ "interrupt": [
+  "12-10 15:00:19.456 D/IspeechIme(21588): phrase_learn skipped reason=interrupt"
+ ],
+ "commit": [],
+ "disabled": []
+}

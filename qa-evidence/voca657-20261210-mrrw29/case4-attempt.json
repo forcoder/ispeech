@@ -1,0 +1,10 @@
+{
+ "switch_before": null,
+ "learn_runs": [
+  [],
+  [
+   "12-10 15:27:09.814 D/IspeechIme(32522): phrase_learn skipped reason=disabled"
+  ]
+ ],
+ "dict_klqt": []
+}

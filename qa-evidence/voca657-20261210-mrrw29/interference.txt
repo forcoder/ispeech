@@ -1,0 +1,6 @@
+tag=case4-start
+Window{48062b6 u0 com.huawei.contacts/com.android.contacts.activities.ContactEditorActivity}
+Window{48062b6 u0 com.huawei.contacts/com.android.contacts.activities.ContactEditorActivity}
+null
+Window{11ea92e u0 com.huawei.android.launcher/com.huawei.android.launcher.unihome.UniHomeLauncher}
+Window{11ea92e u0 com.huawei.android.launcher/com.huawei.android.launcher.unihome.UniHomeLauncher}

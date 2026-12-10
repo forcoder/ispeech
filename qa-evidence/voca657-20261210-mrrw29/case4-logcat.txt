@@ -1,0 +1,1 @@
+12-10 15:04:39.236 D/IspeechIme(31597): associate hit chars=2 count=19

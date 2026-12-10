@@ -1,0 +1,57 @@
+{
+ "verdict": "pass",
+ "detail": "10 次 not responding 全 0=True，ANR 行=0，期间 commit=1",
+ "rows": [
+  {
+   "iter": 1,
+   "pair": "klge+pwtq",
+   "not_responding": 0
+  },
+  {
+   "iter": 2,
+   "pair": "klge+lfqv",
+   "not_responding": 0
+  },
+  {
+   "iter": 3,
+   "pair": "klge+dgtg",
+   "not_responding": 0
+  },
+  {
+   "iter": 4,
+   "pair": "klge+fghy",
+   "not_responding": 0
+  },
+  {
+   "iter": 5,
+   "pair": "klge+awxb",
+   "not_responding": 0
+  },
+  {
+   "iter": 6,
+   "pair": "klge+rukg",
+   "not_responding": 0
+  },
+  {
+   "iter": 7,
+   "pair": "klge+hhgg",
+   "not_responding": 0
+  },
+  {
+   "iter": 8,
+   "pair": "klge+rqyy",
+   "not_responding": 0
+  },
+  {
+   "iter": 9,
+   "pair": "klge+rhfk",
+   "not_responding": 0
+  },
+  {
+   "iter": 10,
+   "pair": "klge+wqin",
+   "not_responding": 0
+  }
+ ],
+ "anr": []
+}

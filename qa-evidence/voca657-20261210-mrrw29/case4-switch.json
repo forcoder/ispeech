@@ -1,0 +1,13 @@
+{
+ "switch_state": "false",
+ "switch_after": "false",
+ "learn": [
+  [
+   "12-10 15:29:04.206 D/IspeechIme( 6104): phrase_learn skipped reason=disabled"
+  ],
+  [],
+  [
+   "12-10 15:29:33.508 D/IspeechIme( 6104): phrase_learn skipped reason=disabled"
+  ]
+ ]
+}

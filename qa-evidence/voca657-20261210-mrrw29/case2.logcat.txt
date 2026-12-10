@@ -1,0 +1,1 @@
+12-10 15:00:19.456 D/IspeechIme(21588): phrase_learn skipped reason=interrupt
