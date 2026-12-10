@@ -102,6 +102,46 @@ class TestReplayAntiDrift(unittest.TestCase):
         rc, out = run_quiet(P.replay, self._write("noframe.txt", "PANEL\tpanel=1x2\n"))
         self.assertEqual(rc, 41, out)
 
+    def test_unreadable_evidence_is_41_not_traceback(self):
+        """12-10 打回项 2：证据文件不在树里必须是 rc=41，不许把回溯抛给调用方。"""
+        rc, out = run_quiet(P.replay, "/nonexistent/ev_r7_pp_target_geom.txt")
+        self.assertEqual(rc, 41, out)
+        self.assertIn("evidence_unreadable", out)
+        self.assertIn("FileNotFoundError", out)
+
+    def test_documented_replay_command_works_from_repo_root(self):
+        """README / docstring 里写的那条命令，在干净检出上照抄必须出数（打回项 2 的验法）。
+
+        之前 README 写的是相对仓库根的 `evidence/ev_r7_...`，而交付树里既没有这份
+        文件、也没有把路径挂到仓库根，照抄就 FileNotFoundError + rc=1。
+        """
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+        ev = os.path.join("tools", "qa", "voca-37", "evidence", "ev_r7_pp_target_geom.txt")
+        self.assertTrue(os.path.exists(os.path.join(root, ev)), "复算证据必须随交付入库")
+        rc, out = run_quiet(P.replay, os.path.join(root, ev))
+        self.assertEqual(rc, 0, out)
+        self.assertIn("delta_pp=+0.92", out)
+
+    def test_replay_path_resolves_against_repo_root(self):
+        """`evidence/xxx` 这种仓库根相对写法（老文档、CI 脚本里都在用）也要能解析。"""
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+        os.chdir(root)   # 调用者 cwd 是仓库根时，文档里的写法必须可用
+        self.addCleanup(os.chdir, os.path.dirname(os.path.abspath(__file__)))
+        rel = os.path.join("evidence", "ev_r7_pp_target_geom.txt")
+        rc, out = run_quiet(P.replay, rel)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("delta_pp=+0.92", out)
+
+    def test_consolidation_contract_is_documented(self):
+        """A（`test/voca-37-m4-harness`）与本工具的 rc 必须有一处钉死的换算口径，
+        否则两套就绪门在后合入者手里会互相覆盖（打回项 4）。"""
+        readme = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md")
+        with open(readme, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("m4_gate", text)
+        self.assertIn("31", text)
+        self.assertIn("32", text)
+
     def test_criterion_anchor_is_in_repo(self):
         """判据要引仓库里真实存在的那一行；行号被改就会在这里红，而不是在真机上红。"""
         root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))

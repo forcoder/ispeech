@@ -18,15 +18,15 @@
 `--replay`：对同一批已入库的记录必须复现出与 ppsum.py 逐位相同的 Δpp
 （现场核过 ev_r7_pp_target_geom 的 +0.92 / ev_r8_pp_window 的 +7.09）。
 
-用法：
+用法（`--replay` 的路径先在 cwd 找，再按「本工具目录 / 仓库根」两个锚点解析；也可给绝对路径）：
   python3 ppcompare.py --check                     # 只判就绪，不动设备状态
   python3 ppcompare.py --check --allow-emulator    # 允许模拟器（只用于自检，不作 M4 证据）
   python3 ppcompare.py --run --tiers 520:1.15 --panel 1260x2720
-  python3 ppcompare.py --replay evidence/ev_r7_pp_target_geom.txt   # 离线复算，不碰设备
+  python3 ppcompare.py --replay tools/qa/voca-37/evidence/ev_r7_pp_target_geom.txt  # 离线复算，不碰设备
 
 退出码：0 就绪/达标 · 10 无真机 · 11 真机不稳定 · 12 只有模拟器 ·
         13 缺搜狗对照物 · 14 缺 iSpeech · 15 键盘没起来 · 16 APK 路径不存在 ·
-        30 有读数但 Δpp 不达标 · 40 replay 缺一侧 · 41 replay 读不出帧
+        30 有读数但 Δpp 不达标 · 40 replay 缺一侧 · 41 replay 读不出帧/文件不可读
 """
 import argparse
 import datetime
@@ -37,6 +37,8 @@ import subprocess
 import sys
 import time
 
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
 ADB = os.environ.get("QA_ADB", "/opt/homebrew/share/android-commandlinetools/platform-tools/adb")
 SERIAL = os.environ.get("QA_SERIAL", "")
 IME_ISPEECH = "com.ispeech.ime/com.ispeech.input.IspeechImeService"
@@ -352,10 +354,33 @@ def run(args):
 
 
 # ---------------------------------------------------------------- 离线复算
+def resolve_evidence(path):
+    """`--replay` 的路径先在 cwd 找，再按两个稳定锚点解析。
+
+    12-10 的打回项 2：README 照原文从任意 cwd 跑会直接 FileNotFoundError 崩掉。
+    锚点二选一都合法：本工具目录（`evidence/xxx` 就住在这里）与仓库根
+    （`tools/qa/voca-37/evidence/xxx`）。三处都没有就原样返回，
+    由 replay() 落成 rc=41 —— 「证据文件读不到」必须是个退出码，不是回溯。
+    """
+    if os.path.isabs(path) or os.path.exists(path):
+        return path
+    for anchor in (TOOL_DIR, REPO_ROOT):
+        cand = os.path.join(anchor, path)
+        if os.path.exists(cand):
+            return cand
+    return path
+
+
 def replay(path):
+    path = resolve_evidence(path)
     frames, panel, bottoms = {}, None, []
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        lines = fh.readlines()
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            lines = fh.readlines()
+    except OSError as e:
+        log("GATE", reason="evidence_unreadable", file=path, error=e.__class__.__name__, rc=41,
+            note="证据文件不在交付树里；这是文件问题，不是帧读不出。用仓库根相对路径重试")
+        return 41
     for ln in lines:
         m = PANEL_RE.search(ln)
         if m and panel is None:
@@ -427,7 +452,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="只判就绪，不动设备状态")
     ap.add_argument("--run", action="store_true", help="就绪则测量并出 Δpp")
     ap.add_argument("--selftest", action="store_true", help="只量 iSpeech 一侧，验测量链路")
-    ap.add_argument("--replay", metavar="FILE", help="离线复算 ppwin 的 stdout")
+    ap.add_argument("--replay", metavar="FILE", help="离线复算 ppwin 的 stdout（路径相对仓库根）")
     ap.add_argument("--tiers", default="520:1.15", help="density:font_scale，逗号分隔")
     ap.add_argument("--panel", default=None, help="覆盖面板（如 1260x2720）")
     ap.add_argument("--allow-emulator", action="store_true", help="允许模拟器（仅自检）")
