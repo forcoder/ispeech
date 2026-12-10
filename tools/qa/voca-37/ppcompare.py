@@ -22,11 +22,16 @@
   python3 ppcompare.py --check                     # 只判就绪，不动设备状态
   python3 ppcompare.py --check --allow-emulator    # 允许模拟器（只用于自检，不作 M4 证据）
   python3 ppcompare.py --run --tiers 520:1.15 --panel 1260x2720
+  python3 ppcompare.py --check --apk dist/app-debug.apk   # 顺带核对被测包在手（缺失 → rc=16）
   python3 ppcompare.py --replay tools/qa/voca-37/evidence/ev_r7_pp_target_geom.txt  # 离线复算，不碰设备
 
 退出码：0 就绪/达标 · 10 无真机 · 11 真机不稳定 · 12 只有模拟器 ·
         13 缺搜狗对照物 · 14 缺 iSpeech · 15 键盘没起来 · 16 APK 路径不存在 ·
         30 有读数但 Δpp 不达标 · 40 replay 缺一侧 · 41 replay 读不出帧/文件不可读
+
+**本工具是 M4 就绪门的唯一一套**（A 支 `test/voca-37-m4-harness` 的 `m4_gate.py`
+已判定 superseded，其 31/32/50 三码不再出现于任何分支；换算与依据见 README
+「A 支退役」一节）。
 """
 import argparse
 import datetime
@@ -50,6 +55,9 @@ TIER_SPLIT_DP = 371.0     # band.TIER_SPLIT_DP
 PP_LIMIT = 1.0            # 规格 docs/keyboard-ux-spec.md:430
 R21_SIGNED = False        # band.py 的同名布尔；PM 风险登记 R21，agent 不代批
 KC = {c: 29 + i for i, c in enumerate("abcdefghijklmnopqrstuvwxyz")}
+# 已登记验收机 ALN-AL00 的形状（规格 §0）。换机型时按**实读**重算并写进证据，
+# 不许静默沿用这组参数（A 支 m4_gate.py 的同一条纪律，随 A 退役并入本工具）。
+TARGET_GEOM = (1260, 2720, 520)
 
 FRAME_RE = re.compile(r"FRAME\ttag=([A-Za-z]+)_(\d+)_([\d.]+)\t.*?h=(\d+)")
 PANEL_RE = re.compile(r"PANEL\tpanel=(\d+)x(\d+)")
@@ -206,15 +214,32 @@ def check(args):
     fs = sh("settings get system font_scale", serial).strip()
     lw = round(w * 160.0 / dens, 1) if (w and dens) else None
     tier = "档1" if (lw is not None and lw >= TIER_SPLIT_DP) else "档2"
+    # 几何不是目标机时只 WARN 不 FAIL：判据照样可用，但证据必须写实际读数。
+    # 这条从 A 支 m4_gate.py 并入（A 退役，纪律不退役）。
+    same_geom = (w, h, dens) == TARGET_GEOM
     log("GEOMETRY", panel="%sx%s" % (w, h), density=dens, font_scale=fs,
         logic_w_dp=lw, tier=tier, tier_split_dp=TIER_SPLIT_DP,
+        target="%dx%d@%d" % TARGET_GEOM,
+        target_logic_w_dp=round(TARGET_GEOM[0] * 160.0 / TARGET_GEOM[2], 1),
+        geometry_match=same_geom,
         r21_signed=R21_SIGNED, pp_limit=PP_LIMIT, criterion="docs/keyboard-ux-spec.md:430")
+    if not same_geom:
+        log("WARN", item="target_geometry",
+            detail="与已登记验收机不同形：判据可用，但证据必须写实际 geometry，不许沿用 1260x2720@520")
 
     cand = sogou_candidates()
     if PKG_SOGOU not in sh("pm list packages", serial):
         log("FAIL", item="sogou_apk", value=cand or "<none>",
             note="对照物：机上无 com.sohu.inputmethod.sogou，候选路径逐个查过；"
                  "缺它就没有判据可出（不能只报 iSpeech 半帧）")
+
+    # 被测包在手性：给了 --apk 才查；路径不存在 = rc=16（旧 docstring 已登记但未接线）。
+    apk = getattr(args, "apk", None)
+    if isinstance(apk, str) and apk and not os.path.exists(apk):
+        log("FAIL", item="apk_exists", value=apk, rc=16,
+            note="被测包路径不存在：`--run` 会在身份闸门处空转，提前在这里拒答")
+        rc = rc or 16
+
     verdict = "READY" if rc == 0 else "NOT_READY"
     log("GATE", verdict=verdict, rc=rc)
     return rc
@@ -455,6 +480,8 @@ def main():
     ap.add_argument("--replay", metavar="FILE", help="离线复算 ppwin 的 stdout（路径相对仓库根）")
     ap.add_argument("--tiers", default="520:1.15", help="density:font_scale，逗号分隔")
     ap.add_argument("--panel", default=None, help="覆盖面板（如 1260x2720）")
+    ap.add_argument("--apk", default=os.environ.get("QA_APK"),
+                    help="被测 iSpeech 包；给了就查在不在手（不存在 → rc=16）")
     ap.add_argument("--allow-emulator", action="store_true", help="允许模拟器（仅自检）")
     a = ap.parse_args()
     if a.replay:

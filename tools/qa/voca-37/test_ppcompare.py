@@ -132,15 +132,25 @@ class TestReplayAntiDrift(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("delta_pp=+0.92", out)
 
-    def test_consolidation_contract_is_documented(self):
-        """A（`test/voca-37-m4-harness`）与本工具的 rc 必须有一处钉死的换算口径，
-        否则两套就绪门在后合入者手里会互相覆盖（打回项 4）。"""
+    def test_supersession_of_branch_a_is_documented(self):
+        """打回项 4：A（`test/voca-37-m4-harness`）与本工具不能各留一套就绪门。
+
+        走的是「A 判 superseded」这条路，所以 README 必须写清**依据**与**A 独有的
+        两条纪律去哪了**，否则下一个人只看到「A 没了」，会以为是漏合。
+        """
         readme = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md")
         with open(readme, encoding="utf-8") as fh:
             text = fh.read()
-        self.assertIn("m4_gate", text)
-        self.assertIn("31", text)
-        self.assertIn("32", text)
+        self.assertIn("superseded", text)
+        self.assertIn("test/voca-37-m4-harness", text)
+        # 依据必须是可复跑的命令，不是结论性形容词
+        self.assertIn("gh api", text)
+        self.assertIn("behind_by", text)
+        # A 独有的两条防腐纪律必须点名并入，不能静默丢弃
+        self.assertIn("geometry_match", text)
+        self.assertIn("rc=16", text)
+        # 退役的旧码不得再作为本工具的契约出现
+        self.assertNotIn("| 50 不达标 |", text)
 
     def test_criterion_anchor_is_in_repo(self):
         """判据要引仓库里真实存在的那一行；行号被改就会在这里红，而不是在真机上红。"""
@@ -254,6 +264,50 @@ class TestPureHelpers(unittest.TestCase):
         with mock.patch.object(P, "devices", return_value=[("emulator-5554", "device", "sdk")]):
             self.assertEqual(P.pick_serial(None, False), (None, 12))
             self.assertEqual(P.pick_serial(None, True), ("emulator-5554", 0))
+
+
+class TestInheritedGuards(unittest.TestCase):
+    """A 支退役时并入的两条纪律：目标几何核对、被测包在手性。"""
+
+    def _check(self, panel, dens, apk=None, packages=None):
+        a = mock.Mock(allow_emulator=True, apk=apk)
+        pkgs = packages or [P.PKG_ISPEECH, P.PKG_SOGOU]
+        with mock.patch.object(P, "devices", return_value=[("emulator-5554", "device", "sdk")]), \
+             mock.patch.object(P, "sh", side_effect=lambda cmd, s: " ".join(pkgs) if "pm list packages" in cmd else ""), \
+             mock.patch.object(P, "panel_size", return_value=panel), \
+             mock.patch.object(P, "density", return_value=dens), \
+             mock.patch.object(P, "sogou_candidates", return_value=[]), \
+             mock.patch.object(P, "SERIAL", ""):
+            return run_quiet(P.check, a)
+
+    def test_target_geometry_matches(self):
+        rc, out = self._check((1260, 2720), 520)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("geometry_match=True", out)
+        self.assertNotIn("item=target_geometry", out)
+
+    def test_off_target_geometry_warns_but_does_not_block(self):
+        """不同形只 WARN：判据照样可用，但证据必须写实际读数，不许静默沿用旧参数。"""
+        rc, out = self._check((1080, 2340), 440)
+        self.assertEqual(rc, 0, out)                    # WARN 不是 FAIL
+        self.assertIn("geometry_match=False", out)
+        self.assertIn("item=target_geometry", out)
+        self.assertIn("target=1260x2720@520", out)
+
+    def test_missing_apk_is_16(self):
+        rc, out = self._check((1260, 2720), 520, apk="/nonexistent/app-debug.apk")
+        self.assertEqual(rc, 16, out)
+        self.assertIn("apk_exists", out)
+
+    def test_present_apk_stays_ready(self):
+        here = os.path.abspath(__file__)
+        rc, out = self._check((1260, 2720), 520, apk=here)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("apk_exists", out)
+
+    def test_absent_apk_arg_not_checked(self):
+        rc, out = self._check((1260, 2720), 520, apk=None)
+        self.assertEqual(rc, 0, out)
 
 
 if __name__ == "__main__":

@@ -49,24 +49,25 @@ python3 tools/qa/voca-37/test_ppcompare.py                    # 23 条离线单�
 - 档界：`371.0dp`（与 `band.TIER_SPLIT_DP` 同值）；
 - `R21_SIGNED` 只披露，**不参与 pp 判定**（两条轴互不嵌套，12-05 已复核）。
 
-## 与 A 支（`test/voca-37-m4-harness`）的合并契约
+## A 支退役：`test/voca-37-m4-harness` 判 superseded（12-10 打回项 4 的裁定）
 
-本仓库**没有 `develop`**，两条测试支线最终都合 `main`。A 支的 `m4_gate.py`
-（rc 0/31/32）与本工具的 `--check`（rc 10–15）是**同一件事的两套切口**，
-不能各留一套，否则后合入者会静默覆盖先合入者。合并时按下表归一，**只保留一套就绪门**：
+打回项 4 给的两条路里，本条走第二条：**A 支确认被本支取代，不重切、不建 PR**。
+依据全部可复跑（`gh` 命令附在每行后面）：
 
-| A `m4_gate.py` | 本工具 `--check` | 归一后 |
-|---|---|---|
-| 0 READY | 0 | 0 |
-| 31 NOT_READY `no_device_online` | 10 无设备 / 11 未授权 | 10 / 11（保留细分） |
-| 32 emulator_only | 12 | 12 |
-| —（A 未区分） | 13 缺搜狗 / 14 缺 iSpeech | 13 / 14 |
-| — | 15 键盘没起来 | 15 |
-| 50 不达标 | 30 Δpp 不达标 | 30 |
+| 依据 | 实测 |
+|---|---|
+| A 从未有 PR，且已与 `main` 脱节 | `gh pr list --head test/voca-37-m4-harness` → `[]`；`gh api .../compare/main...test/voca-37-m4-harness` → `behind_by=16`、`ahead_by=28`、**275 个文件** |
+| A 的 28 个提交里 26 个是 PR #25 的 Stage 3 全量 | `gh api .../compare/1b7cf02...1cc42fd` → `ahead_by=2`，即 A 只在 `1b7cf02` 之上加了自己那 2 个提交（`m4_gate` 门禁 + 回归脚本落盘） |
+| A 的测量/判据段无法独立成立 | `m4_run.sh` 第 2–4 步直接调 `ppwin.py` / `ppsum.py`；这两个文件只在 PR #25（未合）里，`main` 上 `tools/qa/voca-37/` **一个文件都没有**（`ls-tree main` 计数 0） |
+| `main` 侧不引用 A 的三码 | `git grep -nE 'm4_gate|m4_run' main -- .` → 无命中 |
 
-契约：**归一后以本表为准，A 的 31/32/50 视为旧码**，两者不得同时出现在 `main`。
-`README.md` 同名冲突以本文件为准（A 的 README 覆盖的是 `m4_gate`/`m4_run.sh` 用法，
-合并时并入本文件的「与 A 支合并契约」一节）。
+**A 独有的两条防腐纪律已并入本工具，不随 A 退役**：
+① 目标几何核对——`--check` 现在打出 `target=1260x2720@520` 与 `geometry_match`，
+不同形时 `WARN` 并要求证据写实际读数（不许静默沿用旧参数）；
+② 被测包在手性——`--check --apk <path>`，路径不存在落 **rc=16**（该码旧 docstring 已登记但未接线，本轮接上）。
+
+退役不改任何数值判据：pp 的达标线、分母、档界一字未动。A 的 `31/32/50` 不再出现于任何分支，
+本次取代关系只落在本文件与 `ppcompare.py` 的 docstring。
 
 ## 边界：这是薄子集，不是第二个实现
 
