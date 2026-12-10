@@ -57,6 +57,6 @@ dist/emulator-*.log
 tools/qa/**/_ident.apk
 _ident.apk
 
-# Python 字节码缓存（静态检查与 QA 工装都会产出）
+# Python 字节码缓存（tools/verify 与 tools/qa 下的脚本都会被反复执行）
 __pycache__/
 *.pyc
