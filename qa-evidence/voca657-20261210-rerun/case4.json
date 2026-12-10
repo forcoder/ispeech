@@ -1,0 +1,56 @@
+{
+ "case": "④ AC-3.7 / 3.12",
+ "serial": "UDTGK22212000004",
+ "model": "MRR-W29",
+ "note": "平板 MRR-W29，非验收机 FMR0224913042917",
+ "dict_n_before": 3,
+ "dict_klqt_before": [
+  "五笔｜klqt → 喂猫 ×6"
+ ],
+ "ime_pid": "24309",
+ "screenshot": "qa-evidence/voca657-20261210-rerun/case4-klqt-cand.png",
+ "field_typed_not_committed": "klqt",
+ "cand_band_raw": [
+  {
+   "text": "喂猫",
+   "x": 0.0974,
+   "y": 0.5246,
+   "w": 0.0567,
+   "h": 0.3116
+  },
+  {
+   "text": "中国银行",
+   "x": 0.2019,
+   "y": 0.5205,
+   "w": 0.1107,
+   "h": 0.3361
+  },
+  {
+   "text": "喂猪",
+   "x": 0.3605,
+   "y": 0.5246,
+   "w": 0.0552,
+   "h": 0.3116
+  }
+ ],
+ "cand_index": [
+  "喂猫",
+  "中国银行",
+  "喂猪"
+ ],
+ "cand0_is_learned": true,
+ "originals_present": true,
+ "system_dict_klqt": [
+  "klqt\t中国银行\t62857\tp",
+  "klqt\t喂猪\t54507\tp"
+ ],
+ "system_dict_klqt_n": 2,
+ "cand_total": 3,
+ "cand_total_expected": 3,
+ "total_plus_one": true,
+ "verdict": "pass",
+ "index0_committed": "喂猫",
+ "index0_commit_matches": true,
+ "dict_n_after": 3,
+ "dict_delta": 0
+}

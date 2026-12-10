@@ -1,0 +1,6 @@
+{
+ "case3": {
+  "verdict": "error",
+  "detail": "RuntimeError('用户词库入口不可达')"
+ }
+}
