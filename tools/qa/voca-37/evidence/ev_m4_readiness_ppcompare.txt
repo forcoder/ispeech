@@ -1,54 +1,60 @@
-# VOCA-37 / M4 就绪门 + 反漂移自证 · host=MStudio · 2026-12-10T19:01:31Z
+# VOCA-37 / M4 就绪门 + 反漂移自证 · host=MStudio · 2026-12-10T19:17:05Z
 # 生成: bash tools/qa/voca-37/regen_evidence.sh（每段=命令+原样输出+rc，可独立复跑）
-# tool_commit=87c9184  branch=agent/agent/voca-37-8fefb8368963
+# tool_commit=7384ae7  branch=agent/agent/voca-37-8fefb8368963
 # 采信口径：单次 adb devices 采样不足为凭（11-24 已误判 2 次），故三连采样
 # 提交号按 commit 取，不手抄：12-10 打回项 3 就是手抄了一个不含本工具的基线提交
 
 ## A. 真机就绪门（三连采样）
-PROBE	idx=1	ts=2026-12-10T19:01:31Z	adb_list=[emulator-5554:device ]
-PROBE	idx=2	ts=2026-12-10T19:01:34Z	adb_list=[emulator-5554:device ]
-PROBE	idx=3	ts=2026-12-10T19:01:37Z	adb_list=[emulator-5554:device ]
+PROBE	idx=1	ts=2026-12-10T19:17:05Z	adb_list=[emulator-5554:device ]
+PROBE	idx=2	ts=2026-12-10T19:17:08Z	adb_list=[emulator-5554:device ]
+PROBE	idx=3	ts=2026-12-10T19:17:11Z	adb_list=[emulator-5554:device ]
 USB_ANDROID_ENUM	count=0
 
 ## B. 就绪门（无 --allow-emulator：M4 不接受模拟器读数）
-HOST	hostname=MStudio	adb=/opt/homebrew/share/android-commandlinetools/platform-tools/adb	adb_exists=True	ts=2026-12-11T03:01:37+0800
-DEVICES	list=emulator-5554:device:sdk_gphone64_arm64	ts=2026-12-11T03:01:37+0800
-FAIL	item=real_device	reason=emulator_only	rc=12	note=M4 真机 pp 定稿不接受 emulator 读数；--allow-emulator 只用于自检	ts=2026-12-11T03:01:37+0800
+HOST	hostname=MStudio	adb=/opt/homebrew/share/android-commandlinetools/platform-tools/adb	adb_exists=True	ts=2026-12-11T03:17:11+0800
+DEVICES	list=emulator-5554:device:sdk_gphone64_arm64	ts=2026-12-11T03:17:11+0800
+FAIL	item=real_device	reason=emulator_only	rc=12	note=M4 真机 pp 定稿不接受 emulator 读数；--allow-emulator 只用于自检	ts=2026-12-11T03:17:11+0800
 check_rc=12
 
 ## C. 就绪门（--allow-emulator：仅自检，列缺口）
-HOST	hostname=MStudio	adb=/opt/homebrew/share/android-commandlinetools/platform-tools/adb	adb_exists=True	ts=2026-12-11T03:01:37+0800
-DEVICES	list=emulator-5554:device:sdk_gphone64_arm64	ts=2026-12-11T03:01:37+0800
-WARN	item=device	value=emulator-5554	note=模拟器口径，仅自检，不作 M4 证据	ts=2026-12-11T03:01:37+0800
-PASS	item=real_device	serial=emulator-5554	ts=2026-12-11T03:01:37+0800
-PASS	item=pkg_ispeech	value=True	ts=2026-12-11T03:01:37+0800
-FAIL	item=pkg_sogou	value=False	ts=2026-12-11T03:01:37+0800
-GEOMETRY	panel=1080x2340	density=440	font_scale=1.0	logic_w_dp=392.7	tier=档1	tier_split_dp=371.0	target=1260x2720@520	target_logic_w_dp=387.7	geometry_match=False	r21_signed=False	pp_limit=1.0	criterion=docs/keyboard-ux-spec.md:430	ts=2026-12-11T03:01:37+0800
-WARN	item=target_geometry	detail=与已登记验收机不同形：判据可用，但证据必须写实际 geometry，不许沿用 1260x2720@520	ts=2026-12-11T03:01:37+0800
-FAIL	item=sogou_apk	value=<none>	note=对照物：机上无 com.sohu.inputmethod.sogou，候选路径逐个查过；缺它就没有判据可出（不能只报 iSpeech 半帧）	ts=2026-12-11T03:01:37+0800
-GATE	verdict=NOT_READY	rc=13	ts=2026-12-11T03:01:37+0800
+HOST	hostname=MStudio	adb=/opt/homebrew/share/android-commandlinetools/platform-tools/adb	adb_exists=True	ts=2026-12-11T03:17:11+0800
+DEVICES	list=emulator-5554:device:sdk_gphone64_arm64	ts=2026-12-11T03:17:11+0800
+WARN	item=device	value=emulator-5554	note=模拟器口径，仅自检，不作 M4 证据	ts=2026-12-11T03:17:11+0800
+PASS	item=real_device	serial=emulator-5554	ts=2026-12-11T03:17:11+0800
+PASS	item=pkg_ispeech	value=True	ts=2026-12-11T03:17:11+0800
+FAIL	item=pkg_sogou	value=False	ts=2026-12-11T03:17:11+0800
+GEOMETRY	panel=1080x2340	density=440	font_scale=1.0	logic_w_dp=392.7	tier=档1	tier_split_dp=371.0	target=1260x2720@520	target_logic_w_dp=387.7	geometry_match=False	r21_signed=False	pp_limit=1.0	criterion=docs/keyboard-ux-spec.md:430	ts=2026-12-11T03:17:11+0800
+WARN	item=target_geometry	detail=与已登记验收机不同形：判据可用，但证据必须写实际 geometry，不许沿用 1260x2720@520	ts=2026-12-11T03:17:11+0800
+FAIL	item=sogou_apk	value=<none>	note=对照物：机上无 com.sohu.inputmethod.sogou，候选路径逐个查过；缺它就没有判据可出（不能只报 iSpeech 半帧）	ts=2026-12-11T03:17:11+0800
+GATE	verdict=NOT_READY	rc=13	ts=2026-12-11T03:17:11+0800
 allow_emulator_rc=13
 
+## C2. 被测包在手（rc=16 先于设备闸门判：无真机也拿得到 16）
+HOST	hostname=MStudio	adb=/opt/homebrew/share/android-commandlinetools/platform-tools/adb	adb_exists=True	ts=2026-12-11T03:17:11+0800
+FAIL	item=apk_exists	value=/nonexistent/app-debug.apk	rc=16	note=被测包路径不存在：`--run` 会在身份闸门处空转，提前在这里拒答	ts=2026-12-11T03:17:11+0800
+GATE	verdict=NOT_READY	rc=16	ts=2026-12-11T03:17:11+0800
+apk_missing_rc=16
+
 ## D. 测量链路活性自证（单侧取帧 + 状态复原）
-FRAME	tag=SELFTEST_ISPEECH_520_1.15	side=ispeech	ime=com.ispeech.ime/com.ispeech.input.IspeechImeService	top=1124	h=1216	available_h=2340	panel=1080x2340	dens=520	fs=1.15	ts=2026-12-11T03:01:57+0800
-SELFTEST	serial=emulator-5554	h=1216	panel_h=2340	available_h=2340	note=单侧取帧成功 = 测量链路可用；M4 判据仍需 sogou 对照物	verdict=PLUMBING_OK	ts=2026-12-11T03:01:57+0800
-RESTORE	serial=emulator-5554	size=Physical size: 1080x2340	density=Physical density: 440	font_scale=1.0	ts=2026-12-11T03:01:57+0800
+FRAME	tag=SELFTEST_ISPEECH_520_1.15	side=ispeech	ime=com.ispeech.ime/com.ispeech.input.IspeechImeService	top=1124	h=1216	available_h=2340	panel=1080x2340	dens=520	fs=1.15	ts=2026-12-11T03:17:31+0800
+SELFTEST	serial=emulator-5554	h=1216	panel_h=2340	available_h=2340	note=单侧取帧成功 = 测量链路可用；M4 判据仍需 sogou 对照物	verdict=PLUMBING_OK	ts=2026-12-11T03:17:31+0800
+RESTORE	serial=emulator-5554	size=Physical size: 1080x2340	density=Physical density: 440	font_scale=1.0	ts=2026-12-11T03:17:31+0800
 selftest_rc=0
 
 ## E. 反漂移：对 PR#25 已入库证据离线复算（ppsum.py 既出：+0.92 / +7.09,+0.43,+0.43）
 # rc=30 是「有读数但不达标」，不是失败；rc=40/41 才是拒绝出数
 ## tools/qa/voca-37/evidence/ev_r7_pp_target_geom.txt
-PPSUM	file=ev_r7_pp_target_geom.txt	dens=520	fs=1.15	panel=1260x2720	logic_w_dp=387.7	tier=档1	available_h=2720	available_h_source=ime_inset_frame_bottom	sogou_h=1143	ispeech_h=1168	delta_px=25	delta_pp=+0.92	r21_signed=False	verdict=达标	ts=2026-12-11T03:01:57+0800
-PPSUM	file=ev_r7_pp_target_geom.txt	dens=520	fs=1.0	panel=1260x2720	logic_w_dp=387.7	tier=档1	available_h=2720	available_h_source=ime_inset_frame_bottom	sogou_h=1143	ispeech_h=1168	delta_px=25	delta_pp=+0.92	r21_signed=False	verdict=达标	ts=2026-12-11T03:01:57+0800
+PPSUM	file=ev_r7_pp_target_geom.txt	dens=520	fs=1.15	panel=1260x2720	logic_w_dp=387.7	tier=档1	available_h=2720	available_h_source=ime_inset_frame_bottom	sogou_h=1143	ispeech_h=1168	delta_px=25	delta_pp=+0.92	r21_signed=False	verdict=达标	ts=2026-12-11T03:17:31+0800
+PPSUM	file=ev_r7_pp_target_geom.txt	dens=520	fs=1.0	panel=1260x2720	logic_w_dp=387.7	tier=档1	available_h=2720	available_h_source=ime_inset_frame_bottom	sogou_h=1143	ispeech_h=1168	delta_px=25	delta_pp=+0.92	r21_signed=False	verdict=达标	ts=2026-12-11T03:17:31+0800
 replay_rc=0
 ## tools/qa/voca-37/evidence/ev_r8_pp_window.txt
-PPSUM	file=ev_r8_pp_window.txt	dens=520	fs=1.15	panel=1080x2340	logic_w_dp=332.3	tier=档2	available_h=2340	available_h_source=ime_inset_frame_bottom	sogou_h=1002	ispeech_h=1168	delta_px=166	delta_pp=+7.09	r21_signed=False	verdict=不达标	ts=2026-12-11T03:01:57+0800
-PPSUM	file=ev_r8_pp_window.txt	dens=440	fs=1.15	panel=1080x2340	logic_w_dp=392.7	tier=档1	available_h=2340	available_h_source=ime_inset_frame_bottom	sogou_h=978	ispeech_h=988	delta_px=10	delta_pp=+0.43	r21_signed=False	verdict=达标	ts=2026-12-11T03:01:57+0800
-PPSUM	file=ev_r8_pp_window.txt	dens=440	fs=1.0	panel=1080x2340	logic_w_dp=392.7	tier=档1	available_h=2340	available_h_source=ime_inset_frame_bottom	sogou_h=978	ispeech_h=988	delta_px=10	delta_pp=+0.43	r21_signed=False	verdict=达标	ts=2026-12-11T03:01:57+0800
+PPSUM	file=ev_r8_pp_window.txt	dens=520	fs=1.15	panel=1080x2340	logic_w_dp=332.3	tier=档2	available_h=2340	available_h_source=ime_inset_frame_bottom	sogou_h=1002	ispeech_h=1168	delta_px=166	delta_pp=+7.09	r21_signed=False	verdict=不达标	ts=2026-12-11T03:17:31+0800
+PPSUM	file=ev_r8_pp_window.txt	dens=440	fs=1.15	panel=1080x2340	logic_w_dp=392.7	tier=档1	available_h=2340	available_h_source=ime_inset_frame_bottom	sogou_h=978	ispeech_h=988	delta_px=10	delta_pp=+0.43	r21_signed=False	verdict=达标	ts=2026-12-11T03:17:31+0800
+PPSUM	file=ev_r8_pp_window.txt	dens=440	fs=1.0	panel=1080x2340	logic_w_dp=392.7	tier=档1	available_h=2340	available_h_source=ime_inset_frame_bottom	sogou_h=978	ispeech_h=988	delta_px=10	delta_pp=+0.43	r21_signed=False	verdict=达标	ts=2026-12-11T03:17:31+0800
 replay_rc=30
 
 ## F. 离线单测
 ----------------------------------------------------------------------
-Ran 28 tests in 0.006s
+Ran 29 tests in 0.006s
 
 OK
