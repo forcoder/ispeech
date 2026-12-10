@@ -15,8 +15,12 @@ set -u
 Q="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$Q"
 PY="${QA_PYTHON:-python3}"
-TMP="$(mktemp -d 2>/dev/null)"; CLEANUP=1
-[ -n "$TMP" ] || { TMP="."; CLEANUP=0; }   # 落到工作区时不清整个目录
+# 临时目录只在脚本目录下的 .m4_tmp 里建：/var/folders 在某些沙箱里不可写，回落到 "." 会把
+# 回归产物撒进仓库（本次真踩过）。固定路径 + 退出时清掉，两边都不留垃圾。
+TMP="$Q/.m4_tmp"
+rm -rf "$TMP"; mkdir -p "$TMP"
+export QA_OUT="$TMP"
+export QA_EVIDENCE_DIR="$TMP"
 KEEP_ALL=0
 
 fail=0
@@ -29,10 +33,10 @@ mk() { # mk <file> <sogou_h> <ispeech_h> [omit_ispeech]
   {
     printf 'PANEL\tpanel=1260x2720\trequested=1260x2720\tdens_now=520\tlogic_w_dp=387.7\tts=T\n'
     printf 'FRAME\ttag=SOGOU_520_1.0\time=x\ttop=%d\th=%d\tpp=1.0\tts=T\tdens=520\tfs=1.0\n' "$((2720-hs))" "$hs"
-    printf 'RAW\ttag=SOGOU_520_1.0\tline=InsetsSource id=3 type=ime frame=[0,%d][1260,2720] visibleFrame=[0,%d][1260,2720] visible=true\tts=T\n' "$((2720-hs))" "$((2720-hs))"
+      printf 'RAW\ttag=SOGOU_520_1.0\tline=InsetsSource id=3 type=ime frame=[0,%d][1260,2720] visibleFrame=[0,%d][1260,2720] visible=true\tts=T\n' "$((2720-hs))" "$((2720-hs))"
     if [ "$omit" -eq 0 ]; then
       printf 'FRAME\ttag=ISPEECH_520_1.0\time=x\ttop=%d\th=%d\tpp=1.0\tts=T\tdens=520\tfs=1.0\n' "$((2720-hi))" "$hi"
-      printf 'RAW\ttag=ISPEECH_520_1.0\tline=InsetsSource id=3 type=ime frame=[0,%d][1260,2720] visibleFrame=[0,%d][1260,2720] visible=true\tts=T\n' "$((2720-hi))" "$((2720-hi))"
+        printf 'RAW\ttag=ISPEECH_520_1.0\tline=InsetsSource id=3 type=ime frame=[0,%d][1260,2720] visibleFrame=[0,%d][1260,2720] visible=true\tts=T\n' "$((2720-hi))" "$((2720-hi))"
     fi
   } > "$f"
 }
@@ -40,6 +44,8 @@ mk() { # mk <file> <sogou_h> <ispeech_h> [omit_ispeech]
 mk "$TMP/go.txt"    1143 1168 0
 mk "$TMP/nogo.txt"  1143 1180 0
 mk "$TMP/one.txt"   1143 1168 1
+
+trap '[ "$KEEP_ALL" -eq 0 ] && rm -rf "$TMP"' EXIT
 
 run() { # run <replay-file> -> rc
   QA_PYTHON="$PY" QA_REPLAY="$1" bash m4_run.sh >"$TMP/out.$2" 2>&1
@@ -82,7 +88,7 @@ else
   echo "SKIP	NOT_READY_dependency	本机没有「缺 Pillow」的解释器"
 fi
 
-[ "$CLEANUP" -eq 1 ] && [ "$KEEP_ALL" -eq 0 ] && rm -rf "$TMP"
+[ "$KEEP_ALL" -eq 0 ] && rm -rf "$TMP"
 if [ "$fail" -ne 0 ]; then
   echo "SUMMARY	fail=$fail"
   exit 1

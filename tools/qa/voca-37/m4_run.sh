@@ -37,8 +37,11 @@ PY="${QA_PYTHON:-python3}"
 
 ts() { date +%Y-%m-%dT%H:%M:%S%z; }
 STAMP="$(date +%Y%m%d-%H%M%S)"
-OUT="evidence/ev_m4_${STAMP}.txt"
-mkdir -p evidence shots
+# 证据目录可覆盖：回归脚本（test_m4_run.sh）要往临时目录写，
+# 否则每跑一次测试就朝 evidence/ 里丢一份假证据。
+EVID="${QA_EVIDENCE_DIR:-evidence}"
+OUT="$EVID/ev_m4_${STAMP}.txt"
+mkdir -p "$EVID" shots
 : > "$OUT"
 
 # 每一步都先落盘再进下一步 —— ppsum 读的就是已经完整的那份文件，不读正在 tee 的流
