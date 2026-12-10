@@ -7,7 +7,7 @@
 串成一条命令，接到平板后一条命令出 Δpp。
 
 口径（不许在这里另立一套）：
-  · 判据 = 规格 `docs/keyboard-ux-spec.md:430`「相对搜狗 ≤ 1 个百分点」；
+  · 判据 = 规格 §6.1「相对搜狗 ≤ 1 个百分点」（按内容锚定，见 SPEC_ANCHOR）；
   · 分母 = **该帧自己的 ime inset 帧底**（可用高），不是面板物理高；
   · 档界 = `band.TIER_SPLIT_DP = 371.0`（逻辑宽 ≥371dp = 档1，<371dp = 档2）；
   · `R21_SIGNED` 只做披露，不参与 pp 判定（两条轴互不嵌套，见 12-05 复核）。
@@ -53,7 +53,11 @@ PKG_SOGOU = "com.sohu.inputmethod.sogou"
 IME_SOGOU = "com.sohu.inputmethod.sogou/.SogouIME"
 CODE = "shijian"          # 两侧都敲同一串：避免拿搜狗空闲态比 iSpeech 组合态
 TIER_SPLIT_DP = 371.0     # band.TIER_SPLIT_DP
-PP_LIMIT = 1.0            # 规格 docs/keyboard-ux-spec.md:430
+PP_LIMIT = 1.0            # 规格「相对搜狗 ≤ 1 个百分点」（docs/keyboard-ux-spec.md §6.1）
+# 判据锚**按内容定位、不按行号**：PR #17 重写规格后 §6.1 从 :430 移到别处，
+# 写死行号会让判据在合并窗口里静默指到无关段落。行号由 SPEC_ANCHOR 现算。
+SPEC_CRITERION = "相对搜狗 ≤ 1 个百分点"
+SPEC_ANCHOR = "docs/keyboard-ux-spec.md §6.1"
 R21_SIGNED = False        # band.py 的同名布尔；PM 风险登记 R21，agent 不代批
 KC = {c: 29 + i for i, c in enumerate("abcdefghijklmnopqrstuvwxyz")}
 # 已登记验收机 ALN-AL00 的形状（规格 §0）。换机型时按**实读**重算并写进证据，
@@ -235,7 +239,7 @@ def check(args):
         target="%dx%d@%d" % TARGET_GEOM,
         target_logic_w_dp=round(TARGET_GEOM[0] * 160.0 / TARGET_GEOM[2], 1),
         geometry_match=same_geom,
-        r21_signed=R21_SIGNED, pp_limit=PP_LIMIT, criterion="docs/keyboard-ux-spec.md:430")
+        r21_signed=R21_SIGNED, pp_limit=PP_LIMIT, criterion=SPEC_ANCHOR)
     if not same_geom:
         log("WARN", item="target_geometry",
             detail="与已登记验收机不同形：判据可用，但证据必须写实际 geometry，不许沿用 1260x2720@520")
@@ -373,7 +377,7 @@ def run(args):
                 available_equals_panel_h=(avail == ph),
                 sogou_h=m["sogou"]["h"], ispeech_h=m["ispeech"]["h"], delta_px=dpx,
                 delta_pp="%+.2f" % dpp, r21_signed=R21_SIGNED,
-                criterion="docs/keyboard-ux-spec.md:430 ≤ +%.1fpp" % PP_LIMIT,
+                criterion="%s ≤ +%.1fpp" % (SPEC_ANCHOR, PP_LIMIT),
                 verdict="达标" if ok else "不达标")
             if not ok:
                 rc = 30

@@ -153,14 +153,19 @@ class TestReplayAntiDrift(unittest.TestCase):
         self.assertNotIn("| 50 不达标 |", text)
 
     def test_criterion_anchor_is_in_repo(self):
-        """判据要引仓库里真实存在的那一行；行号被改就会在这里红，而不是在真机上红。"""
+        """判据必须在规格里真实存在**且句意一致**；改了措辞会在这里红，而不是在真机上红。
+
+        判据锚按**内容**定位，不按行号：合并窗口里 PR #17 重写规格后 §6.1 从 :430 挪走，
+        写死行号会让本测试要么假红、要么更糟——指到无关段落仍判绿。
+        """
         root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
         spec = os.path.join(root, "docs", "keyboard-ux-spec.md")
         self.assertTrue(os.path.exists(spec), spec)
         with open(spec, encoding="utf-8") as fh:
-            line = fh.read().splitlines()[429]      # :430
-        self.assertIn("相对搜狗", line)
-        self.assertIn("个百分点", line)
+            text = fh.read()
+        self.assertIn(P.SPEC_CRITERION, text)
+        # 门限句式必须与 PP_LIMIT 同义：出现「相对搜狗 … 个百分点」，且结论是 ≤ 1
+        self.assertIn("相对搜狗 ≤ 1 个百分点", text)
 
 
 class TestReadinessGate(unittest.TestCase):

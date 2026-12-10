@@ -43,6 +43,20 @@ def render(path, paint):
     return path
 
 
+def _pinned_density(_unittest_self):
+    """把被测模块的 density() 钉成夹具的绘制基准（520dpi）。
+
+    离线单测不能读当机 adb：`measure()` 里的 px→dp 换算走 `ac12_overflow.density()`，
+    而它读的是**当前连着的那台设备**。没设备时直接 SystemExit，接了别的设备
+    （模拟器 440dpi / 随便哪台真机）时 46dp 的夹具帧会被量成 54.5dp、判据全歪 ——
+    那不是产品缺陷，是测试没隔离环境。这里显式固定，跑法与设备无关。
+    """
+    import unittest.mock as m
+    patcher = m.patch.object(A, "density", lambda: DPI / 160.0)
+    patcher.start()
+    _unittest_self.addCleanup(patcher.stop)
+
+
 def blank_panel(px, w, h):
     """面板整块底色（键面没画出来）—— 2026-11-24 AVD 上真实出现过的帧。"""
     return
@@ -61,6 +75,7 @@ def healthy_frame(px, w, h):
 
 class FrameGate(unittest.TestCase):
     def setUp(self):
+        _pinned_density(self)
         self.tmp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_test_ac12")
         os.makedirs(self.tmp, exist_ok=True)
 
