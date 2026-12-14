@@ -53,7 +53,6 @@ class SettingsPanel @JvmOverloads constructor(
     // ── 颜色（与 InputMethodPanel 保持同一套）──
     private val panelBg = Color.parseColor("#F4F5F7")
     private val textPrimary = Color.parseColor("#1A1A1A")
-    private val textSecondary = Color.parseColor("#777777")
     private val dividerColor = Color.parseColor("#E0E3E8")
     private val rowBg = Color.parseColor("#FFFFFF")
     private val pressedBg = Color.parseColor("#D3D9E3")

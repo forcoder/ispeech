@@ -12,7 +12,6 @@ import com.ispeech.data.PhraseCsvImportResult
 import com.ispeech.data.PhraseMatch
 import com.ispeech.data.PhraseSearch
 import com.ispeech.data.PhraseUsageStore
-import com.ispeech.data.RemoteKeywordRule
 import com.ispeech.data.RemoteRulesChanges
 import com.ispeech.data.RemoteRulesReload
 import com.ispeech.data.SyncRepository

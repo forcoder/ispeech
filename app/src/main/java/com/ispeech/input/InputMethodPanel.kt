@@ -292,11 +292,6 @@ class InputMethodPanel @JvmOverloads constructor(
     private fun dividerParams(): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
 
-    private fun solidFill(color: Int): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.RECTANGLE
-        setColor(color)
-    }
-
     private fun roundedFill(color: Int, radius: Int, alpha: Int = 0xFF): GradientDrawable =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
