@@ -1,0 +1,14 @@
+智语 iSpeech
+版本 v1.5
+引擎与词典
+›
+键盘与输入
+键盘高度、候选数量、联想、用户词库
+Quick Phrases
+csBaby 账号与同步
+Not signed in，点击登录或注册
+输入统计
+今日 / 累计字数、候选命中率与最常用词
+Theme
+About iSpeech
+Version and release notes

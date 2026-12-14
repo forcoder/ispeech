@@ -1,0 +1,10 @@
+智语 iSpeech
+Version 1.5
+Dictionary Summary
+Total entries: 165599
+Total codes: 114116
+Single characters: 75034
+Phrases: 90565
+开源致谢
+wubi86 数据来源
+About iSpeech

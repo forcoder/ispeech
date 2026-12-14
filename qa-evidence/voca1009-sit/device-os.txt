@@ -1,0 +1,6 @@
+14
+arm64-v8a
+1
+Physical size: 1080x2340
+Physical density: 440
+EMULATOR37X2X12X0

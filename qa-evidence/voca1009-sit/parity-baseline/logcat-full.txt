@@ -1,0 +1,181 @@
+--------- beginning of main
+12-14 10:14:33.799 W/BpBinder( 8007): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-14 10:14:33.799 W/ProcessState( 8007): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-14 10:14:33.805 I/hwservicemanager(  153): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-14 10:14:33.805 I/Gralloc4( 8007): mapper 4.x is not supported
+--------- beginning of kernel
+12-14 10:14:33.805 I/servicemanager(  152): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-14 10:14:34.073 I/com.ispeech.ime( 7891): Waiting for a blocking GC Alloc
+12-14 10:14:34.084 I/com.ispeech.ime( 7891): Background concurrent copying GC freed 3463069(91MB) AllocSpace objects, 2(4028KB) LOS objects, 19% free, 97MB/121MB, paused 31us,4us total 122.576ms
+12-14 10:14:34.085 I/com.ispeech.ime( 7891): WaitForGcToComplete blocked Alloc on Background for 12.108ms
+12-14 10:14:34.085 I/com.ispeech.ime( 7891): Starting a blocking GC Alloc
+12-14 10:14:34.192 E/OpenGLRenderer( 7891): Unable to match the desired swap behavior.
+12-14 10:14:34.570 E/OpenGLRenderer( 7891): Unable to match the desired swap behavior.
+12-14 10:14:34.758 D/StatusBarIconController(  891): ignoring old pipeline callback because the new wifi icon is enabled
+12-14 10:14:34.763 D/EGL_emulation( 7935): app_time_stats: avg=137.29ms min=14.44ms max=498.34ms count=8
+--------- beginning of system
+12-14 10:14:35.349 I/keystore2(  175): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-14 10:14:35.500 D/StatusBarIconController(  891): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-14 10:14:35.781 D/EGL_emulation( 7935): app_time_stats: avg=509.30ms min=498.62ms max=519.97ms count=2
+12-14 10:14:36.142 W/A       ( 1839): v2 eligibility check failed
+12-14 10:14:36.142 W/A       ( 1839): com.google.android.libraries.search.r.a.b: com.google.frameworks.client.data.android.ac: Http networking stack error
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.android.libraries.search.r.a.f.apply(PG:3)
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.apps.tiktok.tracing.ew.apply(PG:3)
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.common.w.a.a.e(PG:2)
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.common.w.a.c.run(PG:11)
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.android.libraries.i.z.run(PG:1)
+12-14 10:14:36.142 W/A       ( 1839): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-14 10:14:36.142 W/A       ( 1839): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.android.libraries.i.h.run(PG:2)
+12-14 10:14:36.142 W/A       ( 1839): 	at java.lang.Thread.run(Thread.java:1012)
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.android.libraries.i.ai.run(PG:5)
+12-14 10:14:36.142 W/A       ( 1839): Caused by: com.google.frameworks.client.data.android.ac: Http networking stack error
+12-14 10:14:36.142 W/A       ( 1839): 	at com.google.frameworks.client.data.android.y.run(PG:7)
+12-14 10:14:36.142 W/A       ( 1839): 	... 6 more
+12-14 10:14:36.142 W/A       ( 1839): Caused by: is: Exception in CronetUrlRequest: net::ERR_QUIC_PROTOCOL_ERROR, ErrorCode=10, InternalErrorCode=-356, Retryable=false, QuicDetailedErrorCode=25
+12-14 10:14:36.142 W/A       ( 1839): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818044@23.18.18 (190400-0):2)
+12-14 10:14:36.179 W/BpBinder( 8032): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-14 10:14:36.180 W/ProcessState( 8032): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-14 10:14:36.190 I/hwservicemanager(  153): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-14 10:14:36.190 I/Gralloc4( 8032): mapper 4.x is not supported
+12-14 10:14:36.190 I/servicemanager(  152): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-14 10:14:36.316 D/EGL_emulation( 7891): app_time_stats: avg=433.63ms min=11.63ms max=1530.99ms count=4
+12-14 10:14:36.799 D/EGL_emulation( 7935): app_time_stats: avg=339.05ms min=24.03ms max=498.87ms count=3
+12-14 10:14:36.976 D/ActivityManager(  538): freezing 1601 com.google.android.inputmethod.latin
+12-14 10:14:37.337 D/OomAdjuster(  538): Not killing cached processes
+12-14 10:14:37.337 W/ProcessStats(  538): Tracking association SourceState{dd18af6 com.google.android.gms/10127 BTop #8371} whose proc state 2 is better than process ProcessState{a750740 com.google.android.gms.persistent/10127 pkg=com.google.android.gms} proc state 4 (1331 skipped)
+12-14 10:14:37.346 W/BpBinder( 8041): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-14 10:14:37.346 W/ProcessState( 8041): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-14 10:14:37.354 I/hwservicemanager(  153): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-14 10:14:37.354 I/Gralloc4( 8041): mapper 4.x is not supported
+12-14 10:14:37.354 I/servicemanager(  152): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-14 10:14:37.491 D/AndroidRuntime( 8045): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 10:14:37.494 I/AndroidRuntime( 8045): Using default boot image
+12-14 10:14:37.494 I/AndroidRuntime( 8045): Leaving lock profiling enabled
+12-14 10:14:37.496 I/app_process( 8045): Core platform API reporting enabled, enforcing=false
+12-14 10:14:37.496 I/app_process( 8045): Using CollectorTypeCC GC.
+12-14 10:14:37.537 D/nativeloader( 8045): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-14 10:14:37.543 D/app_process( 8045): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-14 10:14:37.543 D/app_process( 8045): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-14 10:14:37.549 W/app_process( 8045): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-14 10:14:37.550 W/app_process( 8045): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-14 10:14:37.564 W/main    ( 8045): type=1400 audit(0.0:149): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-14 10:14:37.566 W/libc    ( 8045): Access denied finding property "ro.product.name_for_attestation"
+12-14 10:14:37.564 W/main    ( 8045): type=1400 audit(0.0:150): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-14 10:14:37.567 W/libc    ( 8045): Access denied finding property "ro.product.brand_for_attestation"
+12-14 10:14:37.564 W/main    ( 8045): type=1400 audit(0.0:151): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=77 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-14 10:14:37.567 W/libc    ( 8045): Access denied finding property "ro.product.model_for_attestation"
+12-14 10:14:37.568 D/AndroidRuntime( 8045): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 10:14:37.571 D/UiAutomationConnection( 8045): Created on user UserHandle{0}
+12-14 10:14:37.571 I/UiAutomation( 8045): Initialized for user 0 on display 0
+12-14 10:14:37.571 W/UiAutomation( 8045): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-14 10:14:37.573 D/AccessibilityManagerService(  538): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-14 10:14:37.573 I/UiAutomationManager(  538): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-14 10:14:37.575 W/WindowMagnificationMgr(  538): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-14 10:14:37.575 V/UiAutomation( 8045): Init UiAutomation@e5916c[id=29, displayId=0, flags=0]
+12-14 10:14:37.577 I/AiAiEcho( 1730): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-14 10:14:37.577 D/BatterySaverPolicy(  538): accessibility changed to true, updating policy.
+12-14 10:14:37.579 I/AiAiEcho( 1730): Predicting[0]: 
+12-14 10:14:37.579 I/AiAiEcho( 1730): EchoTargets: 
+12-14 10:14:37.579 I/AiAiEcho( 1730): Filtered by AiAi flag check: 
+12-14 10:14:37.579 I/AiAiEcho( 1730): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-14 10:14:37.580 I/AiAiEcho( 1730): Predicting[0]: 
+12-14 10:14:37.580 I/AiAiEcho( 1730): EchoTargets: 
+12-14 10:14:37.580 I/AiAiEcho( 1730): Filtered by AiAi flag check: 
+12-14 10:14:37.580 I/AiAiEcho( 1730): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-14 10:14:37.583 I/AiAiEcho( 1730): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-14 10:14:37.583 I/AiAiEcho( 1730): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-14 10:14:37.582 I/A       ( 1839): NGA disabled due to not being eligible.
+12-14 10:14:37.584 I/AiAiEcho( 1730): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-14 10:14:37.585 W/WindowMagnificationMgr(  538): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-14 10:14:37.585 I/AiAiEcho( 1730): Predicting[0]: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): EchoTargets: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): Filtered by AiAi flag check: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): Predicting[0]: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): EchoTargets: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): Filtered by AiAi flag check: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-14 10:14:37.585 I/AiAiEcho( 1730): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-14 10:14:37.585 I/AiAiEcho( 1730): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-14 10:14:37.589 D/SafetySourceDataValidator(  538): No cert check requested for package com.google.android.permissioncontroller
+12-14 10:14:37.591 W/PageIndicator(  891): Total number of pages invalid: 0. Assuming 1 page.
+12-14 10:14:37.591 W/PageIndicator(  891): Total number of pages invalid: 0. Assuming 1 page.
+12-14 10:14:37.763 D/StatusBarIconController(  891): ignoring old pipeline callback because the new wifi icon is enabled
+12-14 10:14:37.802 I/ImeTracker(  538): com.google.android.contacts:5232f6e0: setFinished at PHASE_CLIENT_ANIMATION_RUNNING with STATUS_TIMEOUT
+12-14 10:14:38.262 W/ndroid.contacts( 7935): Cleared Reference was only reachable from finalizer (only reported once)
+12-14 10:14:38.296 D/EGL_emulation( 7935): app_time_stats: avg=499.20ms min=498.07ms max=500.49ms count=3
+12-14 10:14:38.598 I/AccessibilityNodeInfoDumper( 8045): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c83c; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 312 - 0, 312); boundsInWindow: Rect(0, 312 - 0, 312); packageName: com.google.android.contacts; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-14 10:14:38.603 I/AccessibilityNodeInfoDumper( 8045): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@40218; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1448 - 1080, 1320); boundsInWindow: Rect(0, 1448 - 1080, 1320); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-14 10:14:38.603 I/AccessibilityNodeInfoDumper( 8045): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@472b6; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 1861 - 1080, 1320); boundsInWindow: Rect(0, 1861 - 1080, 1320); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-14 10:14:38.603 I/AccessibilityNodeInfoDumper( 8045): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5c490; boundsInParent: Rect(0, 0 - 1080, 413); boundsInScreen: Rect(0, 2274 - 1080, 1320); boundsInWindow: Rect(0, 2274 - 1080, 1320); packageName: com.google.android.contacts; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-14 10:14:38.603 I/AccessibilityNodeInfoDumper( 8045): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d740; boundsInParent: Rect(0, 0 - 1080, 154); boundsInScreen: Rect(0, 2687 - 1080, 1320); boundsInWindow: Rect(0, 2687 - 1080, 1320); packageName: com.google.android.contacts; className: android.widget.TextView; text: More fields; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.google.android.contacts:id/more_fields; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-14 10:14:38.603 W/AccessibilityNodeInfoDumper( 8045): Fetch time: 10ms
+12-14 10:14:38.605 W/WindowMagnificationMgr(  538): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-14 10:14:38.605 D/AccessibilityManagerService(  538): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-14 10:14:38.605 I/AiAiEcho( 1730): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-14 10:14:38.606 I/AiAiEcho( 1730): Predicting[0]: 
+12-14 10:14:38.607 I/AiAiEcho( 1730): EchoTargets: 
+12-14 10:14:38.607 I/AiAiEcho( 1730): Filtered by AiAi flag check: 
+12-14 10:14:38.607 I/A       ( 1839): NGA disabled due to not being eligible.
+12-14 10:14:38.607 D/AndroidRuntime( 8045): Shutting down VM
+12-14 10:14:38.607 I/AiAiEcho( 1730): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-14 10:14:38.607 I/AiAiEcho( 1730): Predicting[0]: 
+12-14 10:14:38.607 I/AiAiEcho( 1730): EchoTargets: 
+12-14 10:14:38.607 I/AiAiEcho( 1730): Filtered by AiAi flag check: 
+12-14 10:14:38.607 I/AiAiEcho( 1730): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-14 10:14:38.608 D/BatterySaverPolicy(  538): accessibility changed to false, updating policy.
+12-14 10:14:38.608 I/AiAiEcho( 1730): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-14 10:14:38.608 I/AiAiEcho( 1730): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-14 10:14:38.609 W/PageIndicator(  891): Total number of pages invalid: 0. Assuming 1 page.
+12-14 10:14:39.298 D/EGL_emulation( 7935): app_time_stats: avg=500.81ms min=500.56ms max=501.06ms count=2
+12-14 10:14:39.480 D/TaplEvents( 1163): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1004.0, y[0]=1470.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=482026, downTime=482026, deviceId=-1, source=0x1002, displayId=0, eventId=-720969116 }
+12-14 10:14:39.483 D/CompatibilityChangeReporter(  538): Compat change id reported: 168419799; UID 10199; state: DISABLED
+12-14 10:14:39.483 D/CompatibilityChangeReporter(  538): Compat change id reported: 273564678; UID 10199; state: DISABLED
+12-14 10:14:39.486 D/TaplEvents( 1163): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1004.0, y[0]=1470.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=482026, downTime=482026, deviceId=-1, source=0x1002, displayId=0, eventId=-224619346 }
+12-14 10:14:39.486 W/InputManager-JNI(  538): Input channel object '3b9bc0e PopupWindow:fafb4ea (client)' was disposed without first being removed with the input manager!
+12-14 10:14:39.506 D/EGL_emulation( 7891): app_time_stats: avg=3190.07ms min=3190.07ms max=3190.07ms count=1
+12-14 10:14:39.510 D/audioserver(  386): FGS Logger Transaction failed
+12-14 10:14:39.510 D/audioserver(  386): -129
+12-14 10:14:39.514 D/AudioFlinger(  386): mixer(0xb400007f5103d930) throttle end: throttle time(35)
+12-14 10:14:39.524 E/OpenGLRenderer( 7891): Unable to match the desired swap behavior.
+12-14 10:14:39.673 D/audioserver(  386): FGS Logger Transaction failed
+12-14 10:14:39.673 D/audioserver(  386): -129
+12-14 10:14:39.723 D/TrafficStats( 1500): tagSocket(82) with statsTag=0x30008100, statsUid=-1
+12-14 10:14:40.798 D/EGL_emulation( 7935): app_time_stats: avg=374.94ms min=239.42ms max=500.66ms count=4
+12-14 10:14:41.116 D/EGL_emulation( 7891): app_time_stats: avg=214.27ms min=6.14ms max=1449.11ms count=7
+12-14 10:14:41.566 W/BpBinder( 8073): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-14 10:14:41.566 W/ProcessState( 8073): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-14 10:14:41.575 I/hwservicemanager(  153): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-14 10:14:41.575 I/Gralloc4( 8073): mapper 4.x is not supported
+12-14 10:14:41.575 I/servicemanager(  152): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-14 10:14:41.666 E/FrameTracker( 7935): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.google.android.contacts>
+12-14 10:14:41.713 D/AutofillManagerService(  538): onBackKeyPressed()
+12-14 10:14:41.736 E/OpenGLRenderer( 7891): Unable to match the desired swap behavior.
+12-14 10:14:42.297 D/EGL_emulation( 7935): app_time_stats: avg=374.74ms min=46.94ms max=505.74ms count=4
+12-14 10:14:42.565 D/android.hardware.audio@7.1-impl.ranchu(  353): threadLoop: entering standby, frames: 447168
+12-14 10:14:43.167 D/OomAdjuster(  538): Not killing cached processes
+12-14 10:14:43.275 W/BpBinder( 8082): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-14 10:14:43.275 W/ProcessState( 8082): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-14 10:14:43.282 I/hwservicemanager(  153): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-14 10:14:43.282 I/Gralloc4( 8082): mapper 4.x is not supported
+12-14 10:14:43.282 I/servicemanager(  152): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-14 10:14:43.313 D/EGL_emulation( 7935): app_time_stats: avg=507.90ms min=498.55ms max=517.25ms count=2
+12-14 10:14:43.379 D/TaplEvents( 1163): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=74.0, y[0]=1470.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=485925, downTime=485925, deviceId=-1, source=0x1002, displayId=0, eventId=-896662229 }
+12-14 10:14:43.382 D/TaplEvents( 1163): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=74.0, y[0]=1470.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=485925, downTime=485925, deviceId=-1, source=0x1002, displayId=0, eventId=-270633577 }
+12-14 10:14:43.382 W/InputManager-JNI(  538): Input channel object '4b17440 PopupWindow:dc23e4c (client)' was disposed without first being removed with the input manager!
+12-14 10:14:43.399 D/audioserver(  386): FGS Logger Transaction failed
+12-14 10:14:43.399 D/audioserver(  386): -129
+12-14 10:14:43.405 D/AudioFlinger(  386): mixer(0xb400007f5103d930) throttle end: throttle time(37)
+12-14 10:14:43.422 E/OpenGLRenderer( 7891): Unable to match the desired swap behavior.
+12-14 10:14:43.565 D/audioserver(  386): FGS Logger Transaction failed
+12-14 10:14:43.565 D/audioserver(  386): -129
+12-14 10:14:44.314 D/EGL_emulation( 7935): app_time_stats: avg=333.83ms min=120.99ms max=500.89ms count=3
+12-14 10:14:45.015 D/EGL_emulation( 7891): app_time_stats: avg=790.29ms min=2.49ms max=1578.10ms count=2
+12-14 10:14:45.319 D/EGL_emulation( 7935): app_time_stats: avg=502.38ms min=499.92ms max=504.85ms count=2
+12-14 10:14:45.465 W/BpBinder( 8093): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-14 10:14:45.465 W/ProcessState( 8093): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-14 10:14:45.472 I/hwservicemanager(  153): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-14 10:14:45.472 I/Gralloc4( 8093): mapper 4.x is not supported
+12-14 10:14:45.471 I/servicemanager(  152): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-14 10:14:45.497 D/StatusBarIconController(  891): ignoring old pipeline callbacks, because the new mobile icons are enabled
