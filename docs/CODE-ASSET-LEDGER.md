@@ -87,7 +87,7 @@
   ```
   # 复跑命令（只设 shell 的 TMPDIR 不够：createTempFile 被拒会批量假失败并虚增用例数，
   # 必须把 JVM 的 java.io.tmpdir 指到可写目录）
-  export GRADLE_USER_HOME=<~/.gradle 的可写副本>   # 若本机 ~/.gradle 只读（2026-12-21 实测已可写，可省）
+  export GRADLE_USER_HOME=<~/.gradle 的可写副本>   # 若 ~/.gradle 只读则必须（2026-12-21：重构清理大师运行时实测可写；质检专员运行时实测只读 Operation not permitted，保守保留）
   export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=/tmp/gradle-tmp"
   export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
   export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
@@ -106,8 +106,8 @@
 | R-03 | `app/src/main/res/values/colors.xml` 7 项：`ispeech_primary_dark:5`、`ispeech_surface:12`、`ispeech_surface_night:13`、`ispeech_text_primary:16`、`ispeech_text_secondary:17`、`ispeech_text_night:18`、`ispeech_divider:19` | 未使用资产 | 待证（`themes.xml` 只引用 primary/secondary/on_primary/bg/bg_night） | 7 行 | 低 | 同上，单独立 issue |
 | S-01 | `input/SoftKeyboardView.kt`（1090 行）、`input/IspeechImeService.kt`（2489 行） | 腐化结构（超长文件） | 确认（行数） | — | 中：热点文件，近 14 天有他人提交 | 不拆，留待专项 |
 | S-02 | `settings/QuickPhrasesScreen.kt`（960 行）、`QuickPhrasePanel.kt`（793 行）、`settings/quick/QuickPhrasesViewModel.kt`（707 行） | 腐化结构（超长文件 >500） | 确认（行数） | — | 中 | 单独立 issue |
-| S-03 | 大 Composable 函数 >80 行：`DictionaryScreen:51`(256 行)、`QuickPhrasesScreen:158`(234)、`SyncScreen:50`(187)、`SoftKeyboardView:497 createKey`(179)、`T9Layouts:173-218`（5 个 key 构造 ~150 行）、`IspeechImeService:2103 startAiReply`(132)、`IspeechImeService:645 onKeyDown`(93)、`AsrModelInstall:134 extractAtomically`(103)、`SyncRepository:93 pushLocalRules`(144)、`PhraseCsvImport:122 parse`(84)、`VoicePanelView:127 matchWrap`(82) | 腐化结构 | 确认（脚本统计） | — | 中：多为 UI/装配热点 | 列入 P2 专项 |
-| S-04 | 跨文件重复 6 行窗口 82 处，集中在 `AboutViewModel`↔`DictionaryViewModel`(13)、`ClipboardPanel`↔`QuickPhrasePanel`(9)、`DictionaryScreen`↔`KeyboardScreen`(7)、`ClipboardPanel`/`InputMethodPanel`/`QuickPhrasePanel`(6)、`FunAsrSpeechEngine`↔`VoskSpeechEngine`(6) | 腐化结构（重复） | 确认（窗口聚类） | — | 中 | 纯抽取需单独立 issue + 行为等价评审 |
+| S-03 | >80 行函数 18 处（`python3 tools/verify/scan_entropy.py .` 实测，按行数降序）：`DictionaryScreen.kt:51`(257)、`QuickPhrasesScreen.kt:158`(235)、`SyncScreen.kt:50`(188)、`SoftKeyboardView.kt:497 createKey`(180)、`SyncRepository.kt:93 pushLocalRules`(145)、`AboutScreen.kt:43`(134)、`IspeechImeService.kt:2103 startAiReply`(133)、`AsrSettingsScreen.kt:47`(126)、`AiSettingsScreen.kt:45`(124)、`KeyboardScreen.kt:49`(120)、`CsBabyLoginScreen.kt:48`(111)、`QuickPhrasesScreen.kt:495 QuickEntryCard`(108)、`AsrModelInstall.kt:134 extractAtomically`(104)、`HomeScreen.kt:48`(102)、`IspeechImeService.kt:645 onKeyDown`(94)、`KeyboardLayouts.kt:191 symbols`(92)、`QuickPhrasesScreen.kt:672 QuickEditorDialog`(91)、`PhraseCsvImport.kt:122 parse`(85) | 腐化结构 | 确认（脚本统计，见 `tools/verify/scan_entropy.py`） | — | 中：多为 UI/装配热点 | 列入 P2 专项 |
+| S-04 | 跨文件重复窗口（`python3 tools/verify/scan_entropy.py .` 实测，口径：6 行滑窗、行 strip、≥5 行有效行、窗口 md5 跨文件出现）：跨文件窗口 md5 **82** 个、窗口出现次数 **198**、文件内合并块 **64**；配对计数（按共享窗口 md5 数）：`ClipboardPanel`↔`QuickPhrasePanel` 19、`ClipboardPanel`↔`InputMethodPanel` 16、`AboutViewModel`↔`DictionaryViewModel` 13、`InputMethodPanel`↔`SettingsPanel` 11、`InputMethodPanel`↔`QuickPhrasePanel` 11、`DictionaryScreen`↔`KeyboardScreen` 11、`ClipboardPanel`↔`SettingsPanel` 7、`FunAsrSpeechEngine`↔`VoskSpeechEngine` 6 | 腐化结构（重复） | 确认（脚本统计） | — | 中 | 纯抽取需单独立 issue + 行为等价评审 |
 | C-01 | `agent/AgentDispatcher.kt`（101 行）+ `AgentDispatcherTest`（6 个 `@Test`，红） | 兼容债 / 未完成原型 | 疑似 | — | 已在台账「重点条目」记录 | 维持不动 |
 | C-02 | `strings.xml` 与 `values-en/strings.xml` 键差 7 项（`btn_add_cloud_shortcut`、`quick_add_cloud_shortcut`、`quick_add_cloud_rule`、`quick_add_local_rule`、`quick_cloud_added_failed`、`quick_cloud_added_success`、`quick_cloud_login_required` 仅中文有；代码 `R.string.*` 均引用） | 兼容债（本地化缺口） | 待证 | 7 行/侧 | 低 | 单独立 issue 补英文文案 |
 | C-03 | `openspec/changes/` 4 个在途变更（`init-harness-rules` 18 open、`quick-phrase-chinese-search` 25 open、`fix-voice-mic-permission` 2 open、`quick-phrase-csv-import` 1 open）未归档 | 流程债 | 待证 | — | 低 | 由 PM 判定是否归档 |
@@ -117,8 +117,9 @@
 - 2026-12-21（VOCA-1042 周期巡检 v10，基准重锚 `d9690f9` → **`fd1d686`**，新增「巡检发现」表）：
   - **实跑（本轮，2026-12-21，task worktree 与 `fd1d686` 同树）**：`./gradlew :app:testDebugUnitTest --rerun-tasks --offline` → `218 tests completed, 1 failed`；27 个 testsuite XML 求和 `tests=218 failures=1 errors=0 skipped=0`；唯一失败仍是 `AgentDispatcherTest > initializationError`。对账：214→223 个 `@Test`（+9 来自 `QuickPhraseCandidateStarvationTest`），223 − 6 + 1 = **218**，非回归。
   - **事实单元格更新**：基准 `d9690f9`→`fd1d686`；`IspeechImeService` 2471→**2489** 行、最后修改 0168e59→**fd1d686**；FunASR 装配行号 `:590/:612/:1733`→**`:590/:612/:1751`**；`engine/` 与 `tools/` 最后修改→**fd1d686**；`CompositeEngine` 153 行（VOCA-651 格位兜底）补记入 `engine/` 行；`data/` 33 文件＝顶层 26+remote 5+内置词表 2 复核不变；`settings/`、`ui/theme/`、`di/` 未漂移。
-  - **巡检结论**：确认可回收 0（本仓无运行时观测，按硬规则二）；疑似/待证项见「巡检发现」表；13 个 `tools/verify/check_*.py` 全绿。
+  - **巡检结论**：确认可回收 0（本仓无运行时观测，按硬规则二）；疑似/待证项见「巡检发现」表；13 个 `tools/verify/check_*.py` 全绿（`check_quick_trigger` 1 WARN「slogan 前缀码 >4 位」、`check_t9` 1 WARN「分类名动物已加前缀规避」，均为既有已知项）。
   - 本轮无清理 MR（纯删除条件不满足：全部候选缺运行时证据）。
+  - **质检整改（v11）**：补可复现扫描脚本 `tools/verify/scan_entropy.py`；修正 S-03 为脚本实测 18 处（删虚构 `T9Layouts:173-218`，补齐 `KeyboardLayouts.symbols:191(92)` 等全量清单）、S-04 为 82 个跨文件窗口 md5 / 198 次出现 / 64 合并块与实测配对计数；补记 verify 的 2 条既有 WARN；汇总计数改为「清单 10 行（R-01..R-03、S-01..S-04、C-01..C-03）= 疑似·待证 10 类」「需人裁决 4 项（R-01/R-02/R-03/C-02）」。
 - 2026-11-25（VOCA-441 v9，PM 自裁收口：**基线再漂移一格，红测数由 205 → 209**，非回归）：
   - **触发**：`76dd9f5` 之后 main 又进 `d9690f9`（VOCA-293 / PR #36），新增 `data/RemoteRulesChanges.kt`（60 行）与 `RemoteRulesChangesTest.kt`（89 行 / 4 个 `@Test`），并把 `tools/verify/check_crosscut.py`、`settings/quick/QuickPhrasesViewModel.kt` 一并改动。台账「已知缺陷」仍写死 `76dd9f5` 的 205，下轮会拿错基线判回归，故按同一口径重锚。
   - **实跑（本轮，2026-11-25，`d9690f9` 干净树）**：`--rerun-tasks` 全量 → `209 tests completed, 1 failed`；26 个 testsuite XML 求和 `tests=209 failures=1 errors=0 skipped=0`；唯一失败仍是 `AgentDispatcherTest > initializationError`。对账：210→214 个 `@Test`（+4 来自 `RemoteRulesChangesTest`），214 − 6 + 1 = **209**，与 `76dd9f5` 的 205 同构。
