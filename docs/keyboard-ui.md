@@ -76,6 +76,18 @@
 - **工具栏按下反馈**：工具栏键无实体键底，补了一层 `#E1E5EC` 的按下态（之前只有选中态）。
 - **空格键文案**：搜狗空格键无文字；这里保留「空格」但用弱化灰 `#7C838D` + 13 sp。
 
+## 5.1 VOCA-1052：增大键面 + 中文方案键 + 数字页独立
+
+- **键面加大**：26 键页纵向边距收紧到 `KEY_VERTICAL_MARGIN_DP = 2dp`，字母键横向留白 `KEY_MARGIN_DP = 1dp`
+  （键框更宽），布局行左右留白 `ROW_PADDING_DP = 1dp`；工具栏 9 键横向留白 `TOOLBAR_KEY_MARGIN_DP = 1dp`。
+  其余键保持 VOCA-30 的 `keyMargin = 3dp`（断言保护不变）。
+- **键盘高度档位**：由 46/52/58 提到 **48/56/64dp**，默认 `标准 56dp`，唯一出处
+  `KeyboardSize.DEFAULT_HEIGHT_DP`（`KeyboardSettings` / `SettingsStore` / `SoftKeyboardView` 三处引用）。
+- **中文方案切换**：工具栏新增第 2 键 `KeyAction.TOGGLE_CHINESE`，键面显示当前中文方案（五笔 / 拼音），
+  点击在五笔 ⇄ 拼音间切换并落盘（`SchemeSwitchPolicy`）；英文态点击回到已保存的中文方案。
+- **数字页独立**：`KeyboardLayouts.numbers()` 改为 5 行（2 行 × 5 数字大键 + 2 行常用符号 + 底行
+  `ABC / #+= / 9键 / 中·英 / 空格 / ↵`），数字键宽约字母键 2 倍；符号页与数字页底行都提供 `中/英` 入口。
+
 ## 6. 改动落点
 
 | 文件 | 内容 |

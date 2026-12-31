@@ -337,7 +337,7 @@ def count_keys(expr: str) -> int:
     if name == "digitKeys":
         return 10
     if name == "bottomRow":
-        return 4
+        return 5
     if name in ("row", "listOf", "rows"):
         # 过滤掉尾随逗号产生的空段，否则每个 row(...) / listOf(...) 都会多算 1 个键。
         items = [p for p in split_top(inner, ",") if p.strip() != ""]

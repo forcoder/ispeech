@@ -32,12 +32,13 @@ import com.ispeech.input.keyboard.KeyStyle
 import com.ispeech.input.keyboard.KeyboardLayoutKind
 import com.ispeech.input.keyboard.KeyboardLayouts
 import com.ispeech.input.keyboard.KeyboardPage
+import com.ispeech.settings.store.KeyboardSize
 
 /**
  * 软键盘面板：搜狗风格多页键盘（字母 / 数字 / 符号 / 表情 / 九宫格）。
  *
  * 结构（自上而下）：
- * 1. 工具栏（8 键，窄屏可横向滚动）：输入法切换、符号、表情、快捷短语、剪贴板、AI、语音、设置
+ * 1. 工具栏（9 键，窄屏可横向滚动）：输入法切换、五笔/拼音、符号、表情、快捷短语、剪贴板、AI、语音、设置
  * 2. 页码条：仅当当前布局多于 1 页时显示（如「符号 1/2」），点按翻页
  * 3. 布局行：由 [KeyboardLayouts] 提供，按键按 weight 分配宽度
  *
@@ -75,7 +76,7 @@ class SoftKeyboardView @JvmOverloads constructor(
     var englishMode: Boolean = false
         private set
 
-    /** 是否拼音态（中文态下「中/英」键面首字显示「拼」，见 [modeSwitchLabel]） */
+    /** 是否拼音态（工具栏「五笔 / 拼音」方案键显示当前中文方案，见 [schemeSwitchLabel]） */
     var pinyinMode: Boolean = false
         private set
 
@@ -153,6 +154,24 @@ class SoftKeyboardView @JvmOverloads constructor(
     private val keyMargin = 3
     private val keyRadius = 6
 
+    /**
+     * 键的横向边距：字母页字母键收紧到 [KEY_MARGIN_DP]（1dp）让键框更宽；
+     * 工具栏键用 [TOOLBAR_KEY_MARGIN_DP]（1dp）让 9 键在 393dp 屏上尽量不横滑；
+     * 其余键保持 VOCA-30 的 `keyMargin`（3dp，有断言守着）。
+     */
+    private fun hMarginDp(key: KeyDef, inToolbar: Boolean): Int = when {
+        inToolbar -> TOOLBAR_KEY_MARGIN_DP
+        layoutKind == KeyboardLayoutKind.LETTER && key.style == KeyStyle.LETTER -> KEY_MARGIN_DP
+        else -> keyMargin
+    }
+
+    /**
+     * 键的纵向边距：26 键页收紧到 [KEY_VERTICAL_MARGIN_DP]（2dp），键帽高一点；
+     * T9 九宫格保持 `keyMargin`（3dp）。
+     */
+    private fun vMarginDp(): Int =
+        if (layoutKind == KeyboardLayoutKind.T9) keyMargin else KEY_VERTICAL_MARGIN_DP
+
     private fun dp(v: Int): Float = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP,
         v.toFloat(),
@@ -189,11 +208,11 @@ class SoftKeyboardView @JvmOverloads constructor(
         }
     }
 
-    /** 拼音 / 五笔切换：只影响「中/英」键面首字文案，字母页与五笔态共用中文布局。 */
+    /** 拼音 / 五笔切换：刷新工具栏方案键文案（字母页与五笔态共用中文布局）。 */
     fun setPinyinMode(pinyin: Boolean) {
         if (pinyin == pinyinMode) return
         pinyinMode = pinyin
-        if (layoutKind == KeyboardLayoutKind.LETTER) rebuild()
+        rebuild()
     }
 
     /** 可见页数 */
@@ -263,7 +282,7 @@ class SoftKeyboardView @JvmOverloads constructor(
 
         val page = pages.getOrNull(pageIndex)
         if (page != null) {
-            val rowPadding = dpInt(3)
+            val rowPadding = dpInt(ROW_PADDING_DP)
             for (row in page.rows) {
                 addView(buildRow(row, rowPadding))
             }
@@ -272,10 +291,10 @@ class SoftKeyboardView @JvmOverloads constructor(
     }
 
     /**
-     * 工具栏（8 键）：输入法切换 / 符号 / 表情 / 短语 / 剪贴板 / AI / 语音 / 设置。
+     * 工具栏（9 键）：输入法切换 / 五笔·拼音 / 符号 / 表情 / 短语 / 剪贴板 / AI / 语音 / 设置。
      *
      * 中英切换不在这里：它由字母页左下角的 Shift 键承担（见 [createKey]）。
-     * 8 键在 393dp 屏上每个约 42dp，但在 320dp 窄屏上会掉到 40dp 以下，所以外面套一层
+     * 9 键在 393dp 屏上每个约 40dp，但在 320dp 窄屏上会掉到 40dp 以下，所以外面套一层
      * [HorizontalScrollView]（不换行、不加第二行）：
      * - 放得下时 `isFillViewport = true`，权重把整行铺满，与旧版视觉一致；
      * - 放不下时横向滚动，每个键仍有 [TOOLBAR_KEY_MIN_WIDTH_DP] = 40dp 的可点宽度。
@@ -310,7 +329,7 @@ class SoftKeyboardView @JvmOverloads constructor(
     }
 
     /**
-     * 工具栏 8 键。
+     * 工具栏 9 键。
      *
      * [KeyDef.label] 保留原文（无障碍朗读 + 按下预览气泡文案），键面外观改由
      * [KeyDef.iconRes] 的矢量图标承担 —— 图标按几何复刻搜狗 Android 版
@@ -328,6 +347,13 @@ class SoftKeyboardView @JvmOverloads constructor(
             weight = 1f,
             style = KeyStyle.SPECIAL,
             iconRes = R.drawable.ic_ime_switch,
+        ),
+        // 中文方案切换（五笔 ⇄ 拼音）：键面显示当前方案（五笔 / 拼音），下标只为无障碍与兜底文案
+        KeyDef.fn(
+            KeyAction.TOGGLE_CHINESE,
+            "五笔",
+            weight = 1.3f,
+            style = KeyStyle.SPECIAL,
         ),
         KeyDef.fn(
             KeyAction.LAYOUT,
@@ -432,7 +458,8 @@ class SoftKeyboardView @JvmOverloads constructor(
     /** 行内补位：透明不可点，只占 weight + 与按键相同的边距（字母页第 2 行居中用）。 */
     private fun buildRowSpacer(weight: Float): View = View(context).apply {
         layoutParams = LayoutParams(0, 1, weight).apply {
-            setMargins(dpInt(keyMargin), 0, dpInt(keyMargin), 0)
+            // 补位只出现在字母页，边距与字母键一致（KEY_MARGIN_DP）
+            setMargins(dpInt(KEY_MARGIN_DP), 0, dpInt(KEY_MARGIN_DP), 0)
         }
     }
 
@@ -550,12 +577,13 @@ class SoftKeyboardView @JvmOverloads constructor(
                 // 图标键的宽度来自 drawable 固有尺寸（24dp），必须补上最小可点面积，
                 // 否则工具栏图标键会比同排文字键窄一圈，低于 40dp 触控规范。
                 if (minWidthPx > 0) minimumWidth = minWidthPx
+                val hMargin = dpInt(hMarginDp(effectiveKey, inToolbar))
                 layoutParams = LayoutParams(
                     if (fillWidth) 0 else LayoutParams.WRAP_CONTENT,
                     heightPx,
                     effectiveKey.weight,
                 ).apply {
-                    setMargins(dpInt(keyMargin), dpInt(keyMargin), dpInt(keyMargin), dpInt(keyMargin))
+                    setMargins(hMargin, dpInt(vMarginDp()), hMargin, dpInt(vMarginDp()))
                 }
             }
         } else {
@@ -563,11 +591,11 @@ class SoftKeyboardView @JvmOverloads constructor(
         }
 
         val view: View = enterView ?: iconView ?: TextView(context).apply {
-            // 「中/英」键面走分色渲染；其余键面仍是纯文本（[keyLabel] 负责大小写）
-            text = if (effectiveKey.action == KeyAction.MODE_SWITCH) {
-                modeSwitchLabel()
-            } else {
-                keyLabel(effectiveKey)
+            // 「中/英」键面走分色渲染；方案键显示当前中文方案；其余键面仍是纯文本
+            text = when (effectiveKey.action) {
+                KeyAction.MODE_SWITCH -> modeSwitchLabel()
+                KeyAction.TOGGLE_CHINESE -> schemeSwitchLabel()
+                else -> keyLabel(effectiveKey)
             }
             this.textSize = textSize
             setTextColor(textColorOf(effectiveKey.style))
@@ -582,12 +610,13 @@ class SoftKeyboardView @JvmOverloads constructor(
             // 布局行按键加一点柔和投影，形成「白键浮在灰底上」的搜狗观感
             if (fillWidth) elevation = dp(1)
             if (minWidthPx > 0) minWidth = minWidthPx
+            val hMargin = dpInt(hMarginDp(effectiveKey, inToolbar))
             layoutParams = LayoutParams(
                 if (fillWidth) 0 else LayoutParams.WRAP_CONTENT,
                 heightPx,
                 effectiveKey.weight,
             ).apply {
-                setMargins(dpInt(keyMargin), dpInt(keyMargin), dpInt(keyMargin), dpInt(keyMargin))
+                setMargins(hMargin, dpInt(vMarginDp()), hMargin, dpInt(vMarginDp()))
             }
         }
 
@@ -600,12 +629,13 @@ class SoftKeyboardView @JvmOverloads constructor(
                 // elevation 抬「容器」而不是「内层主键」：内层主键若单独带 elevation，
                 // 在 FrameLayout 里按 Z 序会盖住提示小字（hint 的 elevation 为 0），提示就看不见了。
                 if (fillWidth) elevation = dp(1)
+                val hMargin = dpInt(hMarginDp(effectiveKey, inToolbar))
                 layoutParams = LayoutParams(
                     if (fillWidth) 0 else LayoutParams.WRAP_CONTENT,
                     heightPx,
                     effectiveKey.weight,
                 ).apply {
-                    setMargins(dpInt(keyMargin), dpInt(keyMargin), dpInt(keyMargin), dpInt(keyMargin))
+                    setMargins(hMargin, dpInt(vMarginDp()), hMargin, dpInt(vMarginDp()))
                 }
                 view.elevation = 0f
                 addView(
@@ -780,8 +810,9 @@ class SoftKeyboardView @JvmOverloads constructor(
         }
     }
 
-    /** 键面文字：字母键在 shift / caps 开启时显示大写 */
+    /** 键面文字：字母键在 shift / caps 开启时显示大写；方案键显示当前中文方案 */
     private fun keyLabel(key: KeyDef): String {
+        if (key.action == KeyAction.TOGGLE_CHINESE) return schemeSwitchLabel()
         val label = key.label.ifEmpty { key.output }
         if (key.action != KeyAction.CHAR || label.length != 1) return label
         val ch = label[0]
@@ -797,8 +828,8 @@ class SoftKeyboardView @JvmOverloads constructor(
      * [keyLabel] 仍返回纯文本，供按键预览气泡与无障碍朗读使用。
      */
     private fun modeSwitchLabel(): CharSequence {
-        // 中文态首字随当前中文输入法变化：五笔「中」/ 拼音「拼」；英文态固定「中/英」
-        val zh = if (pinyinMode) "拼" else "中"
+        // 中/英 键只表达「中文 ⇄ 英文」；五笔 / 拼音方案由工具栏方案键单独显示
+        val zh = "中"
         return SpannableString("$zh/英").apply {
             val zhColor = if (englishMode) hintColor else textColor
             val enColor = if (englishMode) textColor else hintColor
@@ -807,6 +838,9 @@ class SoftKeyboardView @JvmOverloads constructor(
             setSpan(ForegroundColorSpan(enColor), 2, 3, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
+
+    /** 工具栏方案键键面：当前中文方案（五笔 / 拼音）。 */
+    private fun schemeSwitchLabel(): String = if (pinyinMode) "拼音" else "五笔"
 
     private fun haptic(view: View) {
         if (vibrate) {
@@ -1027,7 +1061,11 @@ class SoftKeyboardView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val DEFAULT_KEY_HEIGHT_DP = 52
+        /**
+         * 默认键高：引用 [KeyboardSize.DEFAULT_HEIGHT_DP]（VOCA-1052 标准档 56dp），
+         * 与 `KeyboardSettings.keyHeightDp` 的默认值、`SettingsStore` 的读盘兜底同源。
+         */
+        val DEFAULT_KEY_HEIGHT_DP: Int get() = KeyboardSize.DEFAULT_HEIGHT_DP
 
         /** 空格长按进入语音的默认阈值（毫秒）；实际值由服务侧按设置推入 [spaceLongPressMs]。 */
         const val DEFAULT_SPACE_LONG_PRESS_MS = 500L
@@ -1035,13 +1073,13 @@ class SoftKeyboardView @JvmOverloads constructor(
         const val MAX_KEY_HEIGHT_DP = 72
         const val TOOLBAR_HEIGHT_DP = 34
 
-        /** 工具栏字号：8 键 + 40dp 最小宽度下，「⌨」「短语」「🎤」都放得下。 */
+        /** 工具栏字号：9 键 + 40dp 最小宽度下，「⌨」「五笔」「短语」「🎤」都放得下。 */
         const val TOOLBAR_TEXT_SIZE = 12f
 
         /**
          * 工具栏单键最小宽度（dp）。
          *
-         * 8 键在 393dp 屏上约 42dp/键没问题，但 320dp 窄屏会被压到 40dp 以下，
+         * 9 键在 393dp 屏上约 40dp/键，但 320dp 窄屏会被压到 40dp 以下，
          * 所以用这个下限 + 工具栏外层 [HorizontalScrollView] 兜底：每键始终 >= 40dp，放不下就横滑。
          */
         const val TOOLBAR_KEY_MIN_WIDTH_DP = 40
@@ -1065,6 +1103,21 @@ class SoftKeyboardView @JvmOverloads constructor(
         const val REPEAT_SLOW_MS = 90L
         const val REPEAT_FAST_MS = 45L
         const val REPEAT_FAST_AFTER = 6
+
+        /**
+         * 字母键横向留白（dp）：1dp（VOCA-1052 按「每个键尽量弄大一点」收紧），
+         * 只有字母页 [KeyStyle.LETTER] 使用；其余键保持 VOCA-30 的 `keyMargin`(3dp)。
+         */
+        const val KEY_MARGIN_DP = 1
+
+        /** 布局行左右留白（dp）：1dp，让键面顶到行内可用宽度。 */
+        const val ROW_PADDING_DP = 1
+
+        /** 工具栏键横向留白（dp）：1dp，9 键在 393dp 屏上尽量不触发横滑。 */
+        const val TOOLBAR_KEY_MARGIN_DP = 1
+
+        /** 26 键页键的纵向留白（dp）：2dp，让键帽更高、更好点（VOCA-1052）。 */
+        const val KEY_VERTICAL_MARGIN_DP = 2
 
         /** 字母页栅格宽度单位：第 1 行 10 键 = 10f（第 2 行补位居中靠它对齐）。 */
         const val LETTER_ROW_UNITS = 10f

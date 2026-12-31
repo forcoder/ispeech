@@ -8,7 +8,7 @@
 | `app/src/main/java/com/ispeech/input/keyboard/KaomojiData.kt` | 新增 | 颜文字 7 类（103 条）+ 更多符号 6 类（150 个） |
 | `app/src/main/java/com/ispeech/input/keyboard/KeyDef.kt` | 修改 | `KeyboardLayoutKind.T9` + `KeyAction.SWITCH_IME`（枚举末尾） |
 | `app/src/main/java/com/ispeech/input/keyboard/KeyboardLayouts.kt` | 修改 | `pages()` 加 T9 分支；符号页/表情页末尾追加；数字页加「9键」 |
-| `app/src/main/java/com/ispeech/input/SoftKeyboardView.kt` | 修改 | 工具栏 8 键 + `HorizontalScrollView` 兜底最小宽度 |
+| `app/src/main/java/com/ispeech/input/SoftKeyboardView.kt` | 修改 | 工具栏 9 键 + `HorizontalScrollView` 兜底最小宽度 |
 
 校验：`python3 tools/verify/check_t9.py` → 87 PASS / 0 FAIL / 1 WARN（退出码 0）；
 `python3 tools/verify/check_static.py` → 5/5（退出码 0）。
@@ -59,36 +59,37 @@
 ```
 
 `KeyboardLayouts.t9SwitchKey()` = `KeyDef.fn(KeyAction.LAYOUT, "9键", 1.5f, KeyStyle.SPECIAL, KeyboardLayoutKind.T9)`。
-选择理由：数字页第 1 行的 10 个数字键和第 2、3 行的 `- / : ; ( ) ¥ @ "` 与 `#+= , . ? ! ' ⌫` 一个都没动
-（`check_t9.py` 断言 2-4 行键数仍是 `[9, 7, 4]`、`DIGIT_ORDER` 仍是 10 个）；
-底行本来就是布局切换区（`ABC` 在左），把 `9键` 插在 `ABC` 右侧，切换入口相邻、手指不用换位置。
-代价是底行从 3 键变 4 键，空格占比从 4/7 降到 4/8.5 ≈ 47%（仍然最宽）。
+选择理由：数字页底行本来就是布局切换区（`ABC`、`#+=` 在左），把 `9键` 放进底行，切换入口相邻、手指不用换位置。
+VOCA-1052 起数字页改为独立 5 行（2 行 × 5 个数字大键 + 2 行常用符号 + 底行
+`ABC / #+= / 9键 / 中·英 / 空格 / ↵`，`check_t9.py` 断言 `[5, 5, 5, 5, 6]`），数字键仍是 10 个（`digitKey` 10 处）；
+数字键长按候补（全角 / 带圈 / 括号）保持不变。
 
-### 1.5 工具栏：8 键
+### 1.5 工具栏：9 键（VOCA-1052 增加中文方案键）
 
 ```
-[⌨] [符] [☺] [短语] [剪贴] [AI] [🎤] [⚙]
- 1.0  1.0  1.0  1.3    1.2   1.1  1.1  1.0   ← 权重和 8.8
+[⌨] [五笔] [符] [☺] [短语] [剪贴] [AI] [🎤] [⚙]
+ 1.0  1.3   1.0  1.0  1.3    1.2   1.1  1.1  1.0   ← 权重和 10.0
 ```
 
 - 第 1 键 `KeyAction.SWITCH_IME`：切系统其它输入法（服务侧实现），键面是键盘图标（`ic_ime_switch`）。
-- 第 2 键「符」：符号页（搜狗侧没有对等的符号键图标，故保持文字）。
-- 第 3 键「☺」：表情页（颜文字追加在其末尾）。
-- 第 4~6 键：快捷短语 / 剪贴板 / AI。
-- 第 7 键「🎤」：语音输入。
-- 第 8 键「⚙」：设置。
+- 第 2 键 `KeyAction.TOGGLE_CHINESE`：中文方案切换（五笔 ⇄ 拼音），键面显示当前方案（五笔 / 拼音），点击切换并落盘为默认中文方案；英文态点击回到已保存的中文方案（`SchemeSwitchPolicy`）。
+- 第 3 键「符」：符号页（搜狗侧没有对等的符号键图标，故保持文字）。
+- 第 4 键「☺」：表情页（颜文字追加在其末尾）。
+- 第 5~7 键：快捷短语 / 剪贴板 / AI。
+- 第 8 键「🎤」：语音输入。
+- 第 9 键「⚙」：设置。
 - **没有「中/英」键**：中英切换由**字母页左下角的 Shift 键**承担（中文态下改造成「中/英」，
   点击上报 `KeyAction.MODE_SWITCH`，见 `docs/keyboard-ui.md`）。
 - 工具栏键背景统一交给 `toolbarKeySelector()`：**默认透明，只有当前激活项（`state_selected`）显示主题色底**
   （`primaryPressed`），便于一眼看出正在使用哪个功能。
 - 没有独立的「颜」键：颜文字跟在表情页末尾，点 `☺` 后靠页码条翻到。
 - 没有「9键」键：见 1.4。
-- 8 键在窄屏仍会挤到 40dp 以下，所以外层是 `HorizontalScrollView(isFillViewport = true)`（**不换行、不加第二行**）：
+- 9 键在窄屏仍会挤到 40dp 以下，所以外层是 `HorizontalScrollView(isFillViewport = true)`（**不换行、不加第二行**）：
   放得下时整行铺满（视觉与旧版一致），放不下时横向滚动，每键靠 `TOOLBAR_KEY_MIN_WIDTH_DP = 40` 兜底 ≥ 40dp。
 - 字号 `TOOLBAR_TEXT_SIZE = 12f`。
 
-**宽度估算（393dp 屏）**：视口 387dp 扣掉工具栏左右 padding 6dp，8 键各带左右各 4dp margin（共 64dp），
-净宽约 317dp / 8 ≈ **39.6dp**，仍在 40dp 兜底下沿 → 视具体 ROM 字体会轻微横滑；320dp 窄屏必然横滑。
+**宽度估算（393dp 屏）**：视口 387dp 扣掉工具栏左右 padding 6dp，9 键各带左右各 1dp margin（共 18dp），
+净宽约 363dp / 9 ≈ **40.3dp**，刚过 40dp 兜底；320dp 窄屏必然横滑。
 
 ---
 
@@ -116,7 +117,7 @@ T9Layouts.t9ToLetterPatterns("2", lookup) // 展开 + 查词库，返回命中�
 | `1` 键 | 键面画「，。？」等标点图形 | `1` = 标点页入口（`PAGE_NEXT`） | 行为一致，键面文字从简（`TextView` 单行） |
 | `0` 键 | 键面写「空格」/「0」 | 键面 `0`，行为 `KeyAction.SPACE` | 九宫格里 0 就是空格 |
 | `*` / `#` | `*` 符号页、`#` 更多设置 | `*` 符号1、`#` 更多符号 | 不弹系统菜单，保持键位表驱动 |
-| 九宫格 / 26 键切换 | 工具栏「9键/26键」按钮 | 数字页底行「9键」 | 工具栏 8 键已有归属，入口让给数字页 |
+| 九宫格 / 26 键切换 | 工具栏「9键/26键」按钮 | 数字页底行「9键」 | 工具栏 9 键已有归属，入口让给数字页 |
 | 切其它输入法 | 工具栏地球 / 键盘图标 | 工具栏第 1 键（键盘图标） | 行为由服务侧实现（`KeyAction.SWITCH_IME`） |
 | 拼音联想 | 自建拼音词库 + T9 索引 | 数字串展开成字母组合后查**九宫格专用拼音引擎** | `pinyin86.dict` + `PinyinEngine`（`AppContainer.pinyinEngine`，与「拼音混输」开关无关）；长串靠组合枚举，见第 6 节 |
 | 候选条 / 翻页 | 九宫格候选条 | 复用现有 `CandidateView` | 候选条本身即可横向滑动复用（无页码器与数字角标，九宫格分页走页码条） |
@@ -146,11 +147,11 @@ fun emoji(): List<KeyboardPage> = EmojiData.categories.map { /* 现有实现 */ 
 // KeyboardLayouts.kt:256-262 —— 分派
 KeyboardLayoutKind.T9 -> T9Layouts.pages()
 
-// SoftKeyboardView.kt:262-285 —— 8 键工具栏
+// SoftKeyboardView.kt —— 9 键工具栏
 // （外层 HorizontalScrollView 见 :249-258，最小宽度常量见 :599）
 private fun toolbarKeys(): List<KeyDef> = listOf(
     KeyDef.fn(KeyAction.SWITCH_IME, "⌨输入法", weight = 1.6f, style = KeyStyle.SPECIAL),
-    /* 符、☺、短语、剪贴、AI、🎤、⚙ 原样保留（工具栏 8 键；中/英 由字母页 Shift 键承担） */
+    /* 符、☺、短语、剪贴、AI、🎤、⚙ 原样保留（工具栏 9 键；新增 五笔/拼音 方案键） */
 )
 
 // SoftKeyboardView.kt:129 —— setLayout 支持 page（默认值不变，旧调用点不受影响）
@@ -201,7 +202,7 @@ python3 tools/verify/check_static.py # 5 PASS / 0 FAIL / 0 WARN，退出码 0
 数字页 4x4、标点页 24 字符、颜文字/更多符号分类数与全局去重（含与 `EmojiData`/`KeyboardLayouts` 交叉去重）、
 声明名冲突、**KeyDef 字段对齐**（42 处键位构造的具名参数必须属于真实参数）、
 枚举合法性（`KeyAction` 26 值与基线逐一比对，只有 `SWITCH_IME` 是新加的）、
-`pages()` 5 分支、追加页位置、跳页下标算术、**工具栏 8 键的键序/权重/最小宽度/HorizontalScrollView**、
+`pages()` 5 分支、追加页位置、跳页下标算术、**工具栏 9 键的键序/权重/最小宽度/HorizontalScrollView**、
 **数字页 2-4 行键数 [9, 7, 4] 与 10 个数字键未动**。
 
 那 1 条 WARN 是已知并已规避的：颜文字分类名 `动物` 与 `EmojiData` 的「动物」页同名，

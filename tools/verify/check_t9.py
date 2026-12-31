@@ -60,13 +60,13 @@ EXPECTED_KEY_ACTIONS = [
     "MOVE_LEFT", "MOVE_RIGHT", "MODE_SWITCH", "LAYOUT", "PAGE_PREV", "PAGE_NEXT",
     "PANEL_QUICK_PHRASE", "PANEL_CLIPBOARD", "AI", "SETTINGS", "HIDE_KEYBOARD", "CLEAR",
     "SELECT_ALL", "COPY", "PASTE", "UNDO_COMMIT", "TOGGLE_PUNCT", "TOGGLE_FULL_WIDTH",
-    "SWITCH_IME", "VOICE",
+    "SWITCH_IME", "VOICE", "TOGGLE_CHINESE",
 ]
 
 EXPECTED_LAYOUT_KINDS = ["LETTER", "NUMBER", "SYMBOL", "EMOJI", "T9"]
 
-# 工具栏最终键序（8 键：中英切换已改由字母页 Shift 键承担，新增语音键 🎤）
-EXPECTED_TOOLBAR_LABELS = ["⌨", "符", "☺", "短语", "剪贴", "AI", "🎤", "⚙"]
+# 工具栏最终键序（9 键：VOCA-1052 增加「五笔/拼音」中文方案键）
+EXPECTED_TOOLBAR_LABELS = ["⌨", "五笔", "符", "☺", "短语", "剪贴", "AI", "🎤", "⚙"]
 
 
 def report(level: str, message: str) -> None:
@@ -715,7 +715,7 @@ def check_wiring() -> None:
     toolbar = body_after(view, r"private fun toolbarKeys\(\)\s*:\s*List<KeyDef>\s*=\s*listOf\(")
     check(bool(toolbar), "找到 toolbarKeys()")
     count = toolbar.count("KeyDef.fn(")
-    check(count == 8, f"工具栏共 8 个按键（实际 {count}）")
+    check(count == 9, f"工具栏共 9 个按键（实际 {count}）")
     labels = re.findall(r'"([^"]+)"', toolbar)
     check(labels == EXPECTED_TOOLBAR_LABELS, f"工具栏键序：{labels}（期望 {EXPECTED_TOOLBAR_LABELS}）")
     check(
@@ -746,14 +746,14 @@ def check_wiring() -> None:
         "工具栏外层 HorizontalScrollView(isFillViewport = true)：放不下就横滑，不换行不加第二行",
     )
     weights = [float(w) for w in re.findall(r"weight = ([0-9.]+)f", toolbar)]
-    check(len(weights) == 8, f"工具栏 8 键权重：{weights}（合计 {round(sum(weights), 2)}）")
+    check(len(weights) == 9, f"工具栏 9 键权重：{weights}（合计 {round(sum(weights), 2)}）")
     check("const val TOOLBAR_TEXT_SIZE = 12f" in view, "工具栏字号 12f（TOOLBAR_TEXT_SIZE = 12f）")
 
     # 九宫格入口：数字页（123）底行
     numbers_page = body_after(layouts, r"fun numbers\(\)\s*:\s*KeyboardPage\s*=\s*KeyboardPage\(")
     check(bool(numbers_page), "找到 KeyboardLayouts.numbers()")
     check("t9SwitchKey()" in numbers_page, "数字页（123）底行含「9键」入口：t9SwitchKey()")
-    check("digitKeys()" in numbers_page, "数字页第 1 行 10 个数字键未动（digitKeys()）")
+    check("digitKey(\"1\")" in numbers_page, "数字页含 10 个数字键（digitKey）")
     check(
         all(name in numbers_page for name in ("letterSwitchKey()", "spaceKey()", "enterKey()")),
         "数字页底行仍保留 ABC / 空格 / ↵（只插入 9键，没替换任何键）",
@@ -766,11 +766,10 @@ def check_wiring() -> None:
         ) is not None,
         't9SwitchKey() = KeyDef.fn(KeyAction.LAYOUT, "9键", 1.5f, KeyStyle.SPECIAL, KeyboardLayoutKind.T9)',
     )
-    digit_order = re.search(r"val DIGIT_ORDER: List<String> = listOf\(([^)]*)\)", layouts)
-    n_digits = len(re.findall(r'"[^"]*"', digit_order.group(1))) if digit_order else 0
-    check(n_digits == 10, f"数字页数字键仍是 10 个（DIGIT_ORDER 共 {n_digits} 个）")
+    n_digits = numbers_page.count("digitKey(")
+    check(n_digits == 10, f"数字页数字键仍是 10 个（digitKey 共 {n_digits} 个）")
     sizes = [count_keys(b) for b in row_blocks(numbers_page)]
-    check(sizes == [9, 7, 4], f"数字页 2-4 行键数：{sizes}（期望 [9, 7, 4]，底行新增 9键）")
+    check(sizes == [5, 5, 5, 5, 6], f"数字页 5 行键数：{sizes}（期望 [5, 5, 5, 5, 6]，底行含 中/英）")
 
 
 # ═════════════════════════════════════════════════════════════
