@@ -177,7 +177,7 @@ private fun ChineseInputMethodCard(
         Column(modifier = Modifier.padding(vertical = 4.dp)) {
             KeyboardCardTitle("中文输入法")
             Text(
-                text = "中文状态下默认使用的输入法。设为五笔后，「中/英」只在五笔与英文之间切换，切回中文仍是五笔。",
+                text = "中文状态下默认使用的输入法。设为五笔后，「中/英」只在五笔与英文之间切换，切回中文仍是五笔；键盘工具栏的「五笔/拼音」键可随时在两种中文方案间切换。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),

@@ -441,6 +441,44 @@ def check_enter_key() -> None:
         report("PASS", "buildEnterKey 键面接的是 enterKeySelector()")
 
 
+def check_voca_1052_enlarge_and_scheme() -> None:
+    """VOCA-1052：键面加大常量 / 工具栏中文方案键 / 键盘高度档位 48-56-64（默认 56）。"""
+    view = read(SOFTKB)
+    settings = read(ROOT / "app" / "src" / "main" / "java" / "com" / "ispeech" / "settings" / "store" / "KeyboardSettings.kt")
+    if view:
+        for name, expected in (
+            ("KEY_MARGIN_DP", "1"),
+            ("KEY_VERTICAL_MARGIN_DP", "2"),
+            ("ROW_PADDING_DP", "1"),
+            ("TOOLBAR_KEY_MARGIN_DP", "1"),
+        ):
+            m = re.search(rf"const val {name}\s*=\s*([0-9]+)", view)
+            if not m:
+                report("FAIL", f"{rel(SOFTKB)} 缺少 `const val {name}`（VOCA-1052 键面加大规格）")
+            elif m.group(1) == expected:
+                report("PASS", f"{name} = {expected}dp（VOCA-1052 键面加大）")
+            else:
+                report("FAIL", f"{name} = {m.group(1)}dp，VOCA-1052 规格要求 {expected}dp")
+        if re.search(r"const val DEFAULT_KEY_HEIGHT_DP\s*=\s*\d+", view):
+            report("FAIL", "DEFAULT_KEY_HEIGHT_DP 不能是 const 数字字面量（须引用 KeyboardSize.DEFAULT_HEIGHT_DP）")
+        elif "KeyboardSize.DEFAULT_HEIGHT_DP" in view:
+            report("PASS", "DEFAULT_KEY_HEIGHT_DP 引用 KeyboardSize.DEFAULT_HEIGHT_DP（与设置页同源）")
+        else:
+            report("FAIL", "DEFAULT_KEY_HEIGHT_DP 未引用 KeyboardSize.DEFAULT_HEIGHT_DP")
+        if re.search(r'KeyAction\.TOGGLE_CHINESE,\s*"五笔"', view):
+            report("PASS", "工具栏含中文方案键 KeyAction.TOGGLE_CHINESE（键面五笔/拼音）")
+        else:
+            report("FAIL", "工具栏缺少 KeyAction.TOGGLE_CHINESE 中文方案键")
+    if settings:
+        m = re.search(r'COMPACT\("紧凑",\s*(\d+)\).*?STANDARD\("标准",\s*(\d+)\).*?TALL\("加高",\s*(\d+)\)', settings, re.S)
+        if not m:
+            report("FAIL", f"{rel(ROOT / 'app/src/main/java/com/ispeech/settings/store/KeyboardSettings.kt')} 档位阶梯解析失败")
+        elif m.groups() == ("48", "56", "64"):
+            report("PASS", "KeyboardSize 档位阶梯 48 / 56 / 64（默认标准 56dp）")
+        else:
+            report("FAIL", f"KeyboardSize 档位阶梯 = {m.groups()}，VOCA-1052 要求 ('48', '56', '64')")
+
+
 def main() -> int:
     print(f"== check_keyboard_ui.py == 仓库根：{ROOT}")
     check_size_constants()
@@ -448,6 +486,7 @@ def main() -> int:
     check_key_text_size()
     check_letter_bottom_row()
     check_enter_key()
+    check_voca_1052_enlarge_and_scheme()
     print(f"SUMMARY: passed={_passed} failed={_failed} warned={_warned}")
     return 1 if _failed else 0
 

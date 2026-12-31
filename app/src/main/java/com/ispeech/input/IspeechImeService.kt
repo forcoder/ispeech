@@ -365,7 +365,7 @@ class IspeechImeService : InputMethodService() {
         keyboard.keyHeightDp = settings.keyHeightDp
         keyboard.vibrate = settings.vibrate
         keyboard.setEnglishMode(mode == InputMode.ENGLISH)
-        keyboard.setPinyinMode(mode == InputMode.PINYIN)
+        keyboard.setPinyinMode(chineseInputMethod == ChineseInputMethod.PINYIN)
         keyboard.setLayout(KeyboardLayoutKind.LETTER)
         softKeyboard = keyboard
 
@@ -441,9 +441,9 @@ class IspeechImeService : InputMethodService() {
         softKeyboard?.spaceLongPressMs = SettingsStore.voiceSpaceLongPressMs(this).toLong()
         // 设置页「中文输入法」决定中文态默认输入法（默认五笔）；英文态是临时状态，不覆盖
         chineseInputMethod = SettingsStore.chineseInputMethod(this)
+        softKeyboard?.setPinyinMode(chineseInputMethod == ChineseInputMethod.PINYIN)
         if (mode != InputMode.ENGLISH) {
             mode = InputModePolicy.chineseMode(chineseInputMethod)
-            softKeyboard?.setPinyinMode(mode == InputMode.PINYIN)
         }
         punctor.reset()
         renderCandidateView()
@@ -504,6 +504,8 @@ class IspeechImeService : InputMethodService() {
             SettingsStore.chineseInputMethodFlow(this@IspeechImeService).collect { latest ->
                 val changed = latest != chineseInputMethod
                 chineseInputMethod = latest
+                // 方案键键面始终显示当前中文方案（英文态也同步，切回中文时文案不滞后）
+                softKeyboard?.setPinyinMode(chineseInputMethod == ChineseInputMethod.PINYIN)
                 if (panel == Panel.SETTINGS) {
                     settingsPanel?.submit(settings, asr, chineseInputMethod)
                 }
@@ -560,6 +562,7 @@ class IspeechImeService : InputMethodService() {
             KeyAction.MOVE_LEFT -> sendKey(KeyEvent.KEYCODE_DPAD_LEFT)
             KeyAction.MOVE_RIGHT -> sendKey(KeyEvent.KEYCODE_DPAD_RIGHT)
             KeyAction.MODE_SWITCH -> toggleMode()
+            KeyAction.TOGGLE_CHINESE -> toggleChineseScheme()
             KeyAction.LAYOUT -> key.layout?.let { switchLayout(it, key.pageOffset) }
             KeyAction.PAGE_NEXT -> softKeyboard?.movePage(1)
             KeyAction.PAGE_PREV -> softKeyboard?.movePage(-1)
@@ -632,7 +635,7 @@ class IspeechImeService : InputMethodService() {
         statusText = null
         if (kind == KeyboardLayoutKind.LETTER) {
             softKeyboard?.setEnglishMode(mode == InputMode.ENGLISH)
-            softKeyboard?.setPinyinMode(mode == InputMode.PINYIN)
+            softKeyboard?.setPinyinMode(chineseInputMethod == ChineseInputMethod.PINYIN)
         }
         softKeyboard?.setLayout(kind, page)
         renderCandidateView()
@@ -868,6 +871,20 @@ class IspeechImeService : InputMethodService() {
         enterMode(InputModePolicy.toggle(mode, chineseInputMethod))
     }
 
+    /**
+     * 中文方案切换（工具栏「五笔 / 拼音」键，VOCA-1052）：
+     * 中文态在五笔 / 拼音之间互切并落盘为默认中文方案；英文态点击回到已保存的中文方案。
+     */
+    private fun toggleChineseScheme() {
+        val target = SchemeSwitchPolicy.targetMode(mode, chineseInputMethod)
+        val nextMethod = SchemeSwitchPolicy.methodOf(target)
+        if (nextMethod != chineseInputMethod) {
+            chineseInputMethod = nextMethod
+            serviceScope.launch { SettingsStore.setChineseInputMethod(this@IspeechImeService, nextMethod) }
+        }
+        if (target != mode) enterMode(target)
+    }
+
     /** 落到指定输入态：落定未完成的组合，刷新键面 / 面板 / 状态。 */
     private fun enterMode(target: InputMode) {
         if (buffer.isNotEmpty()) commitTop()
@@ -876,7 +893,7 @@ class IspeechImeService : InputMethodService() {
         mode = target
         softKeyboard?.resetShift()
         softKeyboard?.setEnglishMode(mode == InputMode.ENGLISH)
-        softKeyboard?.setPinyinMode(mode == InputMode.PINYIN)
+        softKeyboard?.setPinyinMode(chineseInputMethod == ChineseInputMethod.PINYIN)
         // 短语面板搜索框的「中/英」徽标复用同一个 mode，切换时同步刷新
         quickPhrasePanel?.setInputLanguage(mode == InputMode.ENGLISH)
         clearAssociation()

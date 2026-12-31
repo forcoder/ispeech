@@ -33,10 +33,9 @@ object KeyboardLayouts {
             )
         }
 
-    /** 数字键：长按弹出全角 / 带圈 / 括号形式。 */
-    private fun digitKeys(): List<KeyDef> = DIGIT_ORDER.map { d ->
-        KeyDef.char(output = d, label = d, alt = digitAlt(d))
-    }
+    /** 单个数字键：长按弹出全角 / 带圈 / 括号形式。 */
+    private fun digitKey(digit: String): KeyDef =
+        KeyDef.char(output = digit, label = digit, alt = digitAlt(digit))
 
     /** 切到数字页的 `123` 键。 */
     private fun numberSwitchKey(): KeyDef =
@@ -72,10 +71,11 @@ object KeyboardLayouts {
     private fun backspaceKey(weight: Float = 1.5f): KeyDef =
         KeyDef.fn(KeyAction.BACKSPACE, "⌫", weight, KeyStyle.SPECIAL)
 
-    /** 数字 / 符号页共用的底行：123 | ABC | 空格 | ↵ */
+    /** 数字 / 符号页共用的底行：123 | ABC | 中/英 | 空格 | ↵（切换入口对齐搜狗） */
     private fun bottomRow(): List<KeyDef> = row(
         numberSwitchKey(),
         letterSwitchKey(),
+        KeyDef.fn(KeyAction.MODE_SWITCH, "中/英", 1.45f, KeyStyle.SPECIAL),
         spaceKey(),
         enterKey(),
     )
@@ -146,36 +146,50 @@ object KeyboardLayouts {
     // ── 数字页 ──
 
     /**
-     * 数字页：第 1 行 10 个数字键保持不变，底行是 `ABC` / `9键`（九宫格入口）/ 空格 / `↵`。
+     * 数字页（VOCA-1052：数字键单独成页、每键尽量大）。
+     *
+     * 第 1/2 行各 5 个数字键（键宽约 26 键字母键的 2 倍，不再挤 10 列），
+     * 第 3/4 行放常用符号与退格，底行 `ABC / #+= / 9键 / 中/英 / 空格 / ↵`；
+     * 标点 `, . ? ! '` 移入符号1 页（`#+=` 一键可达），数字页保持 5 行、键面更大。
+     * 所有数字键保留长按全角 / 带圈 / 括号候选。
      */
     fun numbers(): KeyboardPage = KeyboardPage(
         title = "数字",
         rows = rows(
-            digitKeys(),
+            row(
+                digitKey("1"),
+                digitKey("2"),
+                digitKey("3"),
+                digitKey("4"),
+                digitKey("5"),
+            ),
+            row(
+                digitKey("6"),
+                digitKey("7"),
+                digitKey("8"),
+                digitKey("9"),
+                digitKey("0"),
+            ),
             row(
                 KeyDef.punct("-"),
                 KeyDef.punct("/"),
                 KeyDef.punct(":"),
                 KeyDef.punct(";"),
                 KeyDef.punct("(", alt = listOf("[", "{", "<")),
+            ),
+            row(
                 KeyDef.punct(")", alt = listOf("]", "}", ">")),
                 KeyDef.punct("¥"),
                 KeyDef.punct("@"),
                 KeyDef.punct("\""),
-            ),
-            row(
-                KeyDef.fn(KeyAction.LAYOUT, "#+=", 1.5f, KeyStyle.SPECIAL, KeyboardLayoutKind.SYMBOL),
-                KeyDef.punct(","),
-                KeyDef.punct("."),
-                KeyDef.punct("?"),
-                KeyDef.punct("!"),
-                KeyDef.punct("'"),
                 backspaceKey(),
             ),
             row(
                 letterSwitchKey(),
+                KeyDef.fn(KeyAction.LAYOUT, "#+=", 1.5f, KeyStyle.SPECIAL, KeyboardLayoutKind.SYMBOL),
                 t9SwitchKey(),
-                spaceKey(),
+                KeyDef.fn(KeyAction.MODE_SWITCH, "中/英", 1.45f, KeyStyle.SPECIAL),
+                spaceKey(3f),
                 enterKey(),
             ),
         ),
@@ -235,6 +249,14 @@ object KeyboardLayouts {
                         1.2f,
                         iconRes = R.drawable.ic_cursor_right,
                     ),
+                ),
+                row(
+                    // 半角标点从数字页移到这里（VOCA-1052），符号页一键可达
+                    KeyDef.char(","),
+                    KeyDef.char("."),
+                    KeyDef.char("?"),
+                    KeyDef.char("!"),
+                    KeyDef.char("'"),
                 ),
                 bottomRow(),
             ),
@@ -314,8 +336,6 @@ object KeyboardLayouts {
     }
 
     // ── 数字长按候选 ──
-
-    private val DIGIT_ORDER: List<String> = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
 
     /** 带圈数字：①..⑨、⓪ */
     private val CIRCLED_DIGITS: Map<String, String> = mapOf(
