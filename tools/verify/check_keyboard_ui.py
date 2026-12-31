@@ -15,6 +15,7 @@
   3. `keyTextSize` 非 T9 分支的各档字号
   4. 字母页底行权重序列（符 / 空格 / 中·英 / 换行）
   5. 「换行」键 = 浅蓝渐变键面 + 矢量 ↵ 图标着色，而不是纯色块 + 白色粗体
+  6. 回车键按输入框 `imeOptions` 切换「搜索 / 前往…」文案并触发 editor action（VOCA-1051）
 
 任一 FAIL 时退出码为 1。每条检查一行 `PASS` / `FAIL` / `WARN`，末尾 `SUMMARY: ...`。
 """
@@ -441,6 +442,52 @@ def check_enter_key() -> None:
         report("PASS", "buildEnterKey 键面接的是 enterKeySelector()")
 
 
+def check_enter_action() -> None:
+    """VOCA-1051：浏览器地址栏的搜索 / 前往等确认键接线不能被回退成恒「换行」。"""
+    policy_path = ROOT / "app" / "src" / "main" / "java" / "com" / "ispeech" / "input" / "EnterActionPolicy.kt"
+    service_path = ROOT / "app" / "src" / "main" / "java" / "com" / "ispeech" / "input" / "IspeechImeService.kt"
+    policy = read(policy_path)
+    if policy is None:
+        return
+    for pattern, label in (
+        (r"IME_ACTION_SEARCH\s*->\s*EnterKeySpec\(\s*\"搜索\"", "SEARCH -> 搜索"),
+        (r"IME_ACTION_GO\s*->\s*EnterKeySpec\(\s*\"前往\"", "GO -> 前往"),
+        (r"IME_ACTION_DONE\s*->\s*EnterKeySpec\(\s*\"完成\"", "DONE -> 完成"),
+        (r"performEditorAction\s*=\s*true", "performEditorAction = true"),
+        (r"IME_FLAG_NO_ENTER_ACTION", "NO_ENTER_ACTION 保持换行"),
+    ):
+        if re.search(pattern, policy):
+            report("PASS", f"EnterActionPolicy：{label}")
+        else:
+            report("FAIL", f"EnterActionPolicy 缺少 {label}（VOCA-1051 浏览器模式回车键未切确认键）")
+
+    service = read(service_path)
+    if service is None:
+        return
+    for pattern, label in (
+        (r"applyEnterAction\(info\)", "onStartInputView 读取 imeOptions"),
+        (r"EnterActionPolicy\.resolve\(", "调用 EnterActionPolicy.resolve"),
+        (r"softKeyboard\?\.enterLabel\s*=\s*next\.label", "把文案推给软键盘 enterLabel"),
+        (r"performEnterAction\(spec\.editorAction\)", "handleEnter 触发 performEditorAction"),
+        (r"performEditorAction\(actionId\)", "InputConnection.performEditorAction 调用"),
+    ):
+        if re.search(pattern, service):
+            report("PASS", f"IspeechImeService：{label}")
+        else:
+            report("FAIL", f"IspeechImeService 缺少 {label}（VOCA-1051 回车键确认动作未接线）")
+
+    soft = read(SOFTKB)
+    if soft is None:
+        return
+    build = fun_body(soft, "private fun buildEnterKey(") or ""
+    if re.search(r"var enterLabel:\s*String\s*=\s*EnterActionPolicy\.LABEL_NEWLINE", soft) and \
+            "enterDisplayLabel(" in build and \
+            "enterLabel" in fun_body(soft, "private fun enterDisplayLabel("):
+        report("PASS", "SoftKeyboardView：回车键文案随 enterLabel 切换（普通文本框仍「换行」）")
+    else:
+        report("FAIL", "SoftKeyboardView 未按 enterLabel 切换回车键文案（VOCA-1051）")
+
+
 def main() -> int:
     print(f"== check_keyboard_ui.py == 仓库根：{ROOT}")
     check_size_constants()
@@ -448,6 +495,7 @@ def main() -> int:
     check_key_text_size()
     check_letter_bottom_row()
     check_enter_key()
+    check_enter_action()
     print(f"SUMMARY: passed={_passed} failed={_failed} warned={_warned}")
     return 1 if _failed else 0
 

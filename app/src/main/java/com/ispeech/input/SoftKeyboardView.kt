@@ -79,6 +79,17 @@ class SoftKeyboardView @JvmOverloads constructor(
     var pinyinMode: Boolean = false
         private set
 
+    /**
+     * 回车键在当前输入框里的文案（VOCA-1051）：普通文本框为「换行」，
+     * 浏览器地址栏 / 搜索框按各自 `imeOptions` 切为「搜索 / 前往 / 完成 / 发送」等确认键。
+     */
+    var enterLabel: String = EnterActionPolicy.LABEL_NEWLINE
+        set(value) {
+            if (value == field) return
+            field = value
+            rebuild()
+        }
+
     /** Shift 是否开启（一次性大写） */
     var shiftOn: Boolean = false
         private set
@@ -645,7 +656,14 @@ class SoftKeyboardView @JvmOverloads constructor(
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     // Shift 键面是矢量箭头图标，按下再弹一个 ⇧ 字形反而突兀，故不显示放大预览
-                    if (effectiveKey.action != KeyAction.SHIFT) showPreview(v, keyLabel(effectiveKey))
+                    if (effectiveKey.action != KeyAction.SHIFT) {
+                        val previewLabel = if (effectiveKey.action == KeyAction.ENTER) {
+                            enterDisplayLabel(effectiveKey)
+                        } else {
+                            keyLabel(effectiveKey)
+                        }
+                        showPreview(v, previewLabel)
+                    }
                     if (effectiveKey.action == KeyAction.BACKSPACE) startRepeatDelete()
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -684,7 +702,7 @@ class SoftKeyboardView @JvmOverloads constructor(
      *   而且「图标 ↵ + 文字 ↵」会重复。
      */
     private fun buildEnterKey(key: KeyDef, heightPx: Int): View {
-        val label = keyLabel(key)
+        val label = enterDisplayLabel(key)
         val textKey = label.any { it.isLetterOrDigit() }
         val container = LinearLayout(context).apply {
             orientation = VERTICAL
@@ -779,6 +797,13 @@ class SoftKeyboardView @JvmOverloads constructor(
             }
         }
     }
+
+    /**
+     * 回车键显示文案：服务侧按当前输入框的 `EditorInfo.imeOptions` 推入 [enterLabel]（VOCA-1051）；
+     * 普通文本框保持布局里的「换行」/ `↵`。
+     */
+    private fun enterDisplayLabel(key: KeyDef): String =
+        if (enterLabel != EnterActionPolicy.LABEL_NEWLINE) enterLabel else keyLabel(key)
 
     /** 键面文字：字母键在 shift / caps 开启时显示大写 */
     private fun keyLabel(key: KeyDef): String {

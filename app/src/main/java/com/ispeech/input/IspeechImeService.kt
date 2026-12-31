@@ -190,6 +190,9 @@ class IspeechImeService : InputMethodService() {
     private var mode: InputMode = InputMode.WUBI
     private var panel: Panel = Panel.NONE
 
+    /** 当前输入框的回车键语义（VOCA-1051）：浏览器地址栏等带 action 的输入框切「搜索 / 前往」，普通文本框仍是「换行」 */
+    private var enterSpec: EnterKeySpec = EnterActionPolicy.NEWLINE
+
     /** 当前组合中的五笔编码，只含 a-z，最多 4 位 */
     private var buffer: String = ""
 
@@ -366,6 +369,7 @@ class IspeechImeService : InputMethodService() {
         keyboard.vibrate = settings.vibrate
         keyboard.setEnglishMode(mode == InputMode.ENGLISH)
         keyboard.setPinyinMode(mode == InputMode.PINYIN)
+        keyboard.enterLabel = enterSpec.label
         keyboard.setLayout(KeyboardLayoutKind.LETTER)
         softKeyboard = keyboard
 
@@ -436,6 +440,7 @@ class IspeechImeService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        applyEnterAction(info)
         refreshEngineIfStale()
         // 空格长按进语音的阈值由设置页决定（0.5s / 1s），每次打开键盘时同步一次
         softKeyboard?.spaceLongPressMs = SettingsStore.voiceSpaceLongPressMs(this).toLong()
@@ -451,7 +456,20 @@ class IspeechImeService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        applyEnterAction(attribute)
         resetState()
+    }
+
+    /**
+     * 把当前输入框的 `imeOptions` 同步为回车键语义（VOCA-1051）：
+     * 浏览器地址栏 / 搜索框的 SEARCH / GO / SEND 等 action 让回车键显示「搜索 / 前往」并触发跳转，
+     * 普通文本框的 NONE / UNSPECIFIED 保持「换行」。
+     */
+    private fun applyEnterAction(info: EditorInfo?) {
+        val next = EnterActionPolicy.resolve(info?.imeOptions ?: 0)
+        if (next == enterSpec) return
+        enterSpec = next
+        softKeyboard?.enterLabel = next.label
     }
 
     override fun onFinishInput() {
@@ -849,18 +867,43 @@ class IspeechImeService : InputMethodService() {
         commitDirect(" ", CommitType.PUNCTUATION)
     }
 
-    /** 回车：缓冲有内容时上屏首选，否则输出换行 */
+    /**
+     * 回车：缓冲有内容时先上屏首选；输入框要求 editor action（浏览器地址栏的搜索 / 前往等）时
+     * 上屏后触发 `performEditorAction`，否则输出换行（VOCA-1051）。
+     */
     private fun handleEnter() {
+        val spec = enterSpec
+        if (t9Digits.isNotEmpty()) {
+            commitT9()
+            if (spec.performEditorAction) performEnterAction(spec.editorAction)
+            return
+        }
         if (buffer.isNotEmpty()) {
             commitTop()
+            if (spec.performEditorAction) performEnterAction(spec.editorAction)
             return
         }
         if (aiReplyActive) {
             commitAiReply()
+            if (spec.performEditorAction) performEnterAction(spec.editorAction)
             return
         }
         clearAssociation()
+        if (spec.performEditorAction) {
+            performEnterAction(spec.editorAction)
+            return
+        }
         commitDirect("\n", CommitType.PUNCTUATION)
+    }
+
+    /** 触发宿主输入框的 editor action（搜索 / 前往 / 完成…）；宿主不接收时退回发送回车键事件。 */
+    private fun performEnterAction(actionId: Int) {
+        val ic = currentInputConnection ?: return
+        phraseTracker.onInterrupt()
+        markSelfWrite()
+        val handled = runCatching { ic.performEditorAction(actionId) }.getOrDefault(false)
+        if (!handled) sendKey(KeyEvent.KEYCODE_ENTER)
+        renderCandidateView()
     }
 
     /** 输入态切换：中文态 ⇄ 英文态；回到中文时用设置页选定的默认中文输入法（见 [InputModePolicy]）。 */

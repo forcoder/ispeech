@@ -270,10 +270,10 @@ done
 
 当前状态（2026-11-24 在本仓库工作树上逐脚本累加 `SUMMARY` 行，共 12 个脚本）：
 `check_static 6/6`、`check_input_logic 40/40`、`check_t9 87/87(+1 known warn)`、
-`check_stats 53/53`、`check_phrase_usage 31/31`、`check_pinyin 66/66`、`check_crosscut 151/151`、
-`check_quick_trigger 65/65(+1 known warn)`、`check_keyboard_ui 19/19`、
-`check_ai_suggest 39/39`、`check_model_host 7/7`、`check_phrase_csv_import 44/44`
-→ **合计 `passed=608 failed=0 warned=2`**。
+`check_stats 53/53`、`check_phrase_usage 31/31`、`check_pinyin 66/66`、`check_crosscut 192/192`、
+`check_quick_trigger 82/82(+1 known warn)`、`check_keyboard_ui 30/30`、
+`check_ai_suggest 39/39`、`check_model_host 7/7`、`check_phrase_csv_import 49/49`
+→ **合计 `passed=682 failed=0 warned=2`**（2026-12-31 逐脚本实跑累加，含 VOCA-1051 新增 11 条回车键断言）。
 
 口径提醒：这一套是**仓库整体回归**，不是某一个界面改动的验收证据 —— 它既不读像素、也不装机，
 且在本单键面规格被打回原值的时段里同样能全绿。真正的验收证据只有两类：键面规格的**静态断言**

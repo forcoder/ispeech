@@ -67,6 +67,24 @@
 - 九宫格页如果也画「图标 + 文字」，会出现两个箭头（label 本身就是 `↵`），
   且 `↵` 当文字渲染在 300 px 宽的键里只有 26 px，比相邻的 `⌫`（66 × 46）`☺`（72 × 67）小一大截。
 
+### 4.1 按输入框 `imeOptions` 切换回车键（VOCA-1051）
+
+浏览器地址栏 / 搜索框会把 `EditorInfo.imeOptions` 的 action 位设成 `SEARCH` / `GO` / `DONE` / `SEND` /
+`NEXT` / `PREVIOUS`，此时回车键是「确认跳转」而不是「换行」：
+
+| `imeOptions` action | 键面 / 无障碍文案 | 点击行为 |
+| --- | --- | --- |
+| `SEARCH` | 搜索 | 上屏缓冲后 `performEditorAction(IME_ACTION_SEARCH)` |
+| `GO` | 前往 | `performEditorAction(IME_ACTION_GO)` |
+| `DONE` | 完成 | `performEditorAction(IME_ACTION_DONE)` |
+| `SEND` | 发送 | `performEditorAction(IME_ACTION_SEND)` |
+| `NEXT` / `PREVIOUS` | 下一项 / 上一项 | 对应 editor action |
+| `NONE` / `UNSPECIFIED`，或带 `IME_FLAG_NO_ENTER_ACTION` | 换行 | 保持原有输出 `\n` |
+
+判定集中在 `EnterActionPolicy.resolve(imeOptions)`（纯函数，单测 `EnterActionPolicyTest`）；
+`IspeechImeService.onStartInput / onStartInputView` 读取 `EditorInfo` 后把文案推给
+`SoftKeyboardView.enterLabel`，点击由 `handleEnter` 走 `performEnterAction`。
+
 ## 5. 其他一起调整的细节
 
 - **字母页第 2 行居中**：`asdfghjkl` 只有 9 键，旧版每键比上下行宽 8 px、整行左对齐，行间错位；
