@@ -97,10 +97,10 @@
 
 ---
 
-## 7. VOCA-1052（2027-01-02，v4）：字母/数字独立页、大键位与切换入口
+## 7. VOCA-1052（2027-01-02，v5）：字母/数字独立页、大键位与切换入口
 
 > 本文件 §1–§6 记录的是 VOCA-30 的 26 键观感；本节是 VOCA-1052 的交付约束，**实现前请以本节为准**。
-> 完整用户流程、状态矩阵、可访问性清单与验证计划见 `docs/keyboard-layout-1052.md`（ux 交付件，v4）。
+> 完整用户流程、状态矩阵、可访问性清单与验证计划见 `docs/keyboard-layout-1052.md`（ux 交付件，v5）。
 > 实现角色：前端工程师；视觉令牌：UI设计师。
 
 ### 7.1 布局硬约束
@@ -129,10 +129,10 @@
 
 ### 7.2.1 候选条（`CandidateView.kt` + `candidate_view.xml`）
 
-- **高度预算（硬约束）**：`candidate_view.xml` 根 `minHeight=44dp`、`paddingTop/Bottom=4dp`；**子控件内容高 ≤36dp（`layout_height=36dp`），不得设 `minHeight=44dp`**（否则 4+44+4=52dp 撑高）——候选条实际高恒 4+36+4=**44dp**；页码/麦克风按钮热区 ≥44×44dp 由上下各 4dp `TouchDelegate` 外扩到候选条 padding，不占布局高。
-- 组成：`candidate_code` 组合码 | `candidate_scroll` 候选连续横向滚动（weight=1，**无候选翻页器/箭头/齿轮**） | `candidate_page_indicator` 键盘布局页码（`pageCount>1` 全部显示：符号 `符号 1/13`、表情/颜文字 `表情 1/30`、**T9 `九宫格 1/2` / `标点 2/2`**；单页字母/数字 GONE；宽 ≥44dp、内容高 36dp、点击 `movePage(1)` 循环翻页，`contentDescription` 为「{标题}第 N 页，共 M 页，点按下一页」） | `candidate_mic_action` 麦克风授权按钮（仅未授权提示，保持兄弟控件，内容高 36dp+上下外扩热区）。
+- **高度预算（硬约束）**：`candidate_view.xml` 根 `minHeight=44dp`、`paddingTop/Bottom=4dp`；**全部直接子控件默认字体下内容/布局高 ≤36dp（`layout_height=36dp`），不得设 `minHeight=44dp` 或 >36dp 的 minHeight**——**必改既有 `candidate_scroll` `minHeight=38dp`（改 `layout_height=36dp`/移除，否则 4+38+4=46dp）与 `candidate_mic_action` `minHeight=44dp`（改 36dp）**；候选条实际高恒 4+36+4=**44dp**（font_scale 放大按状态23允许增高）；页码/麦克风按钮热区 ≥44×44dp 由上下各 4dp `TouchDelegate` 外扩到候选条 padding，不占布局高。
+- 组成：`candidate_code` 组合码 | `candidate_scroll` 候选连续横向滚动（weight=1，**无候选翻页器/箭头/齿轮**） | `candidate_page_indicator` 键盘布局页码（`pageCount>1` 全部显示：符号 `符号 1/13`、表情/颜文字 `表情 1/30`、**T9 `九宫格 1/2` / `标点 2/2`**；单页字母/数字 GONE；宽 ≥44dp、内容高 36dp、点击 `movePage(1)` 循环翻页，`contentDescription` 为「{标题}第 N 页，共 M 页，点按下一页」） | `candidate_mic_action` 麦克风授权按钮（仅未授权提示，保持兄弟控件，内容高/布局高 36dp、移除 minHeight=44dp，热区由上下各 4dp TouchDelegate 外扩到 ≥44dp）。
 - 齿轮只在工具栏第 8 键 ⚙，候选条不出现齿轮；候选条右侧页码仅表示键盘布局页，不表示候选翻页。
-- 接线：`SoftKeyboardView` 暴露 `pageInfo()`（title、1 起页码、总页数，含 T9 九宫格/标点 2 页）+ `onPageChanged` 回调（`setLayout`/`movePage`/`rebuild` 后触发）→ `IspeechImeService` 调 `CandidateView.showPageIndicator(title, index, total)`（或并入 `update` 入参）；`CandidateView.onPageIndicatorClicked` → `softKeyboard?.movePage(1)`。`candidate_scroll` 为 `weight=1`，页码/麦克风按钮为固定宽兄弟控件，不重叠不遮挡；TalkBack 下候选仍连续滚动、页码按钮可聚焦可点。
+- 接线：`SoftKeyboardView` 暴露 `pageInfo()`（title、1 起页码、总页数，含 T9 九宫格/标点 2 页）+ `onPageChanged` 回调（`setLayout`/`movePage`/`rebuild` 后触发）→ `IspeechImeService` 调 `CandidateView.showPageIndicator(title, index, total)`（或并入 `update` 入参）；`CandidateView.onPageIndicatorClicked` → `softKeyboard?.movePage(1)`。`candidate_scroll` 为 `layout_weight=1`、`layout_height=36dp`（移除 minHeight=38dp），页码/麦克风按钮为固定宽兄弟控件，不重叠不遮挡；TalkBack 下候选仍连续滚动、页码按钮可聚焦可点。
 
 ### 7.3 工具栏与切换入口（基线，只增不减）
 
@@ -146,14 +146,14 @@
 - 中/英、方案、Shift 的当前态不得只靠颜色：配文字/加粗/下划线或图标变化。
 - TalkBack 开启时候选条仍为连续横向滚动（无候选翻页）；键盘布局翻页用候选条 `candidate_page_indicator` 按钮（可聚焦、可点击、可朗读）；字号 `font_scale=2.0` 下不裁切、不重叠（长文案键可缩到 ≥12sp）；仍保持 4 行。
 - **触控**：WCAG 2.2 AA（2.5.8）下限 24×24dp，全部键面高于它；明确例外 `，`/`。` 权重 1.0 → 387.7dp 屏约 32.0dp 宽 × 64dp 高（360dp 屏约 29.6dp；搜狗同机实测 102px≈31.4dp，再宽会挤压空格），仍 >24dp 且整键高 64dp。
-- **对比度（当前不达标，必交 UI 出令牌后前端接入；所有彩色字/首选/组合码必须按实际合成底色复算，透明叠底先合成再算）**：hint `#A2A8B2` on `#FFFFFF` **2.39:1**（`SoftKeyboardView.kt:132`）；空格弱化字 `#7C838D` on 白 **3.83:1**；ACCENT `#4C7DF0` 文字（工具栏 AI/短语/语音、T9 `中/英`，`SoftKeyboardView.kt:128/946`）on 白 **3.82:1**、on 键盘渐变 `#F4F5F8→#E3E6EC` **3.50–3.05:1**、按下底 `#DDE4EF` **2.99:1**；候选首选 `#5B6CFF` on 实际 20% 叠底 `#D5DAF9`（`ALPHA_ITEM_BG=51`，`CandidateView.kt:200/259`）**3.02:1**（不是 3.82）；候选组合码 `#5B6CFF` on 15% 叠底 `#DDE1F8`（`ALPHA_CODE_BG=38`，`:71/258`）**3.22:1**；候选数字角标白字 on `#5B6CFF` **4.17:1**（9sp）。已达标：键面正文 `#14171C` on 白 17.96:1 / on `#C9CDD5` 11.27:1；候选正文 `#222222` on `#F4F5F7` 14.58:1；授权按钮 `#1A1A1A` on 合成 `#DEDFE0`（整数量化）13.04:1（未取整 13.01:1）；换行主色 `#2E5FD8` on `#EFF4FF` 5.09:1。UI 令牌参考：hint/空格 `#6B7280`（on 白 4.83:1）或 `#5F6670`（5.80:1）；候选首选/组合码 `#3E4CC2`（on `#D5DAF9` 5.05:1、on `#DDE1F8` 5.37:1、白字 on `#3E4CC2` 6.96:1）或改不透明高亮底 `#E4E8FF` + `#4657D6`（4.81:1）；角标底 `#3E4CC2`（白字 6.96:1）；ACCENT 文字 `#2B55C7`（on 白 6.51:1、渐变 5.97–5.21:1、按下底 5.09:1）。
+- **对比度（当前不达标，必交 UI 出令牌后前端接入；所有彩色字/首选/组合码必须按实际合成底色复算，透明叠底先合成再算）**：hint `#A2A8B2` on `#FFFFFF` **2.39:1**（`SoftKeyboardView.kt:132`）；空格弱化字 `#7C838D` on 白 **3.83:1**；ACCENT `#4C7DF0` 文字（工具栏 AI/短语/语音、T9 `中/英`，`SoftKeyboardView.kt:128/946`）on 白 **3.82:1**、on 键盘渐变 `#F4F5F8→#E3E6EC` **3.50–3.05:1**、按下底 `#DDE4EF` **2.99:1**；候选首选 `#5B6CFF` on 实际 20% 叠底 `#D5DAF9`（`ALPHA_ITEM_BG=51`，`CandidateView.kt:200/259`）**3.02:1**（不是 3.82）；候选组合码 `#5B6CFF` on 15% 叠底 `#DDE1F8`（`ALPHA_CODE_BG=38`，`:71/258`）**3.22:1**；候选数字角标白字 on `#5B6CFF` **4.17:1**（9sp）。已达标：键面正文 `#14171C` on 白 17.96:1 / on `#C9CDD5` 11.27:1；候选正文 `#222222` on `#F4F5F7` 14.58:1；授权按钮 `#1A1A1A` on 合成 `#DEDFE0`（26/255，浮点/量化 13.01–13.04，约 13.04:1）；换行主色 `#2E5FD8` on `#EFF4FF` 5.09:1。UI 令牌参考：hint/空格 `#6B7280`（on 白 4.83:1）或 `#5F6670`（5.80:1）；候选首选/组合码 `#3E4CC2`（on `#D5DAF9` 5.05:1、on `#DDE1F8` 5.37:1、白字 on `#3E4CC2` 6.96:1）或改不透明高亮底 `#E4E8FF` + `#4657D6`（4.81:1）；角标底 `#3E4CC2`（白字 6.96:1）；ACCENT 文字 `#2B55C7`（on 白 6.51:1、渐变 5.97–5.21:1、按下底 5.09:1）。
 - **深色主题范围外**：键盘与候选条当前 Light-only（颜色硬编码浅色），设置页深色仅影响 Compose 界面；本单不要求深色键盘，另立 issue。
 
 ### 7.5 高度档位 schema 迁移与断言清单
 
 - `KeyboardSize`：`COMPACT("紧凑", 56)`、`STANDARD("标准", 64)`、`TALL("加高", 72)`，`DEFAULT = STANDARD`，`DEFAULT_HEIGHT_DP = DEFAULT.heightDp`；`KeyboardSettings.keyHeightDp` 默认引用它；`SettingsStore.keyboardSettingsFlow` 读盘默认由 `52` 改 `KeyboardSize.DEFAULT_HEIGHT_DP`。
 - **持久化旧值迁移（schema 版本）**：新增 DataStore int key `key_height_schema`（默认 0）。`raw==null` → 64 并写 schema=1；`schema=0` 按旧档位映射 `46→56`（main 紧凑）、`48→56`（PR #81 紧凑）、`52→64`（main 标准）、`56→64`（PR #81 标准，避免标准变紧凑）、`58→72`（main 加高）、`64→72`（PR #81 加高），写回 `key_height_dp=映射值` 且 `key_height_schema=1`；`schema≥1` 时 `56/64/72` 原样保留；其它数值按最近档位（≤55→56、57–68→64、≥69→72）写回；`normalizeKeyHeightDp` 写侧保持 clamp 40..72；设置页标签 紧凑/标准/加高 ↔ 56/64/72。PR #81 已装过 ALN-AL00 真机与 SIT（vc5/1.5），其 48/56/64 必须走此迁移。**写路径**：`setKeyHeightDp` 同一 `editSettings` 事务必须同时写 `KEY_KEY_HEIGHT_DP = normalizeKeyHeightDp(heightDp)` 与 `KEY_KEY_HEIGHT_SCHEMA = 1`（并补单测），否则用户选档后 schema 仍 0、下次启动会被再迁移。
-- 同步断言：`check_keyboard_ui.py`（`EXPECTED_MARGIN_DP` 3→2、底行权重与 `符` 1.65/`123` 1.40、新增 `ROW_PADDING_DP=2`/工具栏 44、高度档位 56/64/72 默认 64 与 schema 迁移（`key_height_schema`、6 条旧值映射、schema≥1 保留、`setKeyHeightDp` 同步写 schema=1））；`check_t9.py`（`EXPECTED_KEY_ACTIONS` 加 `TOGGLE_CHINESE`、`EXPECTED_TOOLBAR_LABELS = ["⌨","五笔","☺","短语","剪贴","AI","🎤","⚙"]`、工具栏 8 键/最小宽 44/高 44、数字页 `[5,5,5,6]` 与两行 5 键、页数改为符号 13 / 表情总 30 / 颜文字首页 16 / 数学首页 4、颜文字 2 页标题、`T9Layouts` 追加页分页规则与统一底行）；`check_input_logic.py`（`bottomRow` 4→5、符号页解析按新实现、表情 24+12 与颜文字 9/页）；`check_crosscut.py`/`check_static.py` 复跑至全绿。详见 `docs/keyboard-layout-1052.md` §8.2。 新增 `candidate_view.xml` 断言（`candidate_page_indicator` 位于 `candidate_scroll` 与 `candidate_mic_action` 之间、`layout_height=36dp`/`minWidth≥44dp`、不得 `minHeight=44dp`、根 padding 4+4 候选条恒 44dp、现有 mic 兄弟断言保持），`CandidateView.kt` 断言（页码回调/`pageCount>1` 显示含 T9 `九宫格 1/2`/`标点 2/2`、`pageCount<=1` GONE/无候选翻页器与齿轮），`SoftKeyboardView`/`IspeechImeService` 页码回调接线断言；字母 `keyLabel()` 默认小写断言；候选令牌换色按 §7.4 复算。
+- 同步断言：`check_keyboard_ui.py`（`EXPECTED_MARGIN_DP` 3→2、底行权重与 `符` 1.65/`123` 1.40、新增 `ROW_PADDING_DP=2`/工具栏 44、高度档位 56/64/72 默认 64 与 schema 迁移（`key_height_schema`、6 条旧值映射、schema≥1 保留、`setKeyHeightDp` 同步写 schema=1））；`check_t9.py`（`EXPECTED_KEY_ACTIONS` 加 `TOGGLE_CHINESE`、`EXPECTED_TOOLBAR_LABELS = ["⌨","五笔","☺","短语","剪贴","AI","🎤","⚙"]`、工具栏 8 键/最小宽 44/高 44、数字页 `[5,5,5,6]` 与两行 5 键、页数改为符号 13 / 表情总 30 / 颜文字首页 16 / 数学首页 4、颜文字 2 页标题、`T9Layouts` 追加页分页规则与统一底行）；`check_input_logic.py`（`bottomRow` 4→5、符号页解析按新实现、表情 24+12 与颜文字 9/页）；`check_crosscut.py`/`check_static.py` 复跑至全绿。详见 `docs/keyboard-layout-1052.md` §8.2。 **修改 `check_crosscut.py:1044` 既有 mic 断言**（`android:minHeight="44dp"` in mic → 改校验 mic 去 minHeight=44dp + `layout_height=36dp` + TouchDelegate 外扩热区 ≥44dp；保留兄弟/回调断言）；新增 `candidate_view.xml` 断言（`candidate_page_indicator` 位于 `candidate_scroll` 与 `candidate_mic_action` 之间、`layout_height=36dp`/`minWidth≥44dp`、**任意直接子控件 minHeight ≤36dp（含 candidate_scroll 无 38dp、candidate_mic_action 无 44dp）**、根 padding 4+4 候选条恒 44dp），`CandidateView.kt` 断言（页码回调/`pageCount>1` 显示含 T9 `九宫格 1/2`/`标点 2/2`、`pageCount<=1` GONE/无候选翻页器与齿轮、TouchDelegate 外扩 4dp），`SoftKeyboardView`/`IspeechImeService` 页码回调接线断言；字母 `keyLabel()` 默认小写断言；候选令牌换色按 §7.4 复算。
 
 ### 7.6 现状对照与交接
 
